@@ -12,6 +12,8 @@
 		0592B8B82EAADBFC00DB9294 /* PreyActionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8B72EAADBFC00DB9294 /* PreyActionsTests.swift */; };
 		0592B8BE2EAADECA00DB9294 /* DeviceHardwareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8BD2EAADECA00DB9294 /* DeviceHardwareTests.swift */; };
 		0592B8C02EAB000000DB9294 /* PreyConfigBiometricTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8BF2EAB000000DB9294 /* PreyConfigBiometricTests.swift */; };
+		5A7F00000000000000000002 /* StoreManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000001 /* StoreManagerTests.swift */; };
+		5A7F00000000000000000003 /* Prey.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000007 /* Prey.storekit */; };
 		0592B8C22EAB110000DB9294 /* PreyTokenRegistrarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8C12EAB110000DB9294 /* PreyTokenRegistrarTests.swift */; };
 		0592B8C42EAB120000DB9294 /* QRCodeScannerVCTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8C32EAB120000DB9294 /* QRCodeScannerVCTests.swift */; };
 		0592B8C62EAB130000DB9294 /* PreyNotificationMDMTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8C52EAB130000DB9294 /* PreyNotificationMDMTests.swift */; };
@@ -25,6 +27,9 @@
 		3B33A76420F69D0B00F3B64E /* Battery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B33A76320F69D0B00F3B64E /* Battery.swift */; };
 		3B38BA8F1D22C03D00B6799B /* WebVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B38BA8E1D22C03D00B6799B /* WebVC.swift */; };
 		3B38BA931D231B1C00B6799B /* Detach.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B38BA921D231B1C00B6799B /* Detach.swift */; };
+		5A7E00000000000000000002 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000001 /* StoreManager.swift */; };
+		5A7E00000000000000000004 /* SubscriptionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000003 /* SubscriptionVC.swift */; };
+		5A7E00000000000000000006 /* LegalWebVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000005 /* LegalWebVC.swift */; };
 		3B3AA5C322835F560035C63C /* ReactViews in Resources */ = {isa = PBXBuildFile; fileRef = 3B3AA5C222835F560035C63C /* ReactViews */; };
 		3B40A9051CD8FC8400BF98F6 /* PreyNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B40A9041CD8FC8400BF98F6 /* PreyNotification.swift */; };
 		3B40AB691DB901F1003045C1 /* WebKitVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B40AB681DB901F1003045C1 /* WebKitVC.swift */; };
@@ -150,6 +155,7 @@
 		0592B8B72EAADBFC00DB9294 /* PreyActionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreyActionsTests.swift; sourceTree = "<group>"; };
 		0592B8BD2EAADECA00DB9294 /* DeviceHardwareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceHardwareTests.swift; sourceTree = "<group>"; };
 		0592B8BF2EAB000000DB9294 /* PreyConfigBiometricTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreyConfigBiometricTests.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000001 /* StoreManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManagerTests.swift; sourceTree = "<group>"; };
 		0592B8C12EAB110000DB9294 /* PreyTokenRegistrarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreyTokenRegistrarTests.swift; sourceTree = "<group>"; };
 		0592B8C32EAB120000DB9294 /* QRCodeScannerVCTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeScannerVCTests.swift; sourceTree = "<group>"; };
 		0592B8C52EAB130000DB9294 /* PreyNotificationMDMTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreyNotificationMDMTests.swift; sourceTree = "<group>"; };
@@ -165,6 +171,10 @@
 		3B33A76320F69D0B00F3B64E /* Battery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Battery.swift; path = Classes/Battery.swift; sourceTree = "<group>"; };
 		3B38BA8E1D22C03D00B6799B /* WebVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = WebVC.swift; path = Classes/WebVC.swift; sourceTree = "<group>"; };
 		3B38BA921D231B1C00B6799B /* Detach.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = Detach.swift; path = Classes/Detach.swift; sourceTree = "<group>"; };
+		5A7E00000000000000000001 /* StoreManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = StoreManager.swift; path = Classes/StoreManager.swift; sourceTree = "<group>"; };
+		5A7E00000000000000000003 /* SubscriptionVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SubscriptionVC.swift; path = Classes/SubscriptionVC.swift; sourceTree = "<group>"; };
+		5A7E00000000000000000005 /* LegalWebVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LegalWebVC.swift; path = Classes/LegalWebVC.swift; sourceTree = "<group>"; };
+		5A7E00000000000000000007 /* Prey.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Prey.storekit; sourceTree = "<group>"; };
 		3B3AA5C222835F560035C63C /* ReactViews */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ReactViews; sourceTree = "<group>"; };
 		3B40A9041CD8FC8400BF98F6 /* PreyNotification.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PreyNotification.swift; path = Classes/PreyNotification.swift; sourceTree = "<group>"; };
 		3B40AB681DB901F1003045C1 /* WebKitVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = WebKitVC.swift; path = Classes/WebKitVC.swift; sourceTree = "<group>"; };
@@ -423,6 +433,7 @@
 				0592B8B52EAAD97200DB9294 /* ListPermissionsTests.swift */,
 				0592B8BD2EAADECA00DB9294 /* DeviceHardwareTests.swift */,
 				0592B8BF2EAB000000DB9294 /* PreyConfigBiometricTests.swift */,
+				5A7F00000000000000000001 /* StoreManagerTests.swift */,
 				0592B8C12EAB110000DB9294 /* PreyTokenRegistrarTests.swift */,
 				0592B8C32EAB120000DB9294 /* QRCodeScannerVCTests.swift */,
 				0592B8C52EAB130000DB9294 /* PreyNotificationMDMTests.swift */,
@@ -491,6 +502,10 @@
 				9A1B2C3D4E5F000100020012 /* LogRetrieval.swift */,
 				3B9DDC971CDB9CD70052A21D /* Location.swift */,
 				3B38BA921D231B1C00B6799B /* Detach.swift */,
+				5A7E00000000000000000001 /* StoreManager.swift */,
+				5A7E00000000000000000003 /* SubscriptionVC.swift */,
+				5A7E00000000000000000005 /* LegalWebVC.swift */,
+				5A7E00000000000000000007 /* Prey.storekit */,
 				3B33A76320F69D0B00F3B64E /* Battery.swift */,
 				747FA51D2BAB1683003242C7 /* ListPermissions.swift */,
 			);
@@ -715,6 +730,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A7F00000000000000000003 /* Prey.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -776,6 +792,9 @@
 				3BCD4C8A1C9867E200CDEE1C /* PreyDevice.swift in Sources */,
 				3BAB25CF23A923C300BDA263 /* Triggers+Class.swift in Sources */,
 				3B38BA931D231B1C00B6799B /* Detach.swift in Sources */,
+				5A7E00000000000000000002 /* StoreManager.swift in Sources */,
+				5A7E00000000000000000004 /* SubscriptionVC.swift in Sources */,
+				5A7E00000000000000000006 /* LegalWebVC.swift in Sources */,
 				0592E4452E609B65000EE115 /* Registrar.swift in Sources */,
 				3B8629991EF03CB400BE92D4 /* Process.swift in Sources */,
 				3B86299D1EF03CB400BE92D4 /* Socket.swift in Sources */,
@@ -840,6 +859,7 @@
 				0592B8B82EAADBFC00DB9294 /* PreyActionsTests.swift in Sources */,
 				0592B8BE2EAADECA00DB9294 /* DeviceHardwareTests.swift in Sources */,
 				0592B8C02EAB000000DB9294 /* PreyConfigBiometricTests.swift in Sources */,
+				5A7F00000000000000000002 /* StoreManagerTests.swift in Sources */,
 				0592B8C22EAB110000DB9294 /* PreyTokenRegistrarTests.swift in Sources */,
 				0592B8C42EAB120000DB9294 /* QRCodeScannerVCTests.swift in Sources */,
 				0592B8C62EAB130000DB9294 /* PreyNotificationMDMTests.swift in Sources */,

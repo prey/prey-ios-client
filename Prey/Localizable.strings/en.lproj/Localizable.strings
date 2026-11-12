@@ -283,3 +283,28 @@
 "Not now" = "Not now";
 
 "Enable" = "Enable";
+
+/* Subscription (In-App Purchase) */
+"Subscription" = "Subscription";
+"Free plan" = "Free plan";
+"Paid plan" = "Paid plan";
+"Protect more of your devices and get the most out of Prey, with one yearly subscription." = "Protect more of your devices and get the most out of Prey, with one yearly subscription.";
+"%@ per year" = "%@ per year";
+"Subscribe" = "Subscribe";
+"Manage subscription" = "Manage subscription";
+"Restore Purchases" = "Restore Purchases";
+"Payment is charged to your Apple ID when you confirm. The subscription renews automatically every year at the same price unless you turn it off at least 24 hours before the current period ends. You can manage or cancel it anytime in your App Store account settings." = "Payment is charged to your Apple ID when you confirm. The subscription renews automatically every year at the same price unless you turn it off at least 24 hours before the current period ends. You can manage or cancel it anytime in your App Store account settings.";
+"Your Prey Starter subscription is active." = "Your Prey Starter subscription is active.";
+"Your account already has a paid plan." = "Your account already has a paid plan.";
+"The subscription isn't available right now. Please try again later." = "The subscription isn't available right now. Please try again later.";
+"You're all set" = "You're all set";
+"Prey Starter is now active on your account." = "Prey Starter is now active on your account.";
+"Payment received" = "Payment received";
+"We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again." = "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.";
+"Purchase pending" = "Purchase pending";
+"We'll activate Prey Starter as soon as the purchase is approved." = "We'll activate Prey Starter as soon as the purchase is approved.";
+"Purchases restored" = "Purchases restored";
+"Prey Starter is active on your account." = "Prey Starter is active on your account.";
+"No purchases found" = "No purchases found";
+"We couldn't find a Prey Starter subscription for this Apple ID." = "We couldn't find a Prey Starter subscription for this Apple ID.";
+"We couldn't verify this purchase with the App Store." = "We couldn't verify this purchase with the App Store.";

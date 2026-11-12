@@ -87,6 +87,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         // Install crash/exception handlers as early as possible
         CrashHandler.install()
 
+        // Must run from launch: App Store renewals and refunds are only delivered to a live listener.
+        Task { @MainActor in StoreManager.shared.start() }
+
         PreyLogger("didFinishLaunchingWithOptions - App launch started at \(Date())")
 
         // Prepare Location Push manager early and request Always authorization if needed
