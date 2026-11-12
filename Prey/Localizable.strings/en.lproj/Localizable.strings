@@ -169,7 +169,7 @@
 "You have successfully associated this device with your Prey Control Panel account." = "You have successfully associated this device with your Prey Control Panel account.";
 
 "Remove this device?" = "Remove this device?";
-"Prey will stop protecting it, so you won't be able to locate it or sound an alarm on it. You can link it again anytime." = "Prey will stop protecting it, so you won't be able to locate it or sound an alarm on it. You can link it again anytime.";
+"Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime." = "Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime.";
 "Remove device" = "Remove device";
 "Cancel" = "Cancel";
 
@@ -288,7 +288,8 @@
 "Subscription" = "Subscription";
 "Free plan" = "Free plan";
 "Paid plan" = "Paid plan";
-"Protect more of your devices and get the most out of Prey, with one yearly subscription." = "Protect more of your devices and get the most out of Prey, with one yearly subscription.";
+"Protect up to 5 devices, instead of 3 on the free plan" = "Protect up to 5 devices, instead of 3 on the free plan";
+"Locate your devices with enhanced accuracy" = "Locate your devices with enhanced accuracy";
 "%@ per year" = "%@ per year";
 "Subscribe" = "Subscribe";
 "Manage subscription" = "Manage subscription";

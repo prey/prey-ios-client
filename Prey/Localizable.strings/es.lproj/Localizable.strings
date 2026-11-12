@@ -169,7 +169,7 @@
 "You have successfully associated this device with your Prey Control Panel account." = "Has asociado exitosamente el dispositivo con tu cuenta del Panel de Control de Prey";
 
 "Remove this device?" = "¿Eliminar este dispositivo?";
-"Prey will stop protecting it, so you won't be able to locate it or sound an alarm on it. You can link it again anytime." = "Prey dejará de protegerlo, así que no podrás ubicarlo ni hacerlo sonar. Puedes vincularlo de nuevo cuando quieras.";
+"Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime." = "Prey dejará de protegerlo, así que ya no podrás ubicarlo. Puedes vincularlo de nuevo cuando quieras.";
 "Remove device" = "Eliminar dispositivo";
 "Cancel" = "Cancelar";
 
@@ -288,7 +288,8 @@
 "Subscription" = "Suscripción";
 "Free plan" = "Plan gratuito";
 "Paid plan" = "Plan pagado";
-"Protect more of your devices and get the most out of Prey, with one yearly subscription." = "Protege más dispositivos y saca todo el provecho a Prey con una sola suscripción anual.";
+"Protect up to 5 devices, instead of 3 on the free plan" = "Protege hasta 5 dispositivos, en vez de 3 con el plan gratuito";
+"Locate your devices with enhanced accuracy" = "Ubica tus dispositivos con mayor precisión";
 "%@ per year" = "%@ al año";
 "Subscribe" = "Suscribirse";
 "Manage subscription" = "Administrar suscripción";

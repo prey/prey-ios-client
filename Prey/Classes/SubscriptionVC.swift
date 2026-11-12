@@ -71,7 +71,12 @@ class SubscriptionVC: UIViewController {
         ])
 
         let titleLabel = makeLabel("Prey Starter", font: fontTitilliumBold, size: IS_IPAD ? 32 : 26, color: "TxtLbl")
-        let summaryLabel = makeLabel("Protect more of your devices and get the most out of Prey, with one yearly subscription.".localized,
+        // List only what works on iOS; other Starter actions aren't supported by this app.
+        let benefits = [
+            "Protect up to 5 devices, instead of 3 on the free plan".localized,
+            "Locate your devices with enhanced accuracy".localized
+        ]
+        let summaryLabel = makeLabel(benefits.map { "•  " + $0 }.joined(separator: "\n"),
                                      font: fontTitilliumRegular, size: IS_IPAD ? 18 : 16, color: "TxtLbl")
         style(priceLabel, font: fontTitilliumBold, size: IS_IPAD ? 22 : 18, color: "TxtLbl")
         style(statusLabel, font: fontTitilliumRegular, size: IS_IPAD ? 18 : 16, color: "TxtLbl")
