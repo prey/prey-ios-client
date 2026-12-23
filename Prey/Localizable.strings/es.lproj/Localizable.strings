@@ -96,8 +96,6 @@
 
 "Couldn't add your device" = "No pudimos agregar tu dispositivo.";
 
-"Couldn't check your password" = "La contraseña es incorrecta.";
-
 "Invalid Credentials" = "Intenta nuevamente.";
 
 "Create my account!" = "Crear mi cuenta";
@@ -109,17 +107,15 @@
 
 "Detach device" = "Eliminar dispositivo";
 
-"Device not ready!" = "Dispositivo no protegido";
-
 "Device ready" = "Dispositivo protegido";
 
-"Enter a valid email address" = "Ingresa un email válido";
+"Enter a valid email address" = "Ingresa un correo válido.";
 
 "Help" = "Ayuda";
 
-"It seems you've reached your limit for devices on the Control Panel. Try removing this device from your account if you had already added." = "No tienes capacidad para agregar más dispositivos en tu cuenta Prey.\n\Para aumentar la capacidad disponible, puedes contratar una cuenta Prey Pro.";
+"It seems you've reached your limit for devices on the Control Panel. Try removing this device from your account if you had already added." = "Tu plan no tiene más espacios para dispositivos. Elimina un dispositivo o cambia a un plan con más espacios.";
 
-"To fully protect your device Prey must have access to its location at all times. In Settings, go to Location and select Always." = "Para proteger completamente el dispositivo, Prey debe acceder a tu ubicación en todo momento. En Configuración, selecciona Ubicación y marca Siempre.";
+"To fully protect your device Prey must have access to its location at all times. In Settings, go to Location and select Always." = "Para proteger este dispositivo, Prey debe acceder a su ubicación en todo momento. En Ajustes, toca Ubicación y elige Siempre.";
 
 "Log in to Prey" = "Ingresa a Prey";
 
@@ -138,7 +134,7 @@
 
 "Please make sure the password you entered is valid." = "Por favor asegúrate que la contraseña ingresada sea válida.";
 
-"Preferences" = "Preferencias";
+"Preferences" = "Ajustes";
 
 "Privacy Policy" = "Política de privacidad";
 
@@ -163,19 +159,19 @@
 
 "We have a situation!" = "Error";
 
-"Wrong password. Try again." = "Contraseña incorrecta. Recuerda que tienes que verificar tu email para poder ingresar.";
+"Wrong password. Try again." = "Contraseña incorrecta. Revísala e inténtalo de nuevo.";
 
 
 "You have successfully associated this device with your Prey Control Panel account." = "Has asociado exitosamente el dispositivo con tu cuenta del Panel de Control de Prey";
 
-"Remove this device?" = "¿Eliminar este dispositivo?";
-"Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime." = "Prey dejará de protegerlo, así que ya no podrás ubicarlo. Puedes vincularlo de nuevo cuando quieras.";
+"Remove this device?" = "Eliminar este dispositivo";
+"Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime." = "Prey dejará de protegerlo, así que ya no podrás ubicarlo. Puedes agregarlo de nuevo cuando quieras.";
 "Remove device" = "Eliminar dispositivo";
 "Cancel" = "Cancelar";
 
 "Your device is protected and waiting for the activation signal." = "Tu dispositivo está protegido y a la espera de la señal de activación.";
 
-"Your email" = "Tu email";
+"Your email" = "Tu correo";
 
 "Your name" = "Tu nombre";
 
@@ -208,7 +204,7 @@
 
 "Share on Twitter" = "Compartir en Twitter";
 
-"Detaching device ..." = "Desvinculando el dispositivo...";
+"Detaching device ..." = "Eliminando dispositivo...";
 
 "Is not available" = "No está disponible";
 
@@ -250,19 +246,19 @@
 
 "Use Face ID" = "Usar Face ID";
 
-"Would you like to use Touch ID to access the Prey settings?" = "¿Te gustaría usar Touch ID para acceder a la configuración de Prey?";
+"Would you like to use Touch ID to access the Prey settings?" = "¿Te gustaría usar Touch ID para acceder a los ajustes de Prey?";
 
-"Would you like to use Face ID to access the Prey settings?" = "¿Te gustaría usar Face ID para acceder a la configuración de Prey?";
+"Would you like to use Face ID to access the Prey settings?" = "¿Te gustaría usar Face ID para acceder a los ajustes de Prey?";
 
-"protected" = "protegido";
+"protected" = "Protegido";
 
-"unprotected" = "desprotegido";
+"unprotected" = "No protegido";
 
-"Use device settings" = "Configuración del dispositivo";
+"Use device settings" = "Usar los ajustes del dispositivo";
 
-"Dark mode" = "Modo obscuro";
+"Dark mode" = "Modo oscuro";
 
-"Go to Settings" = "Ir a Configuración";
+"Go to Settings" = "Abrir Ajustes";
 
 "Later" = "Más tarde";
 
@@ -270,7 +266,7 @@
 
 "We couldn't reach our servers due to a connection error. please ensure you have a stable connection" = "No pudimos comunicarnos con nuestros servidores debido a un error de conexión. por favor asegúrate de tener una conexión estable";
 
-"Please set Location to 'Always' for Prey in Settings > Privacy > Location Services." = "Establezca la ubicación en 'Siempre' para Prey en Configuración > Privacidad y Seguridad > Localización";
+"Please set Location to 'Always' for Prey in Settings > Privacy > Location Services." = "En Ajustes, ve a Privacidad y seguridad > Localización > Prey y elige Siempre.";
 
 "Prey needs 'Always' location to locate your device even when the app isn't open." = "Prey necesita la ubicación 'Siempre' para localizar tu dispositivo incluso cuando la aplicación no está abierta.";
 
@@ -323,3 +319,24 @@
 
 // QR scanner
 "On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code" = "En tu computador, ve a panel.preyproject.com/add-device/ios y escanea el código QR";
+
+// Errors, permissions and settings
+"We couldn't log you in" = "No pudimos iniciar tu sesión";
+"We couldn't confirm your password" = "No pudimos confirmar tu contraseña";
+"Check your connection and try again." = "Revisa tu conexión e inténtalo de nuevo.";
+"Our servers aren't responding. Try again in a few minutes." = "Nuestros servidores no responden. Inténtalo de nuevo en unos minutos.";
+"Incorrect email or password. Check them and try again." = "Correo o contraseña incorrectos. Revísalos e inténtalo de nuevo.";
+"Incorrect password. Check it and try again." = "Contraseña incorrecta. Revísala e inténtalo de nuevo.";
+"We couldn't delete this device" = "No pudimos eliminar este dispositivo";
+"It's still in your account. Check your connection and try again." = "Sigue en tu cuenta. Revisa tu conexión e inténtalo de nuevo.";
+"Error user ID" = "No pudimos verificar tu cuenta. Inicia sesión de nuevo.";
+"Error loading web, please try again." = "No pudimos cargar la página. Inténtalo de nuevo.";
+"Error camera isn't available" = "La cámara no está disponible";
+"Prey uses the device's camera only to scan the QR code and add the device." = "Prey usa la cámara solo para escanear el código QR y agregar el dispositivo.";
+"The scanned QR code is invalid" = "Este código QR no es válido. Escanea el que aparece en tu Panel de Prey.";
+"Dark Mode" = "Modo oscuro";
+"Authenticate to access Prey settings" = "Confirma tu identidad para abrir los ajustes de Prey";
+"Couldn't rename your device. Please try again." = "No pudimos cambiar el nombre del dispositivo. Inténtalo de nuevo.";
+"Location permission is denied. Please enable 'Always' in Settings for full protection." = "Prey no puede proteger este dispositivo sin su ubicación. Abre Ajustes, toca Ubicación y elige Siempre.";
+"The camera isn't available." = "La cámara no está disponible.";
+"It's still in your account. Try again in a few minutes." = "Sigue en tu cuenta. Inténtalo de nuevo en unos minutos.";

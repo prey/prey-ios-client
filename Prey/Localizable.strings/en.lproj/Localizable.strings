@@ -96,8 +96,6 @@
 
 "Couldn't add your device" = "Couldn't add your device";
 
-"Couldn't check your password" = "The password you entered is incorrect.";
-
 "Invalid Credentials" = "Please try again.";
 
 "Create my account!" = "Create my account!";
@@ -107,17 +105,15 @@
 "Creating account..." = "Creating account...";
 
 
-"Detach device" = "Detach device";
-
-"Device not ready!" = "Device not ready!";
+"Detach device" = "Delete device";
 
 "Device ready" = "Device ready";
 
-"Enter a valid email address" = "Enter a valid email address";
+"Enter a valid email address" = "Enter a valid email address.";
 
 "Help" = "Help";
 
-"It seems you've reached your limit for devices on the Control Panel. Try removing this device from your account if you had already added." = "It seems you've reached your limit for devices on the Control Panel. Try removing this device from your account if you had already added.";
+"It seems you've reached your limit for devices on the Control Panel. Try removing this device from your account if you had already added." = "Your plan has no device slots left. Delete a device or switch to a plan with more slots.";
 
 "To fully protect your device Prey must have access to its location at all times. In Settings, go to Location and select Always." = "To fully protect your device Prey must have access to its location at all times. In Settings, go to Location and select Always.";
 
@@ -163,14 +159,14 @@
 
 "We have a situation!" = "Error";
 
-"Wrong password. Try again." = "Wrong password. Try again.";
+"Wrong password. Try again." = "Incorrect password. Check it and try again.";
 
 
 "You have successfully associated this device with your Prey Control Panel account." = "You have successfully associated this device with your Prey Control Panel account.";
 
-"Remove this device?" = "Remove this device?";
-"Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime." = "Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime.";
-"Remove device" = "Remove device";
+"Remove this device?" = "Delete this device";
+"Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime." = "Prey will stop protecting it, so you won't be able to locate it. You can add it again anytime.";
+"Remove device" = "Delete device";
 "Cancel" = "Cancel";
 
 "Your device is protected and waiting for the activation signal." = "Your device is protected and waiting for the activation signal.";
@@ -208,7 +204,7 @@
 
 "Share on Twitter" = "Share on Twitter";
 
-"Detaching device ..." = "Detaching device ...";
+"Detaching device ..." = "Deleting device...";
 
 "Is not available" = "Is not available";
 
@@ -254,9 +250,9 @@
 
 "Would you like to use Face ID to access the Prey settings?" = "Would you like to use Face ID to access the Prey settings?";
 
-"protected" = "protected";
+"protected" = "Protected";
 
-"unprotected" = "unprotected";
+"unprotected" = "Not protected";
 
 "Use device settings" = "Use device settings";
 
@@ -270,7 +266,7 @@
 
 "We couldn't reach our servers due to a connection error. please ensure you have a stable connection" = "We couldn't reach our servers due to a connection error. please ensure you have a stable connection";
 
-"Please set Location to 'Always' for Prey in Settings > Privacy > Location Services." = "Please set Location to 'Always' for Prey in Settings > Privacy > Location Services.";
+"Please set Location to 'Always' for Prey in Settings > Privacy > Location Services." = "In Settings, go to Privacy & Security > Location Services > Prey and choose Always.";
 
 "Prey needs 'Always' location to locate your device even when the app isn't open." = "Prey needs 'Always' location to locate your device even when the app isn't open.";
 
@@ -323,3 +319,24 @@
 
 // QR scanner
 "On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code" = "On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code";
+
+// Errors, permissions and settings
+"We couldn't log you in" = "We couldn't log you in";
+"We couldn't confirm your password" = "We couldn't confirm your password";
+"Check your connection and try again." = "Check your connection and try again.";
+"Our servers aren't responding. Try again in a few minutes." = "Our servers aren't responding. Try again in a few minutes.";
+"Incorrect email or password. Check them and try again." = "Incorrect email or password. Check them and try again.";
+"Incorrect password. Check it and try again." = "Incorrect password. Check it and try again.";
+"We couldn't delete this device" = "We couldn't delete this device";
+"It's still in your account. Check your connection and try again." = "It's still in your account. Check your connection and try again.";
+"Error user ID" = "We couldn't verify your account. Log in again.";
+"Error loading web, please try again." = "We couldn't load the page. Try again.";
+"Error camera isn't available" = "The camera isn't available";
+"Prey uses the device's camera only to scan the QR code and add the device." = "Prey uses the device's camera only to scan the QR code and add the device.";
+"The scanned QR code is invalid" = "This QR code isn't valid. Scan the one in your Prey Panel.";
+"Dark Mode" = "Dark mode";
+"Authenticate to access Prey settings" = "Confirm it's you to open Prey settings";
+"Couldn't rename your device. Please try again." = "We couldn't change the device name. Try again.";
+"Location permission is denied. Please enable 'Always' in Settings for full protection." = "Prey can't protect this device without its location. Open Settings, tap Location, and choose Always.";
+"The camera isn't available." = "The camera isn't available.";
+"It's still in your account. Try again in a few minutes." = "It's still in your account. Try again in a few minutes.";

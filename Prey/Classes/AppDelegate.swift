@@ -754,7 +754,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
         // Then get user profile
         apiSyncGroup.enter()
-        PreyUser.logInToPrey(username, userPassword: "x") { isLoginSuccess in
+        PreyUser.logInToPrey(username, userPassword: "x", isBackground: true) { isLoginSuccess in
             PreyLogger("Foreground sync - profile: \(isLoginSuccess)")
             if !didLeaveLoginSync { didLeaveLoginSync = true; apiSyncGroup.leave() }
         }
@@ -762,7 +762,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         // Check if token needs refreshing (more than 1 hour old)
         if (PreyConfig.sharedInstance.tokenWebTimestamp + 60 * 60) < CFAbsoluteTimeGetCurrent() {
             apiSyncGroup.enter()
-            PreyUser.getTokenFromPanel(username, userPassword: "x") { isTokenSuccess in
+            PreyUser.getTokenFromPanel(username, userPassword: "x", isBackground: true) { isTokenSuccess in
                 PreyLogger("Foreground sync - token refresh: \(isTokenSuccess)")
                 if !didLeaveTokenSync { didLeaveTokenSync = true; apiSyncGroup.leave() }
             }
