@@ -216,6 +216,7 @@ class PreyHTTPResponse {
                 PreyConfig.sharedInstance.isRegistered = true
                 PreyConfig.sharedInstance.isTouchIDEnabled = true
                 PreyConfig.sharedInstance.saveValues()
+                Task { @MainActor in await StoreManager.shared.retryUnfinished() }
                 SyncCoordinator.performPostAuthOrUpgradeSync(reason: .postLogin)
             }
         } catch {

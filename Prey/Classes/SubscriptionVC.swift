@@ -56,6 +56,7 @@ class SubscriptionVC: UIViewController {
         buildLayout()
         render(.loading)
         Task { await refresh() }
+        NotificationCenter.default.addObserver(self, selector: #selector(purchaseDidChange), name: StoreManager.didChange, object: nil)
     }
 
     // MARK: Layout
@@ -111,14 +112,22 @@ class SubscriptionVC: UIViewController {
 
     // MARK: State
 
-    private func refresh() async {
-        setBusy(true)
-        defer { setBusy(false) }
-        await render(currentState())
+    @objc private func purchaseDidChange() {
+        guard !isBusy else { return }
+        Task { await refresh() }
     }
 
-    private func currentState() async -> State {
-        switch await StoreManager.shared.status() {
+    /// Pass the outcome when it's already known, so the backend isn't asked twice.
+    private func refresh(after known: StoreManager.PurchaseOutcome? = nil) async {
+        setBusy(true)
+        defer { setBusy(false) }
+        await render(currentState(after: known))
+    }
+
+    private func currentState(after known: StoreManager.PurchaseOutcome?) async -> State {
+        var outcome = known
+        if outcome == nil { outcome = await StoreManager.shared.status() }
+        switch outcome {
         case .activated: return .active
         case .awaitingActivation: return .activating
         case .pending: return .pending
@@ -161,7 +170,7 @@ class SubscriptionVC: UIViewController {
         case .activating:
             add([status("clock.fill", Palette.link, "Payment received",
                         "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.")], to: card)
-            add([restoreButton()], to: footer)
+            add([supportButton(), restoreButton()], to: footer)
         case .active:
             styleCard(border: Palette.success, background: Palette.successBackground)
             add([status("checkmark.circle.fill", Palette.success, "Prey Starter", "Your Prey Starter subscription is active."),
@@ -177,7 +186,7 @@ class SubscriptionVC: UIViewController {
         case .chargedWithoutActivation:
             styleCard(border: Palette.warning, background: Palette.warningBackground)
             add([refusal(.accountAlreadyPaid), filledButton("Request a refund", #selector(requestRefund))], to: card)
-            add([manageLink(), supportButton()], to: footer)
+            add([manageLink(), supportButton(), restoreButton()], to: footer)
         }
         add([legalLinks()], to: footer)
         buttons.forEach { $0.isEnabled = !isBusy }
@@ -219,7 +228,7 @@ class SubscriptionVC: UIViewController {
         run {
             let outcome = try await StoreManager.shared.purchase(product)
             guard outcome != .cancelled else { return }
-            await self.refresh()
+            await self.refresh(after: outcome)
             // The card itself explains every other outcome.
             if outcome == .activated {
                 self.showAlert("You're all set".localized, "Prey Starter is now active on your account.".localized)
@@ -230,7 +239,7 @@ class SubscriptionVC: UIViewController {
     @objc private func restorePurchases() {
         run {
             let outcome = try await StoreManager.shared.restore()
-            await self.refresh()
+            await self.refresh(after: outcome)
             if let text = self.rejectionText(outcome) {
                 self.showAlert(text.title.localized, text.message.localized)
             } else if outcome == .activated {
@@ -356,7 +365,7 @@ private extension SubscriptionVC {
 
     func benefits() -> UIView {
         // List only what works on iOS; other Starter actions aren't supported by this app.
-        let rows = ["Protect up to 5 devices, instead of 3 on the free plan", "Locate your devices with enhanced accuracy"]
+        let rows = ["Protect up to 5 devices", "Locate your devices with enhanced accuracy"]
             .map { iconRow("checkmark", Palette.success, label($0.localized)) }
         let list = UIStackView(arrangedSubviews: rows)
         list.axis = .vertical

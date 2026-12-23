@@ -720,6 +720,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         lastSyncTimestamp = Date() // Update timestamp at the start of sync attempt
 
         PreyLogger("Starting server sync")
+        Task { @MainActor in await StoreManager.shared.retryUnfinished() }
 
         guard let username = PreyConfig.sharedInstance.userApiKey else {
             PreyLogger("No API key available for server sync")
