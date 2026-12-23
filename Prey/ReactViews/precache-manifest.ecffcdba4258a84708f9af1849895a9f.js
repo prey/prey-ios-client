@@ -1,19 +1,19 @@
 self.__precacheManifest = [
   {
-    "revision": "70e54a3bab01227088f3",
+    "revision": "c31518b1803306d86b57",
     "url": "./static/css/main.f3053157.chunk.css"
   },
   {
-    "revision": "70e54a3bab01227088f3",
-    "url": "./static/js/main.70e54a3b.chunk.js"
+    "revision": "c31518b1803306d86b57",
+    "url": "./static/js/main.c31518b1.chunk.js"
   },
   {
     "revision": "8c97409f0ee389fe75da",
     "url": "./static/js/runtime~main.8c97409f.js"
   },
   {
-    "revision": "109b46fd9bc0e74ffe10",
-    "url": "./static/js/2.109b46fd.chunk.js"
+    "revision": "d9de89c076a3a4ec1521",
+    "url": "./static/js/2.d9de89c0.chunk.js"
   },
   {
     "revision": "c3679e2d8686db6f8013ffe2ad603c2c",
@@ -52,10 +52,6 @@ self.__precacheManifest = [
     "url": "./static/media/settings.2638a976.svg"
   },
   {
-    "revision": "f591a42505f4c6ebabf2843079cb667d",
-    "url": "./static/media/permissions-01.f591a425.png"
-  },
-  {
     "revision": "ad86f207be0b7561bf7713abb394935e",
     "url": "./static/media/1.ad86f207.svg"
   },
@@ -76,7 +72,7 @@ self.__precacheManifest = [
     "url": "./static/media/5.39a0759c.svg"
   },
   {
-    "revision": "36a81607ae00ecca730c30633d8161ec",
+    "revision": "44df955c52865bc9bdef0e16da98c832",
     "url": "./index.html"
   }
 ];

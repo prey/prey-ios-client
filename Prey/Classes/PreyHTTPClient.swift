@@ -13,13 +13,21 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
     // MARK: Properties
 
     static let sharedInstance = PreyHTTPClient()
-    override fileprivate init() {}
+
+    /// Tests inject a fake transport and skip the waits between retries.
+    init(protocolClasses: [AnyClass]? = nil, retryRequest: Int = 10) {
+        self.protocolClasses = protocolClasses
+        self.retryRequest = retryRequest
+        super.init()
+    }
+
+    private let protocolClasses: [AnyClass]?
 
     /// Define delay to request
     let delayRequest = 7.0
 
     /// Define retry request for statusCode 503
-    let retryRequest = 10
+    let retryRequest: Int
 
     // HTTP Request throttling
     private let throttleInterval: TimeInterval = 5.0 // 5 seconds
@@ -36,6 +44,7 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
         cfg.httpMaximumConnectionsPerHost = 2
         cfg.allowsExpensiveNetworkAccess = true
         cfg.allowsConstrainedNetworkAccess = true
+        if let protocolClasses = protocolClasses { cfg.protocolClasses = protocolClasses }
         return URLSession(configuration: cfg, delegate: self, delegateQueue: nil)
     }()
 
@@ -208,8 +217,8 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
                 let backoff = min(pow(2.0, Double(attempt)), 60.0)
                 let jitter = Double.random(in: 0 ... 0.5)
                 delay(backoff + jitter) { self.retryTask(task, with: request) }
+                return
             }
-            return
         }
         // Retry transient errors with backoff per task
         if let err = error, checkToRetryRequest(err: err), let request = task.originalRequest {
@@ -221,10 +230,10 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
                 let backoff = min(pow(2.0, Double(attempt)), 60.0)
                 let jitter = Double.random(in: 0 ... 0.5)
                 delay(backoff + jitter) { self.retryTask(task, with: request) }
+                return
             }
-            return
         }
-        // Normal completion: call completion and cleanup
+        // Done, or out of retries: always call completion, or whoever waits for it spins forever
         let key = ObjectIdentifier(task)
         var completion: ((Data?, URLResponse?, Error?) -> Void)?
         var dataOut: Data?

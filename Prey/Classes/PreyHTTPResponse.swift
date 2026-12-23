@@ -156,29 +156,33 @@ class PreyHTTPResponse {
         return errorFromServer
     }
 
-    class func showErrorLogIn(_ error: Error?, statusCode: Int?, data: Data?) {
-        // Check error with URLSession request
+    /// `isSigningIn` is false when an added device only confirms its account's password.
+    class func logInErrorText(_ error: Error?, statusCode: Int?, serverMessage: String?, isSigningIn: Bool) -> (title: String, message: String) {
+        let title = isSigningIn ? "We couldn't log you in".localized : "We couldn't confirm your password".localized
         guard error == nil else {
+            return (title, "Check your connection and try again.".localized)
+        }
+        guard statusCode == 401 else {
+            return (title, "Our servers aren't responding. Try again in a few minutes.".localized)
+        }
+        // Other 401 reasons, like an unverified account, have nothing to do with the password.
+        if let message = serverMessage, !["Error", "Invalid Credentials"].contains(message) {
+            return (title, message.localized)
+        }
+        return (title, isSigningIn ? "Incorrect email or password. Check them and try again.".localized
+            : "Incorrect password. Check it and try again.".localized)
+    }
+
+    class func showErrorLogIn(_ error: Error?, statusCode: Int?, data: Data?) {
+        if let error = error {
             PreyConfig.sharedInstance.reportError(error)
-            let alertMessage = error?.localizedDescription
-            displayErrorAlert(alertMessage!.localized, titleMessage: "Couldn't check your password".localized)
-            return
+        } else if ![401, 502, 503].contains(statusCode) {
+            PreyConfig.sharedInstance.reportError("LogIn", statusCode: statusCode, errorDescription: "LogIn error")
         }
-
-        var alertMessage = "Error"
-
-        if statusCode == 401 {
-            alertMessage = getErrorFromData(data: data)
-            // alertMessage = (PreyConfig.sharedInstance.userEmail != nil) ? "Please make sure the password you entered is valid." : "There was a problem getting your account information. Please make sure the email address you entered is valid, as well as your password."
-        } else {
-            if (statusCode == 502) || (statusCode == 503) {
-                alertMessage = "We couldn't reach our servers due to a connection error. please ensure you have a stable connection".localized
-            } else {
-                PreyConfig.sharedInstance.reportError("LogIn", statusCode: statusCode, errorDescription: "LogIn error")
-            }
-        }
-
-        displayErrorAlert(alertMessage.localized, titleMessage: "Couldn't check your password".localized)
+        let serverMessage = error == nil && statusCode == 401 ? getErrorFromData(data: data) : nil
+        let text = logInErrorText(error, statusCode: statusCode, serverMessage: serverMessage,
+                                  isSigningIn: !PreyConfig.sharedInstance.isRegistered)
+        displayErrorAlert(text.message, titleMessage: text.title)
     }
 
     /// Check add device response
@@ -229,19 +233,17 @@ class PreyHTTPResponse {
         if isSuccess {
             return
         }
-
-        // Check error with URLSession request
-        guard error == nil else {
+        if let error = error {
             PreyConfig.sharedInstance.reportError(error)
-            let alertMessage = error?.localizedDescription
-            displayErrorAlert(alertMessage!.localized, titleMessage: "Couldn't delete your device".localized)
-            return
+        } else {
+            PreyConfig.sharedInstance.reportError("DeleteDevice", statusCode: statusCode, errorDescription: "DeleteDevice error")
         }
+        showDeleteDeviceError()
+    }
 
-        let titleMsg = "Couldn't delete your device".localized
-        let alertMsg = "Device not ready!".localized
-        displayErrorAlert(alertMsg, titleMessage: titleMsg)
-        PreyConfig.sharedInstance.reportError("DeleteDevice", statusCode: statusCode, errorDescription: "DeleteDevice error")
+    class func showDeleteDeviceError() {
+        displayErrorAlert("It's still in your account. Check your connection and try again.".localized,
+                          titleMessage: "We couldn't delete this device".localized)
     }
 
     /// Check Action Devices response

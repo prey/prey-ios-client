@@ -285,6 +285,8 @@ enum ReactViews: String {
     case TERMS = "terms"
     case PRIVACY = "privacy"
     case AUTHLOC = "authlocation"
+    case OPENSETTINGS = "opensettings"
+    case DEVICESTATUS = "devicestatus"
     case BIOAUTH = "biometricauth"
     case GOTOSETTING = "settingspwd"
     case GOTORENAME = "renamepwd"

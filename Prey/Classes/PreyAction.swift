@@ -98,9 +98,7 @@ class PreyAction: Operation, @unchecked Sendable {
         if let username = PreyConfig.sharedInstance.userApiKey {
             PreyHTTPClient.sharedInstance.sendDataToPrey(username, password: "x", params: nil, messageId: nil, httpMethod: Method.DELETE.rawValue, endPoint: deleteDeviceEndpoint, onCompletion: PreyHTTPResponse.checkResponse(RequestType.deleteDevice, preyAction: nil, onCompletion: onCompletion))
         } else {
-            let titleMsg = "Couldn't delete your device".localized
-            let alertMsg = "Device not ready!".localized
-            displayErrorAlert(alertMsg, titleMessage: titleMsg)
+            PreyHTTPResponse.showDeleteDeviceError()
             onCompletion(false)
         }
     }

@@ -33,15 +33,33 @@ class DeviceAuth: NSObject, UIAlertViewDelegate, CLLocationManagerDelegate, Loca
     /// Camera is left out: it's only asked for by the QR scanner, so email-linked devices never have it.
     func checkAllDeviceAuthorization(completionHandler: @escaping (_ granted: Bool) -> Void) {
         DispatchQueue.main.async {
-            completionHandler(self.checkLocation())
+            // The delegate keeps the status on screen up to date when the permission changes in Settings.
+            self.authLocation.delegate = self
+            if self.checkLocation(), !self.isLocationAuthorized {
+                self.promptUpgradeToAlwaysIfNeeded()
+            }
+            completionHandler(self.isLocationAuthorized)
         }
     }
 
     /// Protection status without prompts or alerts.
     var isLocationAuthorized: Bool {
         guard CLLocationManager.locationServicesEnabled() else { return false }
-        let status = authLocation.authorizationStatus
-        return status == .authorizedAlways || status == .authorizedWhenInUse
+        return Self.isProtected(by: authLocation.authorizationStatus)
+    }
+
+    /// "While using the app" can't locate a lost device, so only "Always" protects it.
+    static func isProtected(by status: CLAuthorizationStatus) -> Bool {
+        status == .authorizedAlways
+    }
+
+    /// Nil while iOS is still asking: setting the delegate already reports `.notDetermined`.
+    static func permissionAnswer(for status: CLAuthorizationStatus) -> Bool? {
+        switch status {
+        case .notDetermined: return nil
+        case .authorizedAlways, .authorizedWhenInUse: return true
+        default: return false
+        }
     }
 
     /// Check location
@@ -103,18 +121,14 @@ class DeviceAuth: NSObject, UIAlertViewDelegate, CLLocationManagerDelegate, Loca
 
     /// Notify React that a native permission request completed
     func notifyPermissionResult(_ permission: String, granted: Bool) {
-        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-              let window = windowScene.windows.first
-        else {
-            PreyLogger("error with sharedApplication")
-            return
-        }
+        guard let homeWebVC = homeWebVC else { return }
+        let js = "window.dispatchEvent(new CustomEvent('preyPermissionResult', {detail: {permission: '\(permission)', granted: \(granted)}}));"
+        homeWebVC.evaluateJS(homeWebVC.webView, code: js)
+    }
 
-        let navigationController = window.rootViewController as! UINavigationController
-        if let homeWebVC = navigationController.topViewController as? HomeWebVC {
-            let js = "window.dispatchEvent(new CustomEvent('preyPermissionResult', {detail: {permission: '\(permission)', granted: \(granted)}}));"
-            homeWebVC.evaluateJS(homeWebVC.webView, code: js)
-        }
+    private var homeWebVC: HomeWebVC? {
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        return (scene?.windows.first?.rootViewController as? UINavigationController)?.topViewController as? HomeWebVC
     }
 
     /// Request auth location
@@ -127,11 +141,7 @@ class DeviceAuth: NSObject, UIAlertViewDelegate, CLLocationManagerDelegate, Loca
         case .notDetermined:
             authLocation.requestWhenInUseAuthorization()
         case .denied, .restricted:
-            displayMessage(
-                "Location permission was denied. Please enable it in Settings to protect your device.".localized,
-                titleMessage: "Location Permission Needed".localized,
-                cancelBtn: "Later".localized
-            )
+            // The web view explains what happens next, so no alert on top of it.
             notifyPermissionResult("location", granted: false)
         default:
             notifyPermissionResult("location", granted: true)
@@ -201,8 +211,11 @@ class DeviceAuth: NSObject, UIAlertViewDelegate, CLLocationManagerDelegate, Loca
     // MARK: CLLocationManagerDelegate
 
     func locationManager(_: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
-        let granted = status == .authorizedAlways || status == .authorizedWhenInUse
+        guard let granted = Self.permissionAnswer(for: status) else { return }
         notifyPermissionResult("location", granted: granted)
+        if PreyConfig.sharedInstance.isRegistered {
+            homeWebVC?.showDeviceStatus()
+        }
     }
 
     // Track if background location is already configured to avoid redundant setup

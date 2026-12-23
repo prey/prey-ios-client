@@ -120,8 +120,8 @@ class QRCodeScannerVC: UIViewController, AVCaptureMetadataOutputObjectsDelegate 
             startScanning()
         } catch let error as NSError {
             PreyLogger("QrCode error: \(error.localizedDescription)")
-            displayErrorAlert("Couldn't add your device".localized,
-                              titleMessage: "The scanned QR code is invalid".localized)
+            displayErrorAlert("The camera isn't available.".localized,
+                              titleMessage: "Couldn't add your device".localized)
         }
     }
 

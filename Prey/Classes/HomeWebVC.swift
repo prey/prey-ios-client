@@ -37,22 +37,34 @@ class HomeWebVC: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptM
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
-        if PreyConfig.sharedInstance.isSystemDarkMode {
-            return
-        }
-        overrideUserInterfaceStyle = PreyConfig.sharedInstance.isDarkMode ? .dark : .light
+        applyTheme()
+    }
+
+    /// The web views follow this controller's style through `prefers-color-scheme`.
+    private func applyTheme() {
+        let config = PreyConfig.sharedInstance
+        // First run: getDarkModeState turns on "follow the system"; reading before it would lock the light theme.
+        _ = config.getDarkModeState(self)
+        overrideUserInterfaceStyle = config.isSystemDarkMode ? .unspecified : (config.isDarkMode ? .dark : .light)
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        view.backgroundColor = UIColor.black
+        // Same colors as the pages (src/ios/styles.js), or strips show behind the status bar and home indicator.
+        view.backgroundColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 9 / 255, green: 15 / 255, blue: 32 / 255, alpha: 1)
+                : UIColor(red: 243 / 255, green: 245 / 255, blue: 248 / 255, alpha: 1)
+        }
 
         // Config webView
         let webConfiguration = WKWebViewConfiguration()
         webConfiguration.userContentController.add(self, name: "prey")
         webView = WKWebView(frame: rectView, configuration: webConfiguration)
-        webView.backgroundColor = UIColor.black
+        // Not opaque, or it flashes white before the page paints in dark mode.
+        webView.isOpaque = false
+        webView.backgroundColor = .clear
         webView.uiDelegate = self
         webView.navigationDelegate = self
         webView.isMultipleTouchEnabled = true
@@ -71,6 +83,7 @@ class HomeWebVC: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptM
     override func viewWillAppear(_ animated: Bool) {
         // Hide navigationBar when appear this ViewController
         navigationController?.isNavigationBarHidden = true
+        applyTheme()
 
         super.viewWillAppear(animated)
     }
@@ -79,7 +92,7 @@ class HomeWebVC: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptM
     func checkDeviceAuth(webView: WKWebView) {
         // The bundle renders "Protected" by default, so every load must overwrite it; only the first one may alert.
         guard checkAuth else {
-            setDeviceStatus(DeviceAuth.sharedInstance.isLocationAuthorized, on: webView)
+            showDeviceStatus()
             return
         }
         checkAuth = false
@@ -88,9 +101,13 @@ class HomeWebVC: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptM
         }
     }
 
+    func showDeviceStatus() {
+        setDeviceStatus(DeviceAuth.sharedInstance.isLocationAuthorized, on: webView)
+    }
+
     func setDeviceStatus(_ granted: Bool, on webView: WKWebView) {
         let titleTxt = granted ? "protected".localized : "unprotected".localized
-        evaluateJS(webView, code: "var s = document.getElementById('txtStatusDevice'); if (s) s.innerHTML = '\(titleTxt)';")
+        evaluateJS(webView, code: "document.querySelectorAll('[id=txtStatusDevice]').forEach(function (s) { s.textContent = '\(titleTxt)'; s.dataset.protected = '\(granted)'; });")
     }
 
     /// Open URL from Safari
@@ -453,6 +470,10 @@ class HomeWebVC: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptM
             switch action {
             case ReactViews.AUTHLOC.rawValue:
                 DeviceAuth.sharedInstance.requestAuthLocation()
+            case ReactViews.OPENSETTINGS.rawValue:
+                self.openBrowserWith(URL(string: UIApplication.openSettingsURLString))
+            case ReactViews.DEVICESTATUS.rawValue:
+                self.showDeviceStatus()
             case ReactViews.LOGIN.rawValue:
                 // No path to the panel login (App Review 3.1.1): only the link-device form is handled.
                 guard let email = params["preyEmailLogin"], let password = params["preyPassLogin"] else {
