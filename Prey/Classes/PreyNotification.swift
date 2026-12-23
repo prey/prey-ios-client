@@ -22,7 +22,7 @@ class PreyNotification {
     /// Handle notification response
     func handleNotificationResponse(_ response: UNNotificationResponse) {
         let userInfo = response.notification.request.content.userInfo
-        PreyLogger("Handling notification response: \(response.actionIdentifier) with userInfo: \(userInfo)")
+        PreyLogger("Handling notification response: \(response.actionIdentifier) with keys: \(userInfo.keys)")
 
         // Extract message from userInfo
         if let message = userInfo[kOptions.IDLOCAL.rawValue] as? String {
@@ -45,7 +45,8 @@ class PreyNotification {
     /// Did Receive Remote Notifications with improved completion handling
     func didReceiveRemoteNotifications(_ userInfo: [AnyHashable: Any], completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         PreyLogger("📣 PN PROCESSING: Starting to process remote notification")
-        PreyLogger("📣 PN PAYLOAD: \(userInfo)")
+        // Keys only: MDM payloads carry a token.
+        PreyLogger("📣 PN PAYLOAD KEYS: \(userInfo.keys)")
 
         // Track whether we received any data to return appropriate completion result
         var receivedData = false

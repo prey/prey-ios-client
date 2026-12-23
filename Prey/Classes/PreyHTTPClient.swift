@@ -257,38 +257,10 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
         completionHandler(.allow)
     }
 
-    /// URLSessionDelegate didReceive challenge
-    nonisolated func urlSession(_: URLSession, didReceive challenge: URLAuthenticationChallenge, completionHandler: @escaping @Sendable (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        guard let serverTrust = challenge.protectionSpace.serverTrust else { return }
-        completionHandler(
-            .useCredential,
-            URLCredential(trust: serverTrust)
-        )
-    }
-
-    // Metrics: log payload/body
+    // Metrics: log the size only, bodies carry account and device data
     func urlSession(_: URLSession, task: URLSessionTask, didFinishCollecting _: URLSessionTaskMetrics) {
-        guard let req = task.originalRequest, let urlStr = req.url?.absoluteString else { return }
-        let method = req.httpMethod ?? "GET"
-
-        func truncate(_ s: String, limit: Int = 2000) -> String {
-            if s.count <= limit { return s }
-            let idx = s.index(s.startIndex, offsetBy: limit)
-            return String(s[..<idx]) + "…"
-        }
-
-        var bodyDesc = ""
-        if let body = req.httpBody, !body.isEmpty {
-            if let s = String(data: body, encoding: .utf8) {
-                bodyDesc = truncate(s)
-            } else {
-                bodyDesc = "<non-utf8 body, base64> " + truncate(body.base64EncodedString(), limit: 512)
-            }
-        } else {
-            bodyDesc = "(no body)"
-        }
-
-        PreyLogger("Network payload -> \(method) \(urlStr) body=\(bodyDesc)")
+        guard let req = task.originalRequest, let url = req.url else { return }
+        PreyLogger("Network payload -> \(req.httpMethod ?? "GET") \(url.host ?? "")\(url.path) (\(req.httpBody?.count ?? 0) bytes)")
     }
 
     /// Retry helper: new task preserving completion and attempt count

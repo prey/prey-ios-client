@@ -441,7 +441,8 @@ class HomeWebVC: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptM
         else {
             return
         }
-        PreyLogger("postMessage action: \(action) body: \(body)")
+        // Never log the body: it carries passwords.
+        PreyLogger("postMessage action: \(action)")
         let rawParams = body["params"] as? [String: Any] ?? [:]
         var params = [String: String]()
         for (key, value) in rawParams {
