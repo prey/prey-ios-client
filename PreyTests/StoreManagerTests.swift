@@ -108,6 +108,52 @@ final class StoreManagerTests: XCTestCase {
         XCTAssertNil(outcome)
     }
 
+    func testStatus_withoutSubscription_isNil() async {
+        let status = await makeManager(status: 201, body: "").status()
+
+        XCTAssertNil(status)
+    }
+
+    func testStatus_acceptedByBackend_isActivated() async throws {
+        let manager = makeManager(status: 201, body: "")
+        _ = try await buyStarter(with: manager)
+
+        let status = await manager.status()
+
+        XCTAssertEqual(status, .activated)
+    }
+
+    func testStatus_notConfirmedYet_awaitsActivationAfterRelaunch() async throws {
+        _ = try await buyStarter(with: makeManager(status: 500, body: ""))
+
+        let status = await makeManager(status: 500, body: "").status()
+
+        XCTAssertEqual(status, .awaitingActivation)
+    }
+
+    func testStatus_deviceAddedToAnotherAccount_asksBackendAgain() async throws {
+        var response = 201
+        let manager = StoreManager { _ in (response, Data(#"{"status":"conflict"}"#.utf8)) }
+        _ = try await buyStarter(with: manager)
+        PreyConfig.sharedInstance.isPro = false
+
+        response = 409
+        let status = await manager.status()
+
+        XCTAssertEqual(status, .linkedToAnotherAccount)
+    }
+
+    func testStatus_askToBuy_isPendingUntilApproved() async throws {
+        session.askToBuyEnabled = true
+        let manager = makeManager(status: 201, body: "")
+
+        let outcome = try await buyStarter(with: manager)
+        let status = await manager.status()
+
+        XCTAssertEqual(outcome, .pending)
+        XCTAssertEqual(status, .pending)
+    }
+
     // MARK: Helpers
 
     private func makeManager(status: Int, body: String) -> StoreManager {

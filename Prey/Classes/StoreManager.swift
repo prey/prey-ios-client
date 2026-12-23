@@ -44,6 +44,10 @@ final class StoreManager {
     /// Why the backend refused the current purchase; Apple still reports it as active.
     private(set) var rejection: PurchaseOutcome?
 
+    private var isPurchasePending = false
+    /// StoreKit can keep listing a transaction as unfinished for a moment after `finish()`.
+    private var acceptedTransactionID: UInt64?
+
     private let upload: Upload
 
     init(upload: @escaping Upload = StoreManager.uploadToBackend) {
@@ -75,6 +79,7 @@ final class StoreManager {
             guard case .verified = result else { throw StoreError.unverified }
             return await deliver(result) ?? .awaitingActivation
         case .pending:
+            isPurchasePending = true
             return .pending
         case .userCancelled:
             return .cancelled
@@ -99,13 +104,27 @@ final class StoreManager {
         return outcome
     }
 
-    func hasActiveAppleSubscription() async -> Bool {
-        for await result in Transaction.currentEntitlements {
-            if case let .verified(transaction) = result, transaction.productID == Self.starterYearlyID {
-                return true
+    /// What this device can tell about Starter; nil when this Apple ID has no subscription.
+    func status() async -> PurchaseOutcome? {
+        guard let transaction = await starterTransaction() else { return isPurchasePending ? .pending : nil }
+        if let rejection = rejection { return rejection }
+        for await result in Transaction.unfinished {
+            if case let .verified(unfinished) = result, unfinished.id == transaction.id, unfinished.id != acceptedTransactionID {
+                return .awaitingActivation
             }
         }
-        return false
+        if PreyConfig.sharedInstance.isPro { return .activated }
+        // Accepted before, yet this account is free: the device may have been added to another account since.
+        return await resendEntitlements()
+    }
+
+    func starterTransaction() async -> Transaction? {
+        for await result in Transaction.currentEntitlements {
+            if case let .verified(transaction) = result, transaction.productID == Self.starterYearlyID {
+                return transaction
+            }
+        }
+        return nil
     }
 
     // MARK: Backend
@@ -119,6 +138,7 @@ final class StoreManager {
             PreyLogger("StoreKit: ignoring unverified transaction")
             return nil
         }
+        isPurchasePending = false
         let response = await upload(result.jwsRepresentation)
         let outcome = Self.outcome(status: response.status, body: response.body)
         guard outcome == .activated else {
@@ -128,6 +148,7 @@ final class StoreManager {
             return outcome
         }
         rejection = nil
+        acceptedTransactionID = transaction.id
         await transaction.finish()
 
         if transaction.revocationDate == nil, (transaction.expirationDate ?? .distantFuture) > Date() {

@@ -144,9 +144,9 @@
 
 "Repeat your password" = "Repite tu contraseña";
 
-"Settings" = "Preferencias";
+"Settings" = "Ajustes";
 
-"Terms of Service" = "Términos del servicio";
+"Terms of Service" = "Términos de servicio";
 
 "There was a problem getting your account information. Please make sure the email address you entered is valid, as well as your password." = "Hubo un problema obteniendo la información de tu cuenta. Por favor asegúrate que tanto el email como la contraseña ingresada son válidas.";
 
@@ -296,8 +296,6 @@
 "Restore Purchases" = "Restaurar compras";
 "Payment is charged to your Apple ID when you confirm. The subscription renews automatically every year at the same price unless you turn it off at least 24 hours before the current period ends. You can manage or cancel it anytime in your App Store account settings." = "El pago se cobra a tu Apple ID al confirmar. La suscripción se renueva automáticamente cada año al mismo precio, a menos que la desactives al menos 24 horas antes de que termine el período actual. Puedes administrarla o cancelarla cuando quieras en los ajustes de tu cuenta del App Store.";
 "Your Prey Starter subscription is active." = "Tu suscripción a Prey Starter está activa.";
-"Your account already has a paid plan." = "Tu cuenta ya tiene un plan pagado.";
-"The subscription isn't available right now. Please try again later." = "La suscripción no está disponible en este momento. Inténtalo más tarde.";
 "You're all set" = "¡Listo!";
 "Prey Starter is now active on your account." = "Prey Starter ya está activo en tu cuenta.";
 "Payment received" = "Pago recibido";
@@ -309,7 +307,19 @@
 "No purchases found" = "No encontramos compras";
 "We couldn't find a Prey Starter subscription for this Apple ID." = "No encontramos una suscripción a Prey Starter para este Apple ID.";
 "We couldn't verify this purchase with the App Store." = "No pudimos verificar esta compra con el App Store.";
-"Subscription linked to another account" = "Suscripción vinculada a otra cuenta";
-"This Apple ID's Prey Starter subscription belongs to another Prey account. To use it, link this device to that account." = "La suscripción a Prey Starter de este Apple ID pertenece a otra cuenta de Prey. Para usarla, vincula este dispositivo a esa cuenta.";
+"Renews every year. Cancel anytime." = "Se renueva cada año. Cancela cuando quieras.";
+"We couldn't load the price. Check your connection and try again." = "No pudimos cargar el precio. Revisa tu conexión e inténtalo de nuevo.";
+"Try again" = "Reintentar";
+"You don't need to buy Prey Starter for this account." = "No necesitas comprar Prey Starter para esta cuenta.";
+"This subscription is on another account" = "Esta suscripción es de otra cuenta";
+"This Apple ID's subscription belongs to another Prey account. To use it here, delete this device in Settings and add it again with that account." = "La suscripción de este Apple ID es de otra cuenta de Prey. Para usarla aquí, elimina este dispositivo en Ajustes y agrégalo de nuevo con esa cuenta.";
+"We didn't activate Prey Starter" = "No activamos Prey Starter";
+"Apple charged you, but your account already has a paid plan. Request a refund and cancel the renewal so you aren't charged again." = "Apple te cobró, pero tu cuenta ya tiene un plan pagado. Solicita el reembolso y cancela la renovación para que no te cobren de nuevo.";
+"Request a refund" = "Solicitar reembolso";
+"Refund requested" = "Reembolso solicitado";
+"Apple will review your request. Cancel the renewal too, so you aren't charged again." = "Apple revisará tu solicitud. Cancela también la renovación para que no te cobren de nuevo.";
+"Contact Support" = "Contactar a Soporte";
 "You already have a paid plan" = "Ya tienes un plan pagado";
-"Apple charged you for Prey Starter, but your account already has a paid plan, so we didn't activate it. You can cancel the renewal from Manage subscription and request a refund from Apple." = "Apple te cobró Prey Starter, pero tu cuenta ya tiene un plan pagado, así que no lo activamos. Puedes cancelar la renovación desde Administrar suscripción y pedirle un reembolso a Apple.";
+
+// QR scanner
+"On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code" = "En tu computador, ve a panel.preyproject.com/add-device/ios y escanea el código QR";
