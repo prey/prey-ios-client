@@ -16,7 +16,7 @@ import UserNotifications
 
 /// Storyboard controllerId
 enum StoryboardIdVC: String {
-    case PreyStoryBoard, alert, navigation, settings, rename
+    case PreyStoryBoard, alert, navigation, rename
 }
 
 // Def type device

@@ -52,7 +52,7 @@ struct IntroView: View {
         HStack(spacing: Spacing.xs) {
             ForEach(Self.slides.indices, id: \.self) { index in
                 Capsule()
-                    .fill(Color(index == current ? HomePalette.primary : HomePalette.border))
+                    .fill(Color(index == current ? PreyPalette.primary : PreyPalette.border))
                     .frame(width: index == current ? 24 : 8, height: 8)
             }
         }
@@ -70,7 +70,7 @@ struct IntroView: View {
             }
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(Self.slides[index].0).font(.prey(.xl, bold: true)).accessibilityAddTraits(.isHeader)
-                Text(Self.slides[index].1).foregroundColor(Color(HomePalette.secondaryText))
+                Text(Self.slides[index].1).foregroundColor(Color(PreyPalette.secondaryText))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -89,7 +89,7 @@ private struct Rings: View {
             Circle().stroke(lineWidth: 1).padding(Spacing.sm)
             Circle().stroke(style: StrokeStyle(lineWidth: 3, dash: [6, 5])).padding(38)
         }
-        .foregroundColor(Color(HomePalette.border).opacity(0.5))
+        .foregroundColor(Color(PreyPalette.border).opacity(0.5))
     }
 }
 

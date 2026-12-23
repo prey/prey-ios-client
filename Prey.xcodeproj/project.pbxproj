@@ -38,6 +38,7 @@
 		5A7E00000000000000000006 /* LegalWebVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000005 /* LegalWebVC.swift */; };
 		5A7F00000000000000000019 /* HomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000018 /* HomeModel.swift */; };
 		5A7F00000000000000000029 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000028 /* DesignTokens.swift */; };
+		5A7F00000000000000000031 /* PreyComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000030 /* PreyComponents.swift */; };
 		5A7F00000000000000000021 /* HomeVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000020 /* HomeVC.swift */; };
 		5A7F00000000000000000023 /* HomeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000022 /* HomeViews.swift */; };
 		5A7F00000000000000000025 /* OnboardingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000024 /* OnboardingViews.swift */; };
@@ -53,7 +54,6 @@
 		3B6D70A01CD7D62A00DEB461 /* UIDeviceExt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B6D709F1CD7D62A00DEB461 /* UIDeviceExt.swift */; };
 		3B6D70A31CD7E3D400DEB461 /* SwiftExt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B6D70A21CD7E3D400DEB461 /* SwiftExt.swift */; };
 		3B77804E1A600CCE0050C747 /* PreyUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B77804D1A600CCE0050C747 /* PreyUser.swift */; };
-		3B7D73B5238450A20013AC9F /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3B7D73B4238450A20013AC9F /* Colors.xcassets */; };
 		3B8283F8199198E6000E4545 /* PreyStoryBoard.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3B8283F6199198E6000E4545 /* PreyStoryBoard.storyboard */; };
 		3B8283FA199198E6000E4545 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3B8283F9199198E6000E4545 /* Images.xcassets */; };
 		3B828406199198E6000E4545 /* PreyRestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B828405199198E6000E4545 /* PreyRestTests.swift */; };
@@ -190,6 +190,7 @@
 		5A7E00000000000000000005 /* LegalWebVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LegalWebVC.swift; path = Classes/LegalWebVC.swift; sourceTree = "<group>"; };
 		5A7F00000000000000000018 /* HomeModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = HomeModel.swift; path = Classes/HomeModel.swift; sourceTree = "<group>"; };
 		5A7F00000000000000000028 /* DesignTokens.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = DesignTokens.swift; path = Classes/DesignTokens.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000030 /* PreyComponents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PreyComponents.swift; path = Classes/PreyComponents.swift; sourceTree = "<group>"; };
 		5A7F00000000000000000020 /* HomeVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = HomeVC.swift; path = Classes/HomeVC.swift; sourceTree = "<group>"; };
 		5A7F00000000000000000022 /* HomeViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = HomeViews.swift; path = Classes/HomeViews.swift; sourceTree = "<group>"; };
 		5A7F00000000000000000024 /* OnboardingViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = OnboardingViews.swift; path = Classes/OnboardingViews.swift; sourceTree = "<group>"; };
@@ -206,7 +207,6 @@
 		3B6D709F1CD7D62A00DEB461 /* UIDeviceExt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = UIDeviceExt.swift; path = Classes/UIDeviceExt.swift; sourceTree = "<group>"; };
 		3B6D70A21CD7E3D400DEB461 /* SwiftExt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SwiftExt.swift; path = Classes/SwiftExt.swift; sourceTree = "<group>"; };
 		3B77804D1A600CCE0050C747 /* PreyUser.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PreyUser.swift; path = Classes/PreyUser.swift; sourceTree = "<group>"; };
-		3B7D73B4238450A20013AC9F /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Colors.xcassets; path = Resources/Colors.xcassets; sourceTree = "<group>"; };
 		3B8283ED199198E6000E4545 /* Prey.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Prey.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B8283F7199198E6000E4545 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/PreyStoryBoard.storyboard; sourceTree = "<group>"; };
 		3B8283F9199198E6000E4545 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
@@ -421,7 +421,6 @@
 				3B41BDAF1D05FFA7003DF0CE /* Core Data */,
 				3B8E57D21A2E7B530027179E /* AppDelegate.swift */,
 				3B8283F6199198E6000E4545 /* PreyStoryBoard.storyboard */,
-				3B7D73B4238450A20013AC9F /* Colors.xcassets */,
 				3B8283F9199198E6000E4545 /* Images.xcassets */,
 				3B4F67A01CEA085200F58FAD /* Sounds */,
 				3BB7EABE1A1E78DB003FC312 /* Fonts */,
@@ -526,6 +525,7 @@
 				5A7E00000000000000000005 /* LegalWebVC.swift */,
 				5A7F00000000000000000018 /* HomeModel.swift */,
 				5A7F00000000000000000028 /* DesignTokens.swift */,
+				5A7F00000000000000000030 /* PreyComponents.swift */,
 				5A7F00000000000000000020 /* HomeVC.swift */,
 				5A7F00000000000000000022 /* HomeViews.swift */,
 				5A7F00000000000000000024 /* OnboardingViews.swift */,
@@ -734,7 +734,6 @@
 				3B4F67A41CEA085200F58FAD /* siren.mp3 in Resources */,
 				3B8283F8199198E6000E4545 /* PreyStoryBoard.storyboard in Resources */,
 				3BE3DC531D0B044D00581327 /* TitilliumWeb-Bold.ttf in Resources */,
-				3B7D73B5238450A20013AC9F /* Colors.xcassets in Resources */,
 				3BAE5815214ACDA000DB4BAB /* InfoPlist.strings in Resources */,
 				3B42A2671D2581EF002848C0 /* large9.ttf in Resources */,
 				3B8283FA199198E6000E4545 /* Images.xcassets in Resources */,
@@ -820,6 +819,7 @@
 				5A7E00000000000000000006 /* LegalWebVC.swift in Sources */,
 				5A7F00000000000000000019 /* HomeModel.swift in Sources */,
 				5A7F00000000000000000029 /* DesignTokens.swift in Sources */,
+				5A7F00000000000000000031 /* PreyComponents.swift in Sources */,
 				5A7F00000000000000000021 /* HomeVC.swift in Sources */,
 				5A7F00000000000000000023 /* HomeViews.swift in Sources */,
 				5A7F00000000000000000025 /* OnboardingViews.swift in Sources */,

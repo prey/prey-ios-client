@@ -13,10 +13,10 @@ struct HomeView: View {
 
     var body: some View {
         ZStack {
-            Color(HomePalette.background).ignoresSafeArea()
+            Color(PreyPalette.background).ignoresSafeArea()
             screen
         }
-        .foregroundColor(Color(HomePalette.text))
+        .foregroundColor(Color(PreyPalette.text))
         .busy(model.busyMessage)
         .sheet(item: $model.passwordFor) { _ in
             PasswordView(model: model).preferredColorScheme(Self.chosenScheme)
@@ -55,51 +55,56 @@ private struct StatusView: View {
     @ObservedObject var model: HomeModel
 
     var body: some View {
-        ScreenColumn(spacing: Spacing.xl) {
+        PreyForm {
+            Section { statusCard.listRowBackground(Color(PreyPalette.card)) } header: {
+                PreyLogo().frame(maxWidth: .infinity).padding(.vertical, Spacing.md)
+            }
+            PreySection {
+                // The account administrator manages these devices, not the person using them.
+                FormRow(icon: "iphone", title: "Name".localized, value: model.deviceName,
+                        action: model.isMsp ? nil : { model.open(.rename) })
+                FormRow(icon: "location", title: "Location".localized, value: locationText, action: model.fixLocation)
+                if !model.isMsp {
+                    FormRow(icon: "gearshape", title: "Settings".localized) { model.open(.settings) }
+                }
+            }
+        }
+    }
+
+    private var statusCard: some View {
+        VStack(spacing: Spacing.md) {
             VStack(spacing: Spacing.xs) {
-                Text("Device name".localized).font(.prey(.md)).multilineTextAlignment(.center).accessibilityHidden(true)
-                if model.isMsp {
-                    nameLabel.accessibilityElement(children: .ignore).accessibilityLabel(nameDescription)
-                } else {
-                    Button { model.open(.rename) } label: { nameLabel }
-                        .accessibilityLabel(nameDescription)
-                        .accessibilityHint("Change device name".localized)
-                }
+                Image(systemName: model.isProtected ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
+                    .font(.system(size: 80)).foregroundColor(statusColor).accessibilityHidden(true)
+                Text(model.isProtected ? "protected".localized : "unprotected".localized)
+                    .font(.prey(.xxxl, bold: true)).foregroundColor(statusColor)
+                    .lineLimit(1).minimumScaleFactor(0.4)
+                Text(model.isProtected
+                    ? "If you lose this device, you'll be able to find it.".localized
+                    : "If you lose this device, Prey can't find it. It needs your location at all times.".localized)
+                    .foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            ProtectionStatus(isProtected: model.isProtected)
-            Image("PreyShield")
-                .resizable().scaledToFit().frame(width: 160, height: 160)
-                .foregroundColor(Color(HomePalette.primary))
-                .accessibilityHidden(true)
-        }
-        .safeAreaInset(edge: .bottom) {
-            // The account administrator manages these devices, not the person using them.
-            if !model.isMsp {
-                Button { model.open(.settings) } label: {
-                    Label("Settings".localized, systemImage: "gearshape.fill")
-                }
-                .buttonStyle(PreyButtonStyle(isSecondary: true))
-                .frame(maxWidth: 480)
-                .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.md)
-                .frame(maxWidth: .infinity)
-                .background(Color(HomePalette.background).ignoresSafeArea())
+            .accessibilityElement(children: .combine)
+            if !model.isProtected {
+                Button("Turn on location".localized, action: model.fixLocation).buttonStyle(PreyButtonStyle())
             }
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Spacing.md)
     }
 
-    private var nameLabel: some View {
-        HStack(spacing: Spacing.xs) {
-            Text(model.deviceName).font(.prey(.md)).multilineTextAlignment(.center)
-            if !model.isMsp { Image(systemName: "square.and.pencil") }
+    private var statusColor: Color {
+        Color(model.isProtected ? PreyPalette.success : PreyPalette.danger)
+    }
+
+    private var locationText: String {
+        switch model.locationAccess {
+        case .always: return "Always".localized
+        case .whileUsing: return "While using the app".localized
+        case .off: return "Off".localized
+        case .notAsked: return "Not set up".localized
         }
-        .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.xs)
-        .frame(minWidth: 240, minHeight: 44)
-        .background(RoundedRectangle(cornerRadius: Radius.lg).fill(Color(HomePalette.card)))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(Color(HomePalette.border)))
-    }
-
-    private var nameDescription: String {
-        "Device name".localized + ": " + model.deviceName
     }
 }
 
@@ -112,7 +117,7 @@ struct ProtectionStatus: View {
             Text(isProtected ? "protected".localized : "unprotected".localized)
                 .font(.prey(.xxxl, bold: true))
                 .lineLimit(1).minimumScaleFactor(0.4)
-                .foregroundColor(Color(isProtected ? HomePalette.success : HomePalette.danger))
+                .foregroundColor(Color(isProtected ? PreyPalette.success : PreyPalette.danger))
         }
         .accessibilityElement(children: .combine)
     }
@@ -128,7 +133,7 @@ private struct ActivationView: View {
                 .accessibilityAddTraits(.isHeader)
             Image("PreyShield")
                 .resizable().scaledToFit().frame(width: 160, height: 160)
-                .foregroundColor(Color(HomePalette.primary))
+                .foregroundColor(Color(PreyPalette.primary))
                 .accessibilityHidden(true)
             ProtectionStatus(isProtected: isProtected)
         }
@@ -146,33 +151,44 @@ private struct SignInView: View {
     @State private var email = ""
     @State private var password = ""
     @FocusState private var focus: Field?
+    @Environment(\.sizeCategory) private var sizeCategory
 
     var body: some View {
-        ScreenColumn(spacing: Spacing.lg) {
-            PreyLogo()
-            Card {
-                Text("Add this device to your Prey account".localized)
-                    .font(.prey(.xl, bold: true)).accessibilityAddTraits(.isHeader)
+        PreyForm {
+            Section {
                 Picker("Login methods".localized, selection: $method) {
                     Text("Email".localized).tag(Method.email)
                     Text("QR code".localized).tag(Method.qrCode)
                 }
                 .pickerStyle(.segmented)
-                if method == .email { emailForm } else { qrCode }
-                Divider()
-                Button("What's Prey?".localized, action: model.showWhatsPrey).buttonStyle(PreyLinkStyle())
-            }
-            VStack(spacing: 0) {
-                ForEach(LegalPage.allCases, id: \.self) { page in
-                    Button(page.title) { openLegalPage(page) }.buttonStyle(PreyLinkStyle())
+                .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+            } header: {
+                VStack(spacing: Spacing.md) {
+                    PreyLogo()
+                    Text("Add this device to your Prey account".localized)
+                        .font(.prey(.xxl, bold: true)).foregroundColor(Color(PreyPalette.text))
+                        .multilineTextAlignment(.center).textCase(nil).accessibilityAddTraits(.isHeader)
                 }
+                .frame(maxWidth: .infinity).padding(.bottom, Spacing.md)
+            }
+            if method == .email { emailFields } else { qrSteps }
+            PreySection {
+                FormRow(icon: "questionmark.circle", title: "What's Prey?".localized, action: model.showWhatsPrey)
+            }
+            Section { legalLinks.listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
+        }
+        .pinnedButton {
+            if method == .email {
+                Button("Add device".localized, action: submit).buttonStyle(PreyButtonStyle())
+            } else {
+                Button("Scan QR code".localized, action: model.scanQRCode).buttonStyle(PreyButtonStyle())
             }
         }
     }
 
-    private var emailForm: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            LabeledField(label: "Email".localized) {
+    private var emailFields: some View {
+        PreySection {
+            FormField(label: "Email".localized) {
                 TextField("", text: $email)
                     .keyboardType(.emailAddress).textContentType(.username)
                     .textInputAutocapitalization(.never).disableAutocorrection(true)
@@ -180,21 +196,32 @@ private struct SignInView: View {
                     .onSubmit { focus = .password }
                     .accessibilityLabel("Email".localized)
             }
-            LabeledField(label: "Password".localized) {
+            FormField(label: "Password".localized) {
                 PasswordField(label: "Password".localized, text: $password, submitLabel: .go, submit: submit)
                     .focused($focus, equals: .password)
             }
-            Button("Add device".localized, action: submit).buttonStyle(PreyButtonStyle())
         }
     }
 
-    private var qrCode: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code.".localized)
-            Image(systemName: "qrcode.viewfinder")
-                .resizable().scaledToFit().frame(height: 120).frame(maxWidth: .infinity)
-                .foregroundColor(Color(HomePalette.primary)).accessibilityHidden(true)
-            Button("Scan QR code".localized, action: model.scanQRCode).buttonStyle(PreyButtonStyle())
+    private var qrSteps: some View {
+        PreySection {
+            FormRow(icon: "desktopcomputer", title: "On your computer, go to panel.preyproject.com/add-device/ios".localized)
+            FormRow(icon: "qrcode.viewfinder", title: "Scan the QR code you see there".localized)
+        }
+    }
+
+    @ViewBuilder private var legalLinks: some View {
+        if sizeCategory.isAccessibilityCategory {
+            VStack(spacing: 0) { links }.frame(maxWidth: .infinity)
+        } else {
+            HStack(spacing: Spacing.lg) { links }.frame(maxWidth: .infinity)
+        }
+    }
+
+    private var links: some View {
+        ForEach(LegalPage.allCases, id: \.self) { page in
+            Button(page.shortTitle) { openLegalPage(page) }
+                .buttonStyle(PreyLinkStyle()).accessibilityLabel(page.title)
         }
     }
 
@@ -243,7 +270,7 @@ private struct PasswordView: View {
 
     var body: some View {
         ZStack {
-            Color(HomePalette.card).ignoresSafeArea()
+            Color(PreyPalette.card).ignoresSafeArea()
             ScreenColumn(spacing: Spacing.lg) {
                 LabeledField(label: "Enter your password".localized) {
                     PasswordField(label: "Enter your password".localized, text: $password, submitLabel: .continue, submit: submit)
@@ -252,7 +279,7 @@ private struct PasswordView: View {
                 ButtonPair(cancel: { model.passwordFor = nil }, title: "Continue".localized, action: submit)
             }
         }
-        .foregroundColor(Color(HomePalette.text))
+        .foregroundColor(Color(PreyPalette.text))
         .busy(model.busyMessage)
         .halfHeight()
         // The sheet drops a focus that is set before its animation ends.
@@ -264,155 +291,5 @@ private struct PasswordView: View {
 
     private func submit() {
         model.confirmPassword(password)
-    }
-}
-
-// MARK: - Components
-
-/// Readable width on iPad, and scrolls when the text or the keyboard needs it.
-struct ScreenColumn<Content: View>: View {
-    let spacing: CGFloat
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: spacing) { content }
-                .font(.prey(.md))
-                .frame(maxWidth: 480)
-                .padding(Spacing.lg)
-                .frame(maxWidth: .infinity)
-        }
-    }
-}
-
-struct PreyLogo: View {
-    var body: some View {
-        Image("PreyLogo").foregroundColor(Color(HomePalette.text)).accessibilityLabel("Prey")
-    }
-}
-
-private struct Card<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) { content }
-            .padding(Spacing.lg)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: Radius.md).fill(Color(HomePalette.card)))
-            .overlay(RoundedRectangle(cornerRadius: Radius.md).stroke(Color(HomePalette.border).opacity(0.5)))
-    }
-}
-
-private struct LabeledField<Field: View>: View {
-    let label: String
-    @ViewBuilder let field: Field
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(label).font(.prey(.md)).accessibilityHidden(true)
-            field
-                .padding(.horizontal, Spacing.md)
-                .frame(minHeight: 48)
-                .background(RoundedRectangle(cornerRadius: Radius.sm).fill(Color(HomePalette.field)))
-                .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(Color(HomePalette.border)))
-        }
-    }
-}
-
-private struct PasswordField: View {
-    let label: String
-    @Binding var text: String
-    let submitLabel: SubmitLabel
-    let submit: () -> Void
-    @State private var isVisible = false
-
-    var body: some View {
-        HStack(spacing: 0) {
-            Group {
-                if isVisible { TextField("", text: $text) } else { SecureField("", text: $text) }
-            }
-            .textContentType(.password).textInputAutocapitalization(.never).disableAutocorrection(true)
-            .submitLabel(submitLabel).onSubmit(submit)
-            .accessibilityLabel(label)
-            Button { isVisible.toggle() } label: {
-                Image(systemName: isVisible ? "eye.slash" : "eye").frame(width: 44, height: 44)
-            }
-            .foregroundColor(Color(HomePalette.link))
-            .accessibilityLabel(isVisible ? "Hide password".localized : "Show password".localized)
-        }
-        .padding(.trailing, -Spacing.sm)
-    }
-}
-
-/// Side by side, or stacked when the text is too large.
-private struct ButtonPair: View {
-    @Environment(\.sizeCategory) private var sizeCategory
-    let cancel: () -> Void
-    let title: String
-    let action: () -> Void
-
-    var body: some View {
-        if sizeCategory.isAccessibilityCategory {
-            VStack(spacing: Spacing.xs) { primary; secondary }
-        } else {
-            HStack(spacing: Spacing.xs) { secondary; primary }
-        }
-    }
-
-    private var primary: some View {
-        Button(title, action: action).buttonStyle(PreyButtonStyle())
-    }
-
-    private var secondary: some View {
-        Button("Cancel".localized, action: cancel).buttonStyle(PreyButtonStyle(isSecondary: true))
-    }
-}
-
-// MARK: - Style
-
-struct PreyButtonStyle: ButtonStyle {
-    var isSecondary = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.prey(.md, bold: true))
-            .multilineTextAlignment(.center)
-            .foregroundColor(Color(isSecondary ? HomePalette.link : HomePalette.onPrimary))
-            .padding(Spacing.xs)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .background(RoundedRectangle(cornerRadius: Radius.sm).fill(Color(isSecondary ? HomePalette.card : HomePalette.primary)))
-            .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(Color(HomePalette.primary)))
-            .opacity(configuration.isPressed ? 0.7 : 1)
-    }
-}
-
-struct PreyLinkStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.prey(.md))
-            .foregroundColor(Color(HomePalette.link))
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.7 : 1)
-    }
-}
-
-private extension View {
-    func busy(_ message: String?) -> some View {
-        allowsHitTesting(message == nil).overlay {
-            if let message = message {
-                ZStack {
-                    Color.black.opacity(0.4).ignoresSafeArea()
-                    ProgressView(message)
-                        .font(.prey(.md)).tint(Color(HomePalette.text)).foregroundColor(Color(HomePalette.text))
-                        .padding(Spacing.lg)
-                        .background(RoundedRectangle(cornerRadius: Radius.md).fill(Color(HomePalette.card)))
-                }
-            }
-        }
-    }
-
-    @ViewBuilder func halfHeight() -> some View {
-        if #available(iOS 16, *) { presentationDetents([.medium, .large]) } else { self }
     }
 }

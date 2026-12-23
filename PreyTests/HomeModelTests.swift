@@ -64,7 +64,7 @@ final class HomeModelTests: XCTestCase {
     func testLocation_changedOnHome_updatesTheStatusOnly() {
         PreyConfig.sharedInstance.isRegistered = true
         var isAuthorized = true
-        let model = makeModel { $0.isLocationAuthorized = { isAuthorized } }
+        let model = makeModel { $0.locationAccess = { isAuthorized ? .always : .whileUsing } }
         XCTAssertTrue(model.isProtected)
 
         isAuthorized = false
@@ -214,6 +214,17 @@ final class HomeModelTests: XCTestCase {
         XCTAssertNil(model.busyMessage)
     }
 
+    func testFixLocation_asksTheFirstTime_andOpensSettingsAfterThat() {
+        makeModel { $0.locationAccess = { .notAsked } }.fixLocation()
+        XCTAssertEqual(calls, ["request"])
+
+        for access in [HomeModel.LocationAccess.off, .whileUsing, .always] {
+            calls = []
+            makeModel { $0.locationAccess = { access } }.fixLocation()
+            XCTAssertEqual(calls, ["settings"])
+        }
+    }
+
     // MARK: Controller
 
     func testHomeVC_opensSettings_andShowsTheNewNameOnReturn() throws {
@@ -240,15 +251,19 @@ final class HomeModelTests: XCTestCase {
 
     // MARK: Colors
 
-    func testHomePalette_isReadableInLightAndDark() {
-        let onScreen = [HomePalette.text, HomePalette.secondaryText, HomePalette.link, HomePalette.success, HomePalette.danger]
+    func testPreyPalette_isReadableInLightAndDark() {
+        let onScreen = [PreyPalette.text, PreyPalette.secondaryText, PreyPalette.link, PreyPalette.success, PreyPalette.danger]
         for style in [UIUserInterfaceStyle.light, .dark] {
-            for surface in [HomePalette.background, HomePalette.card] {
+            for surface in [PreyPalette.background, PreyPalette.card] {
                 for color in onScreen {
                     XCTAssertGreaterThanOrEqual(contrast(color, surface, style), 4.5)
                 }
             }
-            XCTAssertGreaterThanOrEqual(contrast(HomePalette.onPrimary, HomePalette.primary, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.onPrimary, PreyPalette.primary, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.text, PreyPalette.warningBackground, style), 4.5)
+            // Icons and borders need less than text.
+            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.warning, PreyPalette.warningBackground, style), 3)
+            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.success, PreyPalette.successBackground, style), 3)
         }
     }
 
@@ -274,7 +289,8 @@ final class HomeModelTests: XCTestCase {
             authenticate: { $0(.unavailable) },
             requestLocation: { self.calls.append("request") },
             scanQRCode: { self.calls.append("scan") },
-            isLocationAuthorized: { true },
+            locationAccess: { .always },
+            openSystemSettings: { self.calls.append("settings") },
             checkAuthorization: { self.calls.append("check"); $0(true) },
             showAlert: { message, _ in self.alerts.append(message) }
         )

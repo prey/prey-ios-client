@@ -20,6 +20,10 @@ final class HomeModel: ObservableObject {
         var id: Self { self }
     }
 
+    enum LocationAccess {
+        case always, whileUsing, off, notAsked
+    }
+
     enum BiometricResult {
         case success, cancelled, unavailable
     }
@@ -36,20 +40,24 @@ final class HomeModel: ObservableObject {
         var authenticate: (@escaping (BiometricResult) -> Void) -> Void
         var requestLocation: () -> Void
         var scanQRCode: () -> Void
-        var isLocationAuthorized: () -> Bool
+        var locationAccess: () -> LocationAccess
+        var openSystemSettings: () -> Void
         var checkAuthorization: (@escaping (_ granted: Bool) -> Void) -> Void
         var showAlert: (_ message: String, _ title: String) -> Void
     }
 
     @Published private(set) var screen: Screen
     @Published private(set) var isLocationDenied = false
-    @Published private(set) var isProtected = false
+    @Published private(set) var locationAccess = LocationAccess.notAsked
     @Published private(set) var isMsp = false
     @Published private(set) var deviceName = ""
     @Published private(set) var busyMessage: String?
     @Published var passwordFor: Destination?
 
     var openSettings: () -> Void = {}
+
+    /// "While using the app" can't locate a lost device.
+    var isProtected: Bool { locationAccess == .always }
 
     private let services: Services
     private let activationDelay: TimeInterval
@@ -71,15 +79,15 @@ final class HomeModel: ObservableObject {
         let name = config.nameDevice ?? ""
         deviceName = name.isEmpty ? UIDevice.current.name : name
         isMsp = config.isMsp
-        isProtected = services.isLocationAuthorized()
+        locationAccess = services.locationAccess()
     }
 
     /// Call it once the screen can present the system prompts.
     func checkAuthorization() {
         guard mustCheckAuthorization, screen == .home else { return }
         mustCheckAuthorization = false
-        services.checkAuthorization { [weak self] granted in
-            Self.onMain { self?.isProtected = granted }
+        services.checkAuthorization { [weak self] _ in
+            Self.onMain { self?.refresh() }
         }
     }
 
@@ -151,6 +159,11 @@ final class HomeModel: ObservableObject {
     func showHome() {
         refresh()
         screen = .home
+    }
+
+    func fixLocation() {
+        // iOS shows its prompt only once; after that, only the Settings app can change it.
+        if locationAccess == .notAsked { services.requestLocation() } else { services.openSystemSettings() }
     }
 
     func open(_ destination: Destination) {
@@ -244,7 +257,10 @@ extension HomeModel.Services {
             scanner.modalPresentationStyle = .fullScreen
             HomeVC.current?.present(scanner, animated: true)
         },
-        isLocationAuthorized: { DeviceAuth.sharedInstance.isLocationAuthorized },
+        locationAccess: { DeviceAuth.sharedInstance.locationAccess },
+        openSystemSettings: {
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+        },
         checkAuthorization: { DeviceAuth.sharedInstance.checkAllDeviceAuthorization(completionHandler: $0) },
         showAlert: { displayErrorAlert($0, titleMessage: $1) }
     )

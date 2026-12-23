@@ -38,45 +38,6 @@
             </objects>
             <point key="canvasLocation" x="1297" y="-67"/>
         </scene>
-        <!--SettingsVC-->
-        <scene sceneID="UN1-RZ-N2V">
-            <objects>
-                <viewController storyboardIdentifier="settings" id="b1G-ow-zIc" customClass="SettingsVC" customModule="Prey" customModuleProvider="target" sceneMemberID="viewController">
-                    <layoutGuides>
-                        <viewControllerLayoutGuide type="top" id="LXN-qH-fiK"/>
-                        <viewControllerLayoutGuide type="bottom" id="cEt-fU-id3"/>
-                    </layoutGuides>
-                    <view key="view" contentMode="scaleToFill" id="Pv8-DE-Wdt">
-                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" separatorStyle="default" rowHeight="44" sectionHeaderHeight="18" sectionFooterHeight="18" translatesAutoresizingMaskIntoConstraints="NO" id="jGz-JY-FhR">
-                                <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
-                                <color key="backgroundColor" red="0.93725490199999995" green="0.93725490199999995" blue="0.95686274510000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                <connections>
-                                    <outlet property="dataSource" destination="b1G-ow-zIc" id="hhQ-rd-n1H"/>
-                                    <outlet property="delegate" destination="b1G-ow-zIc" id="Rk5-hc-3b0"/>
-                                </connections>
-                            </tableView>
-                        </subviews>
-                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                        <constraints>
-                            <constraint firstAttribute="trailing" secondItem="jGz-JY-FhR" secondAttribute="trailing" id="2hp-a8-MYH"/>
-                            <constraint firstItem="cEt-fU-id3" firstAttribute="top" secondItem="jGz-JY-FhR" secondAttribute="bottom" id="39Z-Nk-tgL"/>
-                            <constraint firstItem="jGz-JY-FhR" firstAttribute="top" secondItem="LXN-qH-fiK" secondAttribute="bottom" id="swP-Rn-gnp"/>
-                            <constraint firstItem="jGz-JY-FhR" firstAttribute="leading" secondItem="Pv8-DE-Wdt" secondAttribute="leading" id="taA-7K-NKQ"/>
-                        </constraints>
-                    </view>
-                    <nil key="simulatedStatusBarMetrics"/>
-                    <nil key="simulatedTopBarMetrics"/>
-                    <connections>
-                        <outlet property="tableView" destination="jGz-JY-FhR" id="9bN-4g-lFa"/>
-                    </connections>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="nZO-JE-0P0" userLabel="First Responder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="2802.75" y="208.5"/>
-        </scene>
         <!--AlertVC-->
         <scene sceneID="4FV-yU-h0U">
             <objects>

@@ -48,6 +48,19 @@ class DeviceAuth: NSObject, UIAlertViewDelegate, CLLocationManagerDelegate, Loca
         return Self.isProtected(by: authLocation.authorizationStatus)
     }
 
+    var locationAccess: HomeModel.LocationAccess {
+        CLLocationManager.locationServicesEnabled() ? Self.access(for: authLocation.authorizationStatus) : .off
+    }
+
+    static func access(for status: CLAuthorizationStatus) -> HomeModel.LocationAccess {
+        switch status {
+        case .authorizedAlways: return .always
+        case .authorizedWhenInUse: return .whileUsing
+        case .notDetermined: return .notAsked
+        default: return .off
+        }
+    }
+
     /// "While using the app" can't locate a lost device, so only "Always" protects it.
     static func isProtected(by status: CLAuthorizationStatus) -> Bool {
         status == .authorizedAlways

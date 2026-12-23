@@ -215,70 +215,24 @@ class PreyConfig: NSObject {
 
     /// Config UINavigationBar
     func configNavigationBar() {
-        let colorTitle = getNavBarTitleColor()
-        let colorItem = getNavBarItemColor()
-
-        let itemFontSize: CGFloat = IS_IPAD ? 18 : 12
-        let titleFontSize: CGFloat = IS_IPAD ? 20 : 13
-
-        let fontItem = UIFont(name: fontTitilliumBold, size: itemFontSize)
-        let fontTitle = UIFont(name: fontTitilliumRegular, size: titleFontSize)
-
-        UINavigationBar.appearance().titleTextAttributes = [NSAttributedString.Key.font: fontTitle!, NSAttributedString.Key.foregroundColor: colorTitle]
-        UIBarButtonItem.appearance().setTitleTextAttributes([NSAttributedString.Key.font: fontItem!, NSAttributedString.Key.foregroundColor: colorItem], for: .normal)
-
-        UINavigationBar.appearance().barTintColor = getNavBarTintColor()
-        UINavigationBar.appearance().tintColor = colorItem
-        applyOpaqueAppearance(to: UINavigationBar.appearance())
-    }
-
-    /// iOS 15+ leaves the bar transparent at the scroll edge and ignores barTintColor there,
-    /// so a white web page shows through behind the light title.
-    func applyOpaqueAppearance(to navBar: UINavigationBar) {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = getNavBarTintColor()
-        appearance.titleTextAttributes = navBar.titleTextAttributes ?? [:]
-        if let fontItem = UIFont(name: fontTitilliumBold, size: IS_IPAD ? 18 : 12) {
-            let buttonAttributes: [NSAttributedString.Key: Any] = [.font: fontItem, .foregroundColor: getNavBarItemColor()]
-            appearance.buttonAppearance.normal.titleTextAttributes = buttonAttributes
-            appearance.backButtonAppearance.normal.titleTextAttributes = buttonAttributes
+        appearance.backgroundColor = PreyPalette.background
+        appearance.shadowColor = .clear
+        appearance.titleTextAttributes = [.foregroundColor: PreyPalette.text]
+        if let titleFont = UIFont(name: fontTitilliumBold, size: FontSize.lg.rawValue),
+           let itemFont = UIFont(name: fontTitilliumRegular, size: FontSize.md.rawValue) {
+            appearance.titleTextAttributes[.font] = titleFont
+            appearance.buttonAppearance.normal.titleTextAttributes = [.font: itemFont]
+            appearance.backButtonAppearance.normal.titleTextAttributes = [.font: itemFont]
         }
+        let navBar = UINavigationBar.appearance()
+        navBar.tintColor = PreyPalette.link
         navBar.standardAppearance = appearance
         navBar.scrollEdgeAppearance = appearance
         navBar.compactAppearance = appearance
-    }
-
-    // MARK: Dark Mode colors
-
-    func getNavBarTitleColor() -> UIColor {
-        guard #available(iOS 13.0, *) else {
-            return UIColor(red: 0.3019, green: 0.3411, blue: 0.4, alpha: 1.0)
-        }
-        if PreyConfig.sharedInstance.isSystemDarkMode {
-            return UIColor(named: "NavBarTitle")!
-        }
-        return PreyConfig.sharedInstance.isDarkMode ? UIColor(red: 214 / 255, green: 231 / 255, blue: 255 / 255, alpha: 1.0) : UIColor(red: 0.3019, green: 0.3411, blue: 0.4, alpha: 1.0)
-    }
-
-    func getNavBarItemColor() -> UIColor {
-        guard #available(iOS 13.0, *) else {
-            return UIColor(red: 0, green: 0.5058, blue: 0.7607, alpha: 1.0)
-        }
-        if PreyConfig.sharedInstance.isSystemDarkMode {
-            return UIColor(named: "NavBarItem")!
-        }
-        return PreyConfig.sharedInstance.isDarkMode ? UIColor(red: 214 / 255, green: 231 / 255, blue: 255 / 255, alpha: 1.0) : UIColor(red: 0, green: 0.5058, blue: 0.7607, alpha: 1.0)
-    }
-
-    func getNavBarTintColor() -> UIColor {
-        guard #available(iOS 13.0, *) else {
-            return UIColor.white
-        }
-        if PreyConfig.sharedInstance.isSystemDarkMode {
-            return UIColor(named: "NavBarTint")!
-        }
-        return PreyConfig.sharedInstance.isDarkMode ? UIColor(red: 40 / 255, green: 54 / 255, blue: 74 / 255, alpha: 1.0) : UIColor.white
+        // iOS 15 can't clear a form's background from SwiftUI, and the app has no other tables.
+        if #unavailable(iOS 16) { UITableView.appearance().backgroundColor = .clear }
     }
 
     /// Report Error

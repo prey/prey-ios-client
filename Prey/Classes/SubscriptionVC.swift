@@ -51,7 +51,7 @@ class SubscriptionVC: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Subscription".localized
-        view.backgroundColor = UIColor(named: "TableBackground")
+        view.backgroundColor = PreyPalette.background
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
         buildLayout()
         render(.loading)
@@ -157,34 +157,34 @@ class SubscriptionVC: UIViewController {
             add([heading("Prey Starter"), benefits(), priceLabel, label("Renews every year. Cancel anytime.".localized),
                  filledButton("Subscribe", #selector(subscribe))], to: card)
             card.setCustomSpacing(4, after: priceLabel)
-            add([restoreButton(), label(disclosure, color: Palette.secondary)], to: footer)
+            add([restoreButton(), label(disclosure, color: PreyPalette.secondaryText)], to: footer)
         case .unavailable:
             add([heading("Prey Starter"), benefits(),
                  label("We couldn't load the price. Check your connection and try again.".localized),
                  filledButton("Try again", #selector(retry))], to: card)
             add([restoreButton()], to: footer)
         case .pending:
-            add([status("clock.fill", Palette.link, "Purchase pending",
+            add([status("clock.fill", PreyPalette.link, "Purchase pending",
                         "We'll activate Prey Starter as soon as the purchase is approved.")], to: card)
             add([restoreButton()], to: footer)
         case .activating:
-            add([status("clock.fill", Palette.link, "Payment received",
+            add([status("clock.fill", PreyPalette.link, "Payment received",
                         "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.")], to: card)
             add([supportButton(), restoreButton()], to: footer)
         case .active:
-            styleCard(border: Palette.success, background: Palette.successBackground)
-            add([status("checkmark.circle.fill", Palette.success, "Prey Starter", "Your Prey Starter subscription is active."),
+            styleCard(border: PreyPalette.success, background: PreyPalette.successBackground)
+            add([status("checkmark.circle.fill", PreyPalette.success, "Prey Starter", "Your Prey Starter subscription is active."),
                  filledButton("Manage subscription", #selector(manageSubscription))], to: card)
             add([restoreButton()], to: footer)
         case .paidElsewhere:
-            add([status("checkmark.circle.fill", Palette.success, "You already have a paid plan",
+            add([status("checkmark.circle.fill", PreyPalette.success, "You already have a paid plan",
                         "You don't need to buy Prey Starter for this account.")], to: card)
         case .linkedToAnotherAccount:
-            styleCard(border: Palette.warning, background: Palette.warningBackground)
+            styleCard(border: PreyPalette.warning, background: PreyPalette.warningBackground)
             add([refusal(.linkedToAnotherAccount)], to: card)
             add([supportButton(), manageLink(), restoreButton()], to: footer)
         case .chargedWithoutActivation:
-            styleCard(border: Palette.warning, background: Palette.warningBackground)
+            styleCard(border: PreyPalette.warning, background: PreyPalette.warningBackground)
             add([refusal(.accountAlreadyPaid), filledButton("Request a refund", #selector(requestRefund))], to: card)
             add([manageLink(), supportButton(), restoreButton()], to: footer)
         }
@@ -314,30 +314,11 @@ class SubscriptionVC: UIViewController {
 // MARK: - Views
 
 private extension SubscriptionVC {
-    enum Palette {
-        static let card = dynamic(0xFFFFFF, 0x34445C)
-        static let secondary = dynamic(0x4A6373, 0xBFD0E6)
-        static let link = dynamic(0x095098, 0x8CCBF5)
-        static let button = color(0x3B79B9)
-        static let success = dynamic(0x0F814D, 0x5FD39B)
-        static let successBackground = dynamic(0xEDFAF4, 0x34445C)
-        static let warning = dynamic(0x8A5200, 0xFFC107)
-        static let warningBackground = dynamic(0xFFF8E1, 0x34445C)
-
-        private static func dynamic(_ light: Int, _ dark: Int) -> UIColor {
-            UIColor { color($0.userInterfaceStyle == .dark ? dark : light) }
-        }
-
-        private static func color(_ hex: Int) -> UIColor {
-            UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-        }
-    }
-
     func add(_ views: [UIView], to stack: UIStackView) {
         views.forEach(stack.addArrangedSubview)
     }
 
-    func styleCard(border: UIColor? = nil, background: UIColor = Palette.card) {
+    func styleCard(border: UIColor? = nil, background: UIColor = PreyPalette.card) {
         cardBorder = border
         card.layer.borderWidth = border == nil ? 0 : 1
         card.backgroundColor = background
@@ -351,7 +332,7 @@ private extension SubscriptionVC {
         let label = UILabel()
         label.text = text
         label.numberOfLines = 0
-        label.textColor = color ?? UIColor(named: "TxtLbl")
+        label.textColor = color ?? PreyPalette.text
         label.font = scaledFont(bold ? fontTitilliumBold : fontTitilliumRegular, size)
         label.adjustsFontForContentSizeCategory = true
         return label
@@ -366,7 +347,7 @@ private extension SubscriptionVC {
     func benefits() -> UIView {
         // List only what works on iOS; other Starter actions aren't supported by this app.
         let rows = ["Protect up to 5 devices", "Locate your devices with enhanced accuracy"]
-            .map { iconRow("checkmark", Palette.success, label($0.localized)) }
+            .map { iconRow("checkmark", PreyPalette.success, label($0.localized)) }
         let list = UIStackView(arrangedSubviews: rows)
         list.axis = .vertical
         list.spacing = 8
@@ -382,7 +363,7 @@ private extension SubscriptionVC {
 
     func refusal(_ outcome: StoreManager.PurchaseOutcome) -> UIView {
         let text = rejectionText(outcome)
-        return status("exclamationmark.triangle.fill", Palette.warning, text?.title ?? "", text?.message ?? "")
+        return status("exclamationmark.triangle.fill", PreyPalette.warning, text?.title ?? "", text?.message ?? "")
     }
 
     func iconRow(_ symbol: String, _ color: UIColor, _ content: UIView, size: CGFloat = 16) -> UIView {
@@ -405,8 +386,8 @@ private extension SubscriptionVC {
         var configuration = UIButton.Configuration.filled()
         configuration.title = title.localized
         configuration.titleAlignment = .center
-        configuration.baseBackgroundColor = Palette.button
-        configuration.baseForegroundColor = .white
+        configuration.baseBackgroundColor = PreyPalette.primary
+        configuration.baseForegroundColor = PreyPalette.onPrimary
         configuration.background.cornerRadius = 8
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { [weak self] attributes in
@@ -425,7 +406,7 @@ private extension SubscriptionVC {
         button.setTitle(title.localized, for: .normal)
         button.titleLabel?.font = scaledFont(fontTitilliumRegular, 16)
         button.titleLabel?.adjustsFontForContentSizeCategory = true
-        button.tintColor = Palette.link
+        button.tintColor = PreyPalette.link
         button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         button.addTarget(self, action: action, for: .touchUpInside)
         return button

@@ -17,6 +17,15 @@ final class DeviceAuthTests: XCTestCase {
         }
     }
 
+    func testAccess_describesEachPermission() {
+        let expected: [(CLAuthorizationStatus, HomeModel.LocationAccess)] = [
+            (.authorizedAlways, .always), (.authorizedWhenInUse, .whileUsing), (.denied, .off), (.restricted, .off), (.notDetermined, .notAsked)
+        ]
+        for (status, access) in expected {
+            XCTAssertEqual(DeviceAuth.access(for: status), access)
+        }
+    }
+
     func testPermissionAnswer_whileIOSIsAsking_isNil() {
         XCTAssertNil(DeviceAuth.permissionAnswer(for: .notDetermined))
     }

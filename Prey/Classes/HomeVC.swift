@@ -29,7 +29,7 @@ final class HomeVC: UIHostingController<HomeView> {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = HomePalette.background
+        view.backgroundColor = PreyPalette.background
         screenChanges = model.$screen.dropFirst().removeDuplicates { $0 == $1 }.sink { _ in
             // VoiceOver would stay on an element that no longer exists.
             DispatchQueue.main.async { UIAccessibility.post(notification: .screenChanged, argument: nil) }
@@ -58,13 +58,14 @@ final class HomeVC: UIHostingController<HomeView> {
         let config = PreyConfig.sharedInstance
         // First run: getDarkModeState turns on "follow the system"; reading before it would lock the light theme.
         _ = config.getDarkModeState(self)
-        overrideUserInterfaceStyle = config.isSystemDarkMode ? .unspecified : (config.isDarkMode ? .dark : .light)
+        let style: UIUserInterfaceStyle = config.isSystemDarkMode ? .unspecified : (config.isDarkMode ? .dark : .light)
+        overrideUserInterfaceStyle = style
+        // Settings and the navigation bar follow the same choice.
+        navigationController?.overrideUserInterfaceStyle = style
     }
 
     private func openSettings() {
-        let storyboard = UIStoryboard(name: StoryboardIdVC.PreyStoryBoard.rawValue, bundle: nil)
-        let settings = storyboard.instantiateViewController(withIdentifier: StoryboardIdVC.settings.rawValue)
-        navigationController?.pushViewController(settings, animated: true)
+        navigationController?.pushViewController(SettingsVC(), animated: true)
     }
 
     private func openLegalPage(_ page: LegalPage) {
@@ -82,6 +83,15 @@ enum LegalPage: CaseIterable {
         case .terms: return "Terms of Service".localized
         case .privacy: return "Privacy Policy".localized
         case .cookies: return "Cookies".localized
+        }
+    }
+
+    /// Fits the three links on one line; VoiceOver reads the full title.
+    var shortTitle: String {
+        switch self {
+        case .terms: return "Terms".localized
+        case .privacy: return "Privacy".localized
+        case .cookies: return title
         }
     }
 

@@ -20,6 +20,10 @@ enum PreyColor {
     static let neutral700 = 0x122F48
     static let neutral800 = 0x1A222C
     static let neutral900 = 0x12171E
+    static let green100 = 0xEDFAF4
+    static let yellow100 = 0xFFF8ED
+    static let yellow400 = 0xFFC107
+    static let starter700 = 0xC27A33
     static let blue400 = 0x8FB6CF
     static let blue600 = 0x3B79B9
     static let blue700 = 0x095098
@@ -53,7 +57,7 @@ enum FontSize: CGFloat {
 }
 
 /// What each token is for. The light and dark pairs are the ones the web panel uses.
-enum HomePalette {
+enum PreyPalette {
     static let background = dynamic(PreyColor.neutral200, PreyColor.neutral900)
     static let card = dynamic(PreyColor.neutral100, PreyColor.neutral800)
     static let field = dynamic(PreyColor.neutral100, PreyColor.neutral900)
@@ -66,6 +70,10 @@ enum HomePalette {
     static let onPrimary = dynamic(PreyColor.neutral100, PreyColor.neutral900)
     static let success = dynamic(PreyColor.green700, PreyColor.green500)
     static let danger = dynamic(PreyColor.red700, PreyColor.red500)
+    static let successBackground = dynamic(PreyColor.green100, PreyColor.neutral800)
+    // The Warning yellow is invisible on white, so light mode uses the orange the panel has for "High".
+    static let warning = dynamic(PreyColor.starter700, PreyColor.yellow400)
+    static let warningBackground = dynamic(PreyColor.yellow100, PreyColor.neutral800)
 
     private static func dynamic(_ light: Int, _ dark: Int) -> UIColor {
         UIColor { traits in

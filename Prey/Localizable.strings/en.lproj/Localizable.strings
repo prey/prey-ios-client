@@ -347,7 +347,6 @@
 "Email" = "Email";
 "Password" = "Password";
 "Cookies" = "Cookies";
-"Device name" = "Device name";
 "Current status" = "Current status";
 "Change device name" = "Change device name";
 "All set! Device added" = "All set! Device added";
@@ -356,7 +355,6 @@
 "QR code" = "QR code";
 "What's Prey?" = "What's Prey?";
 "Add device" = "Add device";
-"On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code." = "On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code.";
 "Scan QR code" = "Scan QR code";
 "Save changes" = "Save changes";
 "Enter your password" = "Enter your password";
@@ -386,3 +384,16 @@
 "If it's lost, you won't be able to find it. To turn on location, open Settings, tap Location, and choose Always." = "If it's lost, you won't be able to find it. To turn on location, open Settings, tap Location, and choose Always.";
 "Open Settings" = "Open Settings";
 "Continue without location" = "Continue without location";
+"If you lose this device, you'll be able to find it." = "If you lose this device, you'll be able to find it.";
+"If you lose this device, Prey can't find it. It needs your location at all times." = "If you lose this device, Prey can't find it. It needs your location at all times.";
+"Turn on location" = "Turn on location";
+"Location" = "Location";
+"Always" = "Always";
+"While using the app" = "While using the app";
+"Off" = "Off";
+"Not set up" = "Not set up";
+"On your computer, go to panel.preyproject.com/add-device/ios" = "On your computer, go to panel.preyproject.com/add-device/ios";
+"Scan the QR code you see there" = "Scan the QR code you see there";
+"Terms" = "Terms";
+"Privacy" = "Privacy";
+"Name" = "Name";
