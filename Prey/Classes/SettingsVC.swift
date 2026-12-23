@@ -331,20 +331,6 @@ class SettingsVC: UIViewController, UITableViewDelegate, UITableViewDataSource {
         PreyConfig.sharedInstance.saveValues()
     }
 
-    override func didMove(toParent parent: UIViewController?) {
-        if parent == nil, PreyConfig.sharedInstance.isRegistered {
-            guard let appWindow = UIApplication.shared.delegate?.window else {
-                PreyLogger("error with sharedApplication")
-                return
-            }
-            let navigationController: UINavigationController = appWindow!.rootViewController as! UINavigationController
-            if let homeWebVC: HomeWebVC = navigationController.topViewController as? HomeWebVC {
-                homeWebVC.loadViewOnWebView("index")
-                homeWebVC.webView.reload()
-            }
-        }
-    }
-
     /// DarkMode State
     @objc func darkModeState(_ object: UISwitch) {
         if let switchSystemMode = view.viewWithTag(kTagSystemMode) as? UISwitch {

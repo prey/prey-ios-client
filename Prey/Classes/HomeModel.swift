@@ -1,0 +1,264 @@
+//
+//  HomeModel.swift
+//  Prey
+//
+//  Copyright (c) 2026 Prey, Inc. All rights reserved.
+//
+
+import LocalAuthentication
+import UIKit
+
+/// Decides which screen `HomeVC` shows and runs its actions; the views only draw it.
+final class HomeModel: ObservableObject {
+    enum Screen {
+        case start, whatsPrey, permissions, signIn, activation, home, rename
+    }
+
+    /// What the password or biometrics unlock.
+    enum Destination: String, Identifiable {
+        case settings, rename
+        var id: Self { self }
+    }
+
+    enum BiometricResult {
+        case success, cancelled, unavailable
+    }
+
+    /// Everything that leaves the screen, so tests can replace it.
+    struct Services {
+        typealias Completion = (_ isSuccess: Bool) -> Void
+
+        var logIn: (_ email: String, _ password: String, @escaping Completion) -> Void
+        var addDevice: (@escaping Completion) -> Void
+        var fetchDeviceInfo: (@escaping Completion) -> Void
+        var confirmPassword: (_ password: String, @escaping Completion) -> Void
+        var renameDevice: (_ name: String, @escaping Completion) -> Void
+        var authenticate: (@escaping (BiometricResult) -> Void) -> Void
+        var requestLocation: () -> Void
+        var scanQRCode: () -> Void
+        var isLocationAuthorized: () -> Bool
+        var checkAuthorization: (@escaping (_ granted: Bool) -> Void) -> Void
+        var showAlert: (_ message: String, _ title: String) -> Void
+    }
+
+    @Published private(set) var screen: Screen
+    @Published private(set) var isLocationDenied = false
+    @Published private(set) var isProtected = false
+    @Published private(set) var isMsp = false
+    @Published private(set) var deviceName = ""
+    @Published private(set) var busyMessage: String?
+    @Published var passwordFor: Destination?
+
+    var openSettings: () -> Void = {}
+
+    private let services: Services
+    private let activationDelay: TimeInterval
+    /// Adding the device already asks for the location, so only a launch with the device added checks it.
+    private var mustCheckAuthorization: Bool
+
+    init(services: Services = .live, activationDelay: TimeInterval = 3) {
+        self.services = services
+        self.activationDelay = activationDelay
+        let isRegistered = PreyConfig.sharedInstance.isRegistered
+        mustCheckAuthorization = isRegistered
+        screen = isRegistered ? .home : .start
+        refresh()
+    }
+
+    /// The name, plan or permission can change in Settings, in a sync or outside the app.
+    func refresh() {
+        let config = PreyConfig.sharedInstance
+        let name = config.nameDevice ?? ""
+        deviceName = name.isEmpty ? UIDevice.current.name : name
+        isMsp = config.isMsp
+        isProtected = services.isLocationAuthorized()
+    }
+
+    /// Call it once the screen can present the system prompts.
+    func checkAuthorization() {
+        guard mustCheckAuthorization, screen == .home else { return }
+        mustCheckAuthorization = false
+        services.checkAuthorization { [weak self] granted in
+            Self.onMain { self?.isProtected = granted }
+        }
+    }
+
+    // MARK: Onboarding
+
+    func showPermissions() {
+        screen = .permissions
+    }
+
+    func showWhatsPrey() {
+        screen = .whatsPrey
+    }
+
+    func showSignIn() {
+        screen = .signIn
+    }
+
+    func requestLocation() {
+        services.requestLocation()
+    }
+
+    /// Also called when the person comes back from Settings with the permission on.
+    func locationAnswered(granted: Bool) {
+        refresh()
+        guard screen == .permissions else { return }
+        isLocationDenied = !granted
+        if granted { showSignIn() }
+    }
+
+    func scanQRCode() {
+        services.scanQRCode()
+    }
+
+    func addDevice(email: String, password: String) {
+        guard busyMessage == nil else { return }
+        let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !isInvalidEmail(email, withPattern: emailRegExp) else {
+            return alert("Enter a valid email address".localized)
+        }
+        guard isLongEnough(password) else { return }
+
+        busyMessage = "Attaching device...".localized
+        services.logIn(email, password) { [weak self] isSuccess in
+            guard isSuccess else { return Self.onMain { self?.busyMessage = nil } }
+            self?.services.addDevice { isSuccess in
+                guard isSuccess else { return Self.onMain { self?.busyMessage = nil } }
+                // The backend can assign a different name, so a failure here isn't a problem.
+                self?.services.fetchDeviceInfo { _ in
+                    Self.onMain {
+                        self?.busyMessage = nil
+                        self?.showActivation()
+                    }
+                }
+            }
+        }
+    }
+
+    func showActivation() {
+        refresh()
+        screen = .activation
+        DispatchQueue.main.asyncAfter(deadline: .now() + activationDelay) { [weak self] in
+            guard self?.screen == .activation else { return }
+            self?.showHome()
+        }
+    }
+
+    // MARK: Home
+
+    func showHome() {
+        refresh()
+        screen = .home
+    }
+
+    func open(_ destination: Destination) {
+        services.authenticate { [weak self] result in
+            Self.onMain {
+                switch result {
+                case .success: self?.unlock(destination)
+                case .unavailable, .cancelled: self?.passwordFor = destination
+                }
+            }
+        }
+    }
+
+    func confirmPassword(_ password: String) {
+        guard busyMessage == nil, let destination = passwordFor, isLongEnough(password) else { return }
+        busyMessage = "Please wait".localized
+        services.confirmPassword(password) { [weak self] isSuccess in
+            Self.onMain {
+                self?.busyMessage = nil
+                // The request already explained the failure; the sheet stays open to try again.
+                guard isSuccess, self?.passwordFor == destination else { return }
+                self?.passwordFor = nil
+                self?.unlock(destination)
+            }
+        }
+    }
+
+    func rename(to newName: String) {
+        guard busyMessage == nil else { return }
+        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return alert("Device name cannot be empty".localized) }
+
+        busyMessage = "Please wait".localized
+        services.renameDevice(name) { [weak self] isSuccess in
+            Self.onMain {
+                self?.busyMessage = nil
+                guard isSuccess else {
+                    self?.alert("Couldn't rename your device. Please try again.".localized)
+                    return
+                }
+                PreyConfig.sharedInstance.nameDevice = name
+                PreyConfig.sharedInstance.saveValues()
+                self?.showHome()
+            }
+        }
+    }
+
+    // MARK: Helpers
+
+    private func unlock(_ destination: Destination) {
+        switch destination {
+        case .settings: openSettings()
+        case .rename: screen = .rename
+        }
+    }
+
+    private func isLongEnough(_ password: String) -> Bool {
+        if password.count >= 6 { return true }
+        alert("Password must be at least 6 characters".localized)
+        return false
+    }
+
+    private func alert(_ message: String) {
+        services.showAlert(message, "We have a situation!".localized)
+    }
+
+    private static func onMain(_ action: @escaping () -> Void) {
+        if Thread.isMainThread { action() } else { DispatchQueue.main.async(execute: action) }
+    }
+}
+
+// MARK: - Live services
+
+extension HomeModel.Services {
+    static let live = HomeModel.Services(
+        logIn: { PreyUser.logInToPrey($0, userPassword: $1, onCompletion: $2) },
+        addDevice: { PreyDevice.addDeviceWith($0) },
+        fetchDeviceInfo: { PreyDevice.infoDevice($0) },
+        confirmPassword: { password, completion in
+            guard let apiKey = PreyConfig.sharedInstance.userApiKey else {
+                displayErrorAlert("Wrong password. Try again.".localized, titleMessage: "We have a situation!".localized)
+                return completion(false)
+            }
+            PreyUser.getTokenFromPanel(apiKey, userPassword: password, onCompletion: completion)
+        },
+        renameDevice: { PreyDevice.renameDevice($0, onCompletion: $1) },
+        authenticate: authenticateWithBiometrics,
+        requestLocation: { DeviceAuth.sharedInstance.requestAuthLocation() },
+        scanQRCode: {
+            let scanner = QRCodeScannerVC()
+            scanner.modalPresentationStyle = .fullScreen
+            HomeVC.current?.present(scanner, animated: true)
+        },
+        isLocationAuthorized: { DeviceAuth.sharedInstance.isLocationAuthorized },
+        checkAuthorization: { DeviceAuth.sharedInstance.checkAllDeviceAuthorization(completionHandler: $0) },
+        showAlert: { displayErrorAlert($0, titleMessage: $1) }
+    )
+
+    private static func authenticateWithBiometrics(_ completion: @escaping (HomeModel.BiometricResult) -> Void) {
+        let context = LAContext()
+        guard PreyConfig.isBiometricAuthEnabled, PreyConfig.sharedInstance.isTouchIDEnabled,
+              context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        else {
+            return completion(.unavailable)
+        }
+        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
+                               localizedReason: "Authenticate to access Prey settings".localized) { isSuccess, _ in
+            completion(isSuccess ? .success : .cancelled)
+        }
+    }
+}

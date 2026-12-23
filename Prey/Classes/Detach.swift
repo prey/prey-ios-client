@@ -58,13 +58,7 @@ class Detach: PreyAction, @unchecked Sendable {
             return
         }
 
-        let mainStoryboard = UIStoryboard(name: StoryboardIdVC.PreyStoryBoard.rawValue, bundle: nil)
-        if let resultController = mainStoryboard.instantiateViewController(withIdentifier: StoryboardIdVC.homeWeb.rawValue) as? HomeWebVC {
-            // Set controller to rootViewController
-            if let navigationController: UINavigationController = appWindow.rootViewController as? UINavigationController {
-                navigationController.setViewControllers([resultController], animated: false)
-            }
-        }
+        (appWindow.rootViewController as? UINavigationController)?.setViewControllers([HomeVC()], animated: false)
     }
 
     /// Send detachDevice to Panel

@@ -55,13 +55,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             PreyModule.sharedInstance.checkActionArrayStatus()
 
             // Relaunch viewController
-            let homeIdentifier = StoryboardIdVC.homeWeb.rawValue
             self.window = UIWindow(frame: UIScreen.main.bounds)
             let mainStoryboard = UIStoryboard(name: StoryboardIdVC.PreyStoryBoard.rawValue, bundle: nil)
             let rootVC: UINavigationController = mainStoryboard.instantiateViewController(withIdentifier: StoryboardIdVC.navigation.rawValue) as! UINavigationController
-            let controller: UIViewController = mainStoryboard.instantiateViewController(withIdentifier: homeIdentifier)
 
-            rootVC.setViewControllers([controller], animated: false)
+            rootVC.setViewControllers([HomeVC()], animated: false)
 
             self.window?.rootViewController = rootVC
             self.window?.makeKeyAndVisible()
@@ -336,13 +334,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
         if let controller = window?.rootViewController?.presentedViewController {
             if controller is QRCodeScannerVC {
-                return
-            }
-        }
-
-        if let navigationController: UINavigationController = window?.rootViewController as? UINavigationController, let homeWebVC: HomeWebVC = navigationController.topViewController as? HomeWebVC {
-            if homeWebVC.showPanel {
-                homeWebVC.showPanel = false
                 return
             }
         }
@@ -626,9 +617,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         let status = manager.authorizationStatus
         permissionLocationChanged(status)
         PreyLogger("LocationPush auth changed: \(status.rawValue)")
-        // Notify React about the permission result
-        let granted = status == .authorizedAlways || status == .authorizedWhenInUse
-        DeviceAuth.sharedInstance.notifyPermissionResult("location", granted: granted)
+        if let granted = DeviceAuth.permissionAnswer(for: status) {
+            HomeVC.current?.model.locationAnswered(granted: granted)
+        }
         switch status {
         case .authorizedAlways:
             startMonitoringLocationPushes()

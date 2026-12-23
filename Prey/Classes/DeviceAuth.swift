@@ -119,18 +119,6 @@ class DeviceAuth: NSObject, UIAlertViewDelegate, CLLocationManagerDelegate, Loca
         }
     }
 
-    /// Notify React that a native permission request completed
-    func notifyPermissionResult(_ permission: String, granted: Bool) {
-        guard let homeWebVC = homeWebVC else { return }
-        let js = "window.dispatchEvent(new CustomEvent('preyPermissionResult', {detail: {permission: '\(permission)', granted: \(granted)}}));"
-        homeWebVC.evaluateJS(homeWebVC.webView, code: js)
-    }
-
-    private var homeWebVC: HomeWebVC? {
-        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-        return (scene?.windows.first?.rootViewController as? UINavigationController)?.topViewController as? HomeWebVC
-    }
-
     /// Request auth location
     func requestAuthLocation() {
         authLocation.delegate = self
@@ -141,10 +129,10 @@ class DeviceAuth: NSObject, UIAlertViewDelegate, CLLocationManagerDelegate, Loca
         case .notDetermined:
             authLocation.requestWhenInUseAuthorization()
         case .denied, .restricted:
-            // The web view explains what happens next, so no alert on top of it.
-            notifyPermissionResult("location", granted: false)
+            // The screen explains what happens next, so no alert on top of it.
+            HomeVC.current?.model.locationAnswered(granted: false)
         default:
-            notifyPermissionResult("location", granted: true)
+            HomeVC.current?.model.locationAnswered(granted: true)
         }
     }
 
@@ -212,10 +200,7 @@ class DeviceAuth: NSObject, UIAlertViewDelegate, CLLocationManagerDelegate, Loca
 
     func locationManager(_: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
         guard let granted = Self.permissionAnswer(for: status) else { return }
-        notifyPermissionResult("location", granted: granted)
-        if PreyConfig.sharedInstance.isRegistered {
-            homeWebVC?.showDeviceStatus()
-        }
+        HomeVC.current?.model.locationAnswered(granted: granted)
     }
 
     // Track if background location is already configured to avoid redundant setup

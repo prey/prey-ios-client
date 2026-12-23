@@ -38,25 +38,6 @@
             </objects>
             <point key="canvasLocation" x="1297" y="-67"/>
         </scene>
-        <!--Home WebVC-->
-        <scene sceneID="Ehk-BE-e71">
-            <objects>
-                <viewController storyboardIdentifier="homeWeb" id="wHS-V1-a9Y" customClass="HomeWebVC" customModule="Prey" customModuleProvider="target" sceneMemberID="viewController">
-                    <layoutGuides>
-                        <viewControllerLayoutGuide type="top" id="ZJF-an-d75"/>
-                        <viewControllerLayoutGuide type="bottom" id="dUY-hR-r46"/>
-                    </layoutGuides>
-                    <view key="view" contentMode="scaleToFill" id="akc-E2-da8">
-                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <color key="backgroundColor" white="0.0" alpha="1" colorSpace="calibratedWhite"/>
-                    </view>
-                    <nil key="simulatedTopBarMetrics"/>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="9lP-ng-Vx7" userLabel="First Responder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="2090" y="-491"/>
-        </scene>
         <!--SettingsVC-->
         <scene sceneID="UN1-RZ-N2V">
             <objects>

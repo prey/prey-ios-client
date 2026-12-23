@@ -1,0 +1,284 @@
+//
+//  HomeModelTests.swift
+//  PreyTests
+//
+//  Copyright (c) 2026 Prey, Inc. All rights reserved.
+//
+
+import XCTest
+@testable import Prey
+
+final class HomeModelTests: XCTestCase {
+    private var alerts: [String] = []
+    private var calls: [String] = []
+    private var original: (name: String?, isMsp: Bool, isRegistered: Bool)!
+
+    override func setUp() {
+        super.setUp()
+        let config = PreyConfig.sharedInstance
+        original = (config.nameDevice, config.isMsp, config.isRegistered)
+        config.nameDevice = "Test phone"
+        config.isMsp = false
+        config.isRegistered = false
+    }
+
+    override func tearDown() {
+        let config = PreyConfig.sharedInstance
+        config.nameDevice = original.name
+        config.isMsp = original.isMsp
+        config.isRegistered = original.isRegistered
+        config.saveValues()
+        super.tearDown()
+    }
+
+    // MARK: Onboarding
+
+    func testLaunch_startsWithTheIntroOrHome() {
+        XCTAssertEqual(makeModel().screen, .start)
+        PreyConfig.sharedInstance.isRegistered = true
+        XCTAssertEqual(makeModel().screen, .home)
+    }
+
+    func testLocation_granted_continuesToSignIn() {
+        let model = makeModel()
+        model.showPermissions()
+
+        model.locationAnswered(granted: true)
+
+        XCTAssertEqual(model.screen, .signIn)
+        XCTAssertFalse(model.isLocationDenied)
+    }
+
+    func testLocation_denied_explainsIt_andContinuesOnceTurnedOn() {
+        let model = makeModel()
+        model.showPermissions()
+
+        model.locationAnswered(granted: false)
+        XCTAssertEqual(model.screen, .permissions)
+        XCTAssertTrue(model.isLocationDenied)
+
+        model.locationAnswered(granted: true)
+        XCTAssertEqual(model.screen, .signIn)
+    }
+
+    func testLocation_changedOnHome_updatesTheStatusOnly() {
+        PreyConfig.sharedInstance.isRegistered = true
+        var isAuthorized = true
+        let model = makeModel { $0.isLocationAuthorized = { isAuthorized } }
+        XCTAssertTrue(model.isProtected)
+
+        isAuthorized = false
+        model.locationAnswered(granted: false)
+
+        XCTAssertFalse(model.isProtected)
+        XCTAssertEqual(model.screen, .home)
+    }
+
+    // MARK: Add device
+
+    func testAddDevice_success_showsActivation_thenHome() {
+        let model = makeModel(activationDelay: 0.05)
+
+        model.addDevice(email: " person@example.com ", password: "secret1")
+
+        XCTAssertEqual(calls, ["logIn person@example.com", "addDevice", "info"])
+        XCTAssertEqual(model.screen, .activation)
+        XCTAssertNil(model.busyMessage)
+        let home = expectation(description: "home")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { home.fulfill() }
+        wait(for: [home], timeout: 5)
+        XCTAssertEqual(model.screen, .home)
+    }
+
+    func testAddDevice_invalidInput_explainsItWithoutARequest() {
+        let model = makeModel()
+
+        model.addDevice(email: "person", password: "secret1")
+        model.addDevice(email: "person@example.com", password: "short")
+
+        XCTAssertEqual(alerts, ["Enter a valid email address".localized, "Password must be at least 6 characters".localized])
+        XCTAssertEqual(calls, [])
+    }
+
+    func testAddDevice_failure_letsThePersonTryAgain() {
+        for step in ["logIn", "addDevice"] {
+            let model = makeModel {
+                if step == "logIn" { $0.logIn = { $2(false) } } else { $0.addDevice = { $0(false) } }
+            }
+            model.showSignIn()
+
+            model.addDevice(email: "person@example.com", password: "secret1")
+
+            XCTAssertEqual(model.screen, .signIn, step)
+            XCTAssertNil(model.busyMessage, step)
+        }
+    }
+
+    func testAddDevice_whileWaiting_ignoresAnotherTap() {
+        let model = makeModel { $0.logIn = { _, _, _ in self.calls.append("logIn") } }
+
+        model.addDevice(email: "person@example.com", password: "secret1")
+        model.addDevice(email: "person@example.com", password: "secret1")
+
+        XCTAssertEqual(calls, ["logIn"])
+        XCTAssertNotNil(model.busyMessage)
+    }
+
+    // MARK: Home
+
+    func testCheckAuthorization_onlyOnce_andOnlyIfAlreadyAdded() {
+        makeModel().checkAuthorization()
+        XCTAssertEqual(calls, [])
+
+        PreyConfig.sharedInstance.isRegistered = true
+        let model = makeModel()
+        model.checkAuthorization()
+        model.checkAuthorization()
+        XCTAssertEqual(calls, ["check"])
+    }
+
+    func testOpen_withBiometrics_skipsThePassword() {
+        let model = makeModel { $0.authenticate = { $0(.success) } }
+        var opened = 0
+        model.openSettings = { opened += 1 }
+
+        model.open(.settings)
+        XCTAssertEqual(opened, 1)
+        model.open(.rename)
+
+        XCTAssertEqual(model.screen, .rename)
+        XCTAssertNil(model.passwordFor)
+    }
+
+    func testOpen_withoutBiometrics_asksForThePassword() {
+        for result in [HomeModel.BiometricResult.unavailable, .cancelled] {
+            let model = makeModel { $0.authenticate = { $0(result) } }
+            var opened = 0
+            model.openSettings = { opened += 1 }
+
+            model.open(.settings)
+            XCTAssertEqual(model.passwordFor, .settings)
+            XCTAssertEqual(opened, 0)
+
+            model.confirmPassword("secret1")
+            XCTAssertNil(model.passwordFor)
+            XCTAssertEqual(opened, 1)
+        }
+    }
+
+    func testPassword_wrong_keepsAsking() {
+        let model = makeModel { $0.confirmPassword = { $1(false) } }
+        model.openSettings = { XCTFail("Opened without the password") }
+        model.open(.settings)
+
+        model.confirmPassword("secret1")
+
+        XCTAssertEqual(model.passwordFor, .settings)
+        XCTAssertNil(model.busyMessage)
+    }
+
+    func testPassword_answerAfterCancelling_opensNothing() {
+        var answer: ((Bool) -> Void)?
+        let model = makeModel { $0.confirmPassword = { answer = $1 } }
+        model.openSettings = { XCTFail("Opened after cancelling") }
+        model.open(.settings)
+        model.confirmPassword("secret1")
+
+        model.passwordFor = nil
+        answer?(true)
+
+        XCTAssertNil(model.busyMessage)
+    }
+
+    // MARK: Rename
+
+    func testRename_success_showsTheNameAsTyped() {
+        let model = makeModel()
+
+        model.rename(to: "  Ana's \"iPhone\" <b> \n")
+
+        XCTAssertEqual(calls, ["rename Ana's \"iPhone\" <b>"])
+        XCTAssertEqual(model.deviceName, "Ana's \"iPhone\" <b>")
+        XCTAssertEqual(PreyConfig.sharedInstance.nameDevice, "Ana's \"iPhone\" <b>")
+        XCTAssertEqual(model.screen, .home)
+    }
+
+    func testRename_emptyOrFailed_keepsTheOldName() {
+        let model = makeModel { $0.renameDevice = { $1(false) } }
+
+        model.rename(to: "   ")
+        model.rename(to: "New name")
+
+        XCTAssertEqual(alerts, ["Device name cannot be empty".localized, "Couldn't rename your device. Please try again.".localized])
+        XCTAssertEqual(model.deviceName, "Test phone")
+        XCTAssertNil(model.busyMessage)
+    }
+
+    // MARK: Controller
+
+    func testHomeVC_opensSettings_andShowsTheNewNameOnReturn() throws {
+        PreyConfig.sharedInstance.isRegistered = true
+        let home = HomeVC(model: makeModel { $0.authenticate = { $0(.success) } })
+        let navigation = UINavigationController(rootViewController: home)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        home.model.open(.settings)
+        waitUntil { navigation.topViewController is SettingsVC && !navigation.isNavigationBarHidden }
+        PreyConfig.sharedInstance.nameDevice = "Renamed in the panel"
+        navigation.popViewController(animated: false)
+        waitUntil { navigation.isNavigationBarHidden && home.model.deviceName == "Renamed in the panel" }
+    }
+
+    private func waitUntil(line: UInt = #line, _ condition: @escaping () -> Bool) {
+        let done = expectation(for: NSPredicate { _, _ in condition() }, evaluatedWith: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 10), .completed, line: line)
+    }
+
+    // MARK: Colors
+
+    func testHomePalette_isReadableInLightAndDark() {
+        let onScreen = [HomePalette.text, HomePalette.secondaryText, HomePalette.link, HomePalette.success, HomePalette.danger]
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            for surface in [HomePalette.background, HomePalette.card] {
+                for color in onScreen {
+                    XCTAssertGreaterThanOrEqual(contrast(color, surface, style), 4.5)
+                }
+            }
+            XCTAssertGreaterThanOrEqual(contrast(HomePalette.onPrimary, HomePalette.primary, style), 4.5)
+        }
+    }
+
+    private func contrast(_ first: UIColor, _ second: UIColor, _ style: UIUserInterfaceStyle) -> CGFloat {
+        let levels = [first, second].map { color -> CGFloat in
+            var (red, green, blue): (CGFloat, CGFloat, CGFloat) = (0, 0, 0)
+            color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&red, green: &green, blue: &blue, alpha: nil)
+            let linear = [red, green, blue].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }.sorted()
+        return (levels[1] + 0.05) / (levels[0] + 0.05)
+    }
+
+    // MARK: Helpers
+
+    private func makeModel(activationDelay: TimeInterval = 60, change: (inout HomeModel.Services) -> Void = { _ in }) -> HomeModel {
+        var services = HomeModel.Services(
+            logIn: { self.calls.append("logIn \($0)"); XCTAssertEqual($1, "secret1"); $2(true) },
+            addDevice: { self.calls.append("addDevice"); $0(true) },
+            fetchDeviceInfo: { self.calls.append("info"); $0(false) },
+            confirmPassword: { $1(true) },
+            renameDevice: { self.calls.append("rename \($0)"); $1(true) },
+            authenticate: { $0(.unavailable) },
+            requestLocation: { self.calls.append("request") },
+            scanQRCode: { self.calls.append("scan") },
+            isLocationAuthorized: { true },
+            checkAuthorization: { self.calls.append("check"); $0(true) },
+            showAlert: { message, _ in self.alerts.append(message) }
+        )
+        change(&services)
+        return HomeModel(services: services, activationDelay: activationDelay)
+    }
+}

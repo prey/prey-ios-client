@@ -16,7 +16,7 @@ import UserNotifications
 
 /// Storyboard controllerId
 enum StoryboardIdVC: String {
-    case PreyStoryBoard, alert, navigation, settings, homeWeb, rename
+    case PreyStoryBoard, alert, navigation, settings, rename
 }
 
 // Def type device
@@ -275,22 +275,4 @@ public func displayErrorAlert(_ alertMessage: String, titleMessage: String) {
             rootVC.present(alertController, animated: true, completion: nil)
         }
     }
-}
-
-/// ReactViews actions
-enum ReactViews: String {
-    case CHECKID = "checktouchid"
-    case QRCODE = "qrcode"
-    case LOGIN = "login"
-    case TERMS = "terms"
-    case PRIVACY = "privacy"
-    case AUTHLOC = "authlocation"
-    case OPENSETTINGS = "opensettings"
-    case DEVICESTATUS = "devicestatus"
-    case BIOAUTH = "biometricauth"
-    case GOTOSETTING = "settingspwd"
-    case GOTORENAME = "renamepwd"
-    case RENAME = "rename"
-    case NAMEDEVICE = "namedevice"
-    case INDEX = "index"
 }

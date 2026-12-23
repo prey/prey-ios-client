@@ -152,18 +152,9 @@ class PreyDeployment {
         }
     }
 
-    /// Show CongratsVC
+    /// A managed configuration can arrive before there is a window; Home opens by itself then.
     func showCongratsVC() {
-        // Get SharedApplication delegate
-        guard let appWindow = UIApplication.shared.delegate?.window else {
-            PreyLogger("error with sharedApplication")
-            return
-        }
-
-        let navigationController: UINavigationController = appWindow!.rootViewController as! UINavigationController
-        if let homeWebVC: HomeWebVC = navigationController.topViewController as? HomeWebVC {
-            homeWebVC.loadViewOnWebView("activation")
-        }
+        HomeVC.current?.model.showActivation()
     }
 
     /// SuccessManagedAppConfig
