@@ -195,6 +195,7 @@ final class HomeModel: ObservableObject {
         guard busyMessage == nil else { return }
         let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return alert("Device name cannot be empty".localized) }
+        guard name != deviceName else { return showHome() }
 
         busyMessage = "Please wait".localized
         services.renameDevice(name) { [weak self] isSuccess in

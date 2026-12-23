@@ -9,6 +9,125 @@ import SwiftUI
 
 // Shared by Home, the onboarding and Settings, so they look like one app.
 
+// MARK: - Icons
+
+/// Icons from the Prey Design System: https://storybook.preyhq.com/components/Icon
+enum PreyIcon: String, CaseIterable {
+    case billing, check, clock, close, delete, desktop, geofences, help, hide, information, location, map
+    case notifications, phone, protection, right, settings, show, success, warning
+    case lock = "remote-lock"
+    // The design system has none for these, so they are Apple's.
+    case document = "doc.text.fill"
+    case qrCode = "qrcode.viewfinder"
+    case faceID = "faceid"
+    case touchID = "touchid"
+
+    private var isApple: Bool { [.document, .qrCode, .faceID, .touchID].contains(self) }
+
+    var image: UIImage? {
+        isApple ? UIImage(systemName: rawValue)?.withRenderingMode(.alwaysTemplate) : UIImage(named: "Icons/" + rawValue)
+    }
+
+    /// By name, because an `Image` made from a `UIImage` is blurry when it's enlarged.
+    var view: Image {
+        isApple ? Image(systemName: rawValue) : Image("Icons/" + rawValue)
+    }
+}
+
+/// Grows with the text next to it, unless `isFixed`. Decorative: the text already says it.
+struct IconView: View {
+    let icon: PreyIcon
+    let size: CGFloat
+    let isFixed: Bool
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+
+    init(_ icon: PreyIcon, size: CGFloat = 18, isFixed: Bool = false) {
+        self.icon = icon
+        self.size = size
+        self.isFixed = isFixed
+    }
+
+    var body: some View {
+        let side = isFixed ? size : size * scale
+        icon.view.resizable().scaledToFit().frame(width: side, height: side).accessibilityHidden(true)
+    }
+}
+
+// MARK: - Brand
+
+/// The faint grid behind every Prey screen.
+struct PreyBackground: View {
+    var body: some View {
+        GeometryReader { area in
+            Path { path in
+                for x in stride(from: 0, through: area.size.width, by: 20) {
+                    path.move(to: CGPoint(x: x, y: 0))
+                    path.addLine(to: CGPoint(x: x, y: area.size.height))
+                }
+                for y in stride(from: 0, through: area.size.height, by: 20) {
+                    path.move(to: CGPoint(x: 0, y: y))
+                    path.addLine(to: CGPoint(x: area.size.width, y: y))
+                }
+            }
+            .stroke(Color(PreyPalette.primary).opacity(0.1), lineWidth: 1)
+        }
+        .background(Color(PreyPalette.background))
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+
+/// One sonar ring: it appears, grows and fades out.
+struct SonarRing: Equatable {
+    static let count = 3
+    static let duration: TimeInterval = 3
+    let scale: CGFloat
+    let opacity: Double
+
+    init(index: Int, time: TimeInterval) {
+        let start = Self.duration * Double(index) / Double(Self.count)
+        let progress = (time + start).truncatingRemainder(dividingBy: Self.duration) / Self.duration
+        scale = 0.5 + 0.5 * progress
+        opacity = 0.6 * (progress < 0.3 ? progress / 0.3 : (1 - progress) / 0.7)
+    }
+}
+
+/// Sonar rings behind the content. They stand still with Reduce Motion, and are gone when `isActive` is false.
+struct Sonar<Content: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var isActive = true
+    var size: CGFloat = 200
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ZStack {
+            if isActive {
+                // Driven by the clock: a repeating animation can stay frozen after coming back to the screen.
+                TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { timeline in
+                    let time = reduceMotion ? 0.6 : timeline.date.timeIntervalSinceReferenceDate
+                    ZStack {
+                        ForEach(0..<SonarRing.count, id: \.self) { index in
+                            let ring = SonarRing(index: index, time: time)
+                            Circle().fill(Color(PreyPalette.primary).opacity(0.12))
+                                .overlay(Circle().stroke(Color(PreyPalette.primary), lineWidth: 2))
+                                .scaleEffect(ring.scale).opacity(ring.opacity)
+                        }
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+            content
+        }
+        .frame(width: size, height: isActive ? size : 112)
+    }
+}
+
+struct PreyMark: View {
+    var body: some View {
+        Image("PreyMark").resizable().scaledToFit().frame(width: 88, height: 88).accessibilityHidden(true)
+    }
+}
+
 // MARK: - Forms
 
 /// The system's grouped form with Prey's colors.
@@ -23,7 +142,7 @@ struct PreyForm<Content: View>: View {
             .compactSections()
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
-            .background(Color(PreyPalette.background).ignoresSafeArea())
+            .background(PreyBackground())
     }
 }
 
@@ -44,7 +163,7 @@ struct PreySection<Content: View>: View {
 
 struct FormRow: View {
     @Environment(\.sizeCategory) private var sizeCategory
-    let icon: String
+    let icon: PreyIcon
     let title: String
     var value = ""
     var isDestructive = false
@@ -56,9 +175,7 @@ struct FormRow: View {
                 HStack(spacing: Spacing.xs) {
                     label
                     if !isDestructive {
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold)).foregroundColor(Color(PreyPalette.border))
-                            .accessibilityHidden(true)
+                        IconView(.right, size: 12).foregroundColor(Color(PreyPalette.border))
                     }
                 }
             }
@@ -69,9 +186,7 @@ struct FormRow: View {
 
     private var label: some View {
         HStack(spacing: Spacing.sm) {
-            Image(systemName: icon)
-                .frame(minWidth: 28).foregroundColor(Color(isDestructive ? PreyPalette.danger : PreyPalette.link))
-                .accessibilityHidden(true)
+            IconView(icon).foregroundColor(Color(isDestructive ? PreyPalette.danger : PreyPalette.link))
             if sizeCategory.isAccessibilityCategory {
                 VStack(alignment: .leading, spacing: Spacing.xxs) { texts }
             } else {
@@ -130,15 +245,50 @@ struct PreyLogo: View {
     }
 }
 
-struct Card<Content: View>: View {
+/// Centered on the screen, and scrolls when it doesn't fit.
+struct CenteredColumn<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) { content }
-            .padding(Spacing.lg)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: Radius.md).fill(Color(PreyPalette.card)))
-            .overlay(RoundedRectangle(cornerRadius: Radius.md).stroke(Color(PreyPalette.border).opacity(0.5)))
+        GeometryReader { screen in
+            ScrollView {
+                VStack(spacing: Spacing.md) { content }
+                    .font(.prey(.md))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 480)
+                    .padding(Spacing.lg)
+                    .frame(maxWidth: .infinity, minHeight: screen.size.height)
+            }
+        }
+    }
+}
+
+/// Cancel and Save on top, like the system's edit screens.
+struct EditBar: View {
+    @Environment(\.sizeCategory) private var sizeCategory
+    let title: String
+    let cancel: () -> Void
+    let save: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.xs) {
+            ZStack {
+                HStack {
+                    Button("Cancel".localized, action: cancel)
+                    Spacer()
+                    Button("Save".localized, action: save).font(.prey(.md, bold: true))
+                }
+                .font(.prey(.md)).foregroundColor(Color(PreyPalette.link))
+                .frame(minHeight: 44)
+                if !sizeCategory.isAccessibilityCategory { heading }
+            }
+            if sizeCategory.isAccessibilityCategory { heading }
+        }
+        .padding(.horizontal, Spacing.md)
+    }
+
+    private var heading: some View {
+        Text(title).font(.prey(.lg, bold: true)).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -174,7 +324,7 @@ struct PasswordField: View {
             .submitLabel(submitLabel).onSubmit(submit)
             .accessibilityLabel(label)
             Button { isVisible.toggle() } label: {
-                Image(systemName: isVisible ? "eye.slash" : "eye").frame(width: 44, height: 44)
+                IconView(isVisible ? .hide : .show).frame(width: 44, height: 44)
             }
             .foregroundColor(Color(PreyPalette.link))
             .accessibilityLabel(isVisible ? "Hide password".localized : "Show password".localized)

@@ -6,6 +6,7 @@
 //
 
 import StoreKit
+import SwiftUI
 import UIKit
 
 /// Sells Prey Starter. App Review 3.1.2 requires the price, period, renewal terms,
@@ -52,6 +53,12 @@ class SubscriptionVC: UIViewController {
         super.viewDidLoad()
         title = "Subscription".localized
         view.backgroundColor = PreyPalette.background
+        let grid = UIHostingController(rootView: PreyBackground())
+        addChild(grid)
+        grid.view.frame = view.bounds
+        grid.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(grid.view)
+        grid.didMove(toParent: self)
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
         buildLayout()
         render(.loading)
@@ -164,20 +171,20 @@ class SubscriptionVC: UIViewController {
                  filledButton("Try again", #selector(retry))], to: card)
             add([restoreButton()], to: footer)
         case .pending:
-            add([status("clock.fill", PreyPalette.link, "Purchase pending",
+            add([status(.clock, PreyPalette.link, "Purchase pending",
                         "We'll activate Prey Starter as soon as the purchase is approved.")], to: card)
             add([restoreButton()], to: footer)
         case .activating:
-            add([status("clock.fill", PreyPalette.link, "Payment received",
+            add([status(.clock, PreyPalette.link, "Payment received",
                         "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.")], to: card)
             add([supportButton(), restoreButton()], to: footer)
         case .active:
             styleCard(border: PreyPalette.success, background: PreyPalette.successBackground)
-            add([status("checkmark.circle.fill", PreyPalette.success, "Prey Starter", "Your Prey Starter subscription is active."),
+            add([status(.success, PreyPalette.success, "Prey Starter", "Your Prey Starter subscription is active."),
                  filledButton("Manage subscription", #selector(manageSubscription))], to: card)
             add([restoreButton()], to: footer)
         case .paidElsewhere:
-            add([status("checkmark.circle.fill", PreyPalette.success, "You already have a paid plan",
+            add([status(.success, PreyPalette.success, "You already have a paid plan",
                         "You don't need to buy Prey Starter for this account.")], to: card)
         case .linkedToAnotherAccount:
             styleCard(border: PreyPalette.warning, background: PreyPalette.warningBackground)
@@ -347,14 +354,14 @@ private extension SubscriptionVC {
     func benefits() -> UIView {
         // List only what works on iOS; other Starter actions aren't supported by this app.
         let rows = ["Protect up to 5 devices", "Locate your devices with enhanced accuracy"]
-            .map { iconRow("checkmark", PreyPalette.success, label($0.localized)) }
+            .map { iconRow(.check, PreyPalette.success, label($0.localized)) }
         let list = UIStackView(arrangedSubviews: rows)
         list.axis = .vertical
         list.spacing = 8
         return list
     }
 
-    func status(_ symbol: String, _ color: UIColor, _ title: String, _ message: String) -> UIView {
+    func status(_ symbol: PreyIcon, _ color: UIColor, _ title: String, _ message: String) -> UIView {
         let texts = UIStackView(arrangedSubviews: [heading(title), label(message.localized)])
         texts.axis = .vertical
         texts.spacing = 8
@@ -363,16 +370,15 @@ private extension SubscriptionVC {
 
     func refusal(_ outcome: StoreManager.PurchaseOutcome) -> UIView {
         let text = rejectionText(outcome)
-        return status("exclamationmark.triangle.fill", PreyPalette.warning, text?.title ?? "", text?.message ?? "")
+        return status(.warning, PreyPalette.warning, text?.title ?? "", text?.message ?? "")
     }
 
-    func iconRow(_ symbol: String, _ color: UIColor, _ content: UIView, size: CGFloat = 16) -> UIView {
-        let configuration = UIImage.SymbolConfiguration(pointSize: size, weight: .bold)
-        let icon = UIImageView(image: UIImage(systemName: symbol, withConfiguration: configuration))
+    func iconRow(_ symbol: PreyIcon, _ color: UIColor, _ content: UIView, size: CGFloat = 16) -> UIView {
+        let icon = UIImageView(image: symbol.image)
+        let side = UIFontMetrics.default.scaledValue(for: size, compatibleWith: traitCollection)
+        NSLayoutConstraint.activate([icon.widthAnchor.constraint(equalToConstant: side), icon.heightAnchor.constraint(equalToConstant: side)])
         icon.tintColor = color
-        icon.contentMode = .top
-        icon.setContentHuggingPriority(.required, for: .horizontal)
-        icon.setContentCompressionResistancePriority(.required, for: .horizontal)
+        icon.contentMode = .scaleAspectFit
         let holder = UIStackView(arrangedSubviews: [icon])
         holder.isLayoutMarginsRelativeArrangement = true
         holder.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0)

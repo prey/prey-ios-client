@@ -64,11 +64,11 @@ struct SettingsView: View {
     var body: some View {
         PreyForm {
             PreySection {
-                FormRow(icon: "creditcard", title: "Subscription".localized,
+                FormRow(icon: .billing, title: "Subscription".localized,
                         value: isPaid ? "Paid plan".localized : "Free plan".localized, action: openSubscription)
                 if hasBiometrics {
                     Toggle(isOn: $usesBiometrics) {
-                        FormRow(icon: biometricAuth == "Face ID" ? "faceid" : "touchid",
+                        FormRow(icon: biometricAuth == "Face ID" ? .faceID : .touchID,
                                 title: biometricAuth == "Face ID" ? "Use Face ID".localized : "Use Touch ID".localized)
                     }
                     .tint(Color(PreyPalette.success))
@@ -79,15 +79,15 @@ struct SettingsView: View {
                 }
             }
             PreySection(title: "About".localized) {
-                FormRow(icon: "questionmark.circle", title: "Help".localized) {
+                FormRow(icon: .help, title: "Help".localized) {
                     if let url = URL(string: URLHelpPrey) { UIApplication.shared.open(url) }
                 }
-                FormRow(icon: "doc.text", title: LegalPage.terms.title) { openLegalPage(.terms) }
-                FormRow(icon: "hand.raised", title: LegalPage.privacy.title) { openLegalPage(.privacy) }
-                FormRow(icon: "info.circle", title: "Version".localized, value: appVersion)
+                FormRow(icon: .document, title: LegalPage.terms.title) { openLegalPage(.terms) }
+                FormRow(icon: .lock, title: LegalPage.privacy.title) { openLegalPage(.privacy) }
+                FormRow(icon: .information, title: "Version".localized, value: appVersion)
             }
             PreySection {
-                FormRow(icon: "trash", title: "Detach device".localized, isDestructive: true, action: detach)
+                FormRow(icon: .delete, title: "Detach device".localized, isDestructive: true, action: detach)
             }
         }
     }

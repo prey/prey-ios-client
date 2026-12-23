@@ -203,6 +203,16 @@ final class HomeModelTests: XCTestCase {
         XCTAssertEqual(model.screen, .home)
     }
 
+    func testRename_unchanged_goesHomeWithoutARequest() {
+        let model = makeModel { $0.authenticate = { $0(.success) } }
+        model.open(.rename)
+
+        model.rename(to: " Test phone ")
+
+        XCTAssertEqual(model.screen, .home)
+        XCTAssertEqual(calls, [])
+    }
+
     func testRename_emptyOrFailed_keepsTheOldName() {
         let model = makeModel { $0.renameDevice = { $1(false) } }
 
@@ -247,6 +257,28 @@ final class HomeModelTests: XCTestCase {
     private func waitUntil(line: UInt = #line, _ condition: @escaping () -> Bool) {
         let done = expectation(for: NSPredicate { _, _ in condition() }, evaluatedWith: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 10), .completed, line: line)
+    }
+
+    // MARK: Brand
+
+    func testPreyIcon_everyIconHasAnImage() {
+        for icon in PreyIcon.allCases {
+            XCTAssertNotNil(icon.image, icon.rawValue)
+        }
+        XCTAssertNotNil(UIImage(named: "PreyMark"))
+    }
+
+    func testSonarRing_growsAndIsInvisibleWhenItRestarts() {
+        let start = SonarRing(index: 0, time: 0)
+        let middle = SonarRing(index: 0, time: SonarRing.duration / 2)
+        let end = SonarRing(index: 0, time: SonarRing.duration - 0.001)
+
+        XCTAssertEqual(start.opacity, 0, accuracy: 0.01)
+        XCTAssertGreaterThan(middle.opacity, 0.3)
+        XCTAssertEqual(end.opacity, 0, accuracy: 0.01)
+        XCTAssertLessThan(start.scale, middle.scale)
+        XCTAssertLessThan(middle.scale, end.scale)
+        XCTAssertLessThanOrEqual(end.scale, 1)
     }
 
     // MARK: Colors

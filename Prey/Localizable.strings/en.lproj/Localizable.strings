@@ -347,8 +347,6 @@
 "Email" = "Email";
 "Password" = "Password";
 "Cookies" = "Cookies";
-"Current status" = "Current status";
-"Change device name" = "Change device name";
 "All set! Device added" = "All set! Device added";
 "Add this device to your Prey account" = "Add this device to your Prey account";
 "Login methods" = "Login methods";
@@ -356,13 +354,10 @@
 "What's Prey?" = "What's Prey?";
 "Add device" = "Add device";
 "Scan QR code" = "Scan QR code";
-"Save changes" = "Save changes";
 "Enter your password" = "Enter your password";
 "Hide password" = "Hide password";
 "Show password" = "Show password";
 "Use this name to quickly identify your device in Prey." = "Use this name to quickly identify your device in Prey.";
-"Current name" = "Current name";
-"New name" = "New name";
 "Mobile device safety is essential to data security" = "Mobile device safety is essential to data security";
 "Prey helps organizations unify asset management, data protection, and regulatory compliance from a single dashboard." = "Prey helps organizations unify asset management, data protection, and regulatory compliance from a single dashboard.";
 "Always-on, 24/7 device tracking" = "Always-on, 24/7 device tracking";
@@ -397,3 +392,6 @@
 "Terms" = "Terms";
 "Privacy" = "Privacy";
 "Name" = "Name";
+"Save" = "Save";
+"Clear text" = "Clear text";
+"Device name" = "Device name";

@@ -13,7 +13,7 @@ struct HomeView: View {
 
     var body: some View {
         ZStack {
-            Color(PreyPalette.background).ignoresSafeArea()
+            PreyBackground()
             screen
         }
         .foregroundColor(Color(PreyPalette.text))
@@ -34,7 +34,7 @@ struct HomeView: View {
         case .signIn:
             SignInView(model: model, openLegalPage: openLegalPage)
         case .activation:
-            ActivationView(isProtected: model.isProtected)
+            ActivationView(model: model)
         case .home:
             StatusView(model: model)
         case .rename:
@@ -49,6 +49,14 @@ struct HomeView: View {
     }
 }
 
+private extension HomeModel {
+    var protectionText: String {
+        isProtected
+            ? "If you lose this device, you'll be able to find it.".localized
+            : "If you lose this device, Prey can't find it. It needs your location at all times.".localized
+    }
+}
+
 // MARK: - Screens
 
 private struct StatusView: View {
@@ -56,32 +64,28 @@ private struct StatusView: View {
 
     var body: some View {
         PreyForm {
-            Section { statusCard.listRowBackground(Color(PreyPalette.card)) } header: {
-                PreyLogo().frame(maxWidth: .infinity).padding(.vertical, Spacing.md)
-            }
+            Section { status.listRowBackground(Color.clear).listRowSeparator(.hidden) }
             PreySection {
                 // The account administrator manages these devices, not the person using them.
-                FormRow(icon: "iphone", title: "Name".localized, value: model.deviceName,
+                FormRow(icon: .phone, title: "Name".localized, value: model.deviceName,
                         action: model.isMsp ? nil : { model.open(.rename) })
-                FormRow(icon: "location", title: "Location".localized, value: locationText, action: model.fixLocation)
+                FormRow(icon: .location, title: "Location".localized, value: locationText, action: model.fixLocation)
                 if !model.isMsp {
-                    FormRow(icon: "gearshape", title: "Settings".localized) { model.open(.settings) }
+                    FormRow(icon: .settings, title: "Settings".localized) { model.open(.settings) }
                 }
             }
         }
     }
 
-    private var statusCard: some View {
+    private var status: some View {
         VStack(spacing: Spacing.md) {
             VStack(spacing: Spacing.xs) {
-                Image(systemName: model.isProtected ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
-                    .font(.system(size: 80)).foregroundColor(statusColor).accessibilityHidden(true)
+                // The pulse means Prey is watching, so it stops when the device isn't protected.
+                Sonar(isActive: model.isProtected) { PreyMark() }
                 Text(model.isProtected ? "protected".localized : "unprotected".localized)
                     .font(.prey(.xxxl, bold: true)).foregroundColor(statusColor)
                     .lineLimit(1).minimumScaleFactor(0.4)
-                Text(model.isProtected
-                    ? "If you lose this device, you'll be able to find it.".localized
-                    : "If you lose this device, Prey can't find it. It needs your location at all times.".localized)
+                Text(model.protectionText)
                     .foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -108,34 +112,17 @@ private struct StatusView: View {
     }
 }
 
-struct ProtectionStatus: View {
-    let isProtected: Bool
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text("Current status".localized).font(.prey(.lg))
-            Text(isProtected ? "protected".localized : "unprotected".localized)
-                .font(.prey(.xxxl, bold: true))
-                .lineLimit(1).minimumScaleFactor(0.4)
-                .foregroundColor(Color(isProtected ? PreyPalette.success : PreyPalette.danger))
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 private struct ActivationView: View {
-    let isProtected: Bool
+    @ObservedObject var model: HomeModel
 
     var body: some View {
-        ScreenColumn(spacing: Spacing.xl) {
+        CenteredColumn {
+            Sonar(isActive: model.isProtected) { PreyMark() }
             Text("All set! Device added".localized)
                 .font(.prey(.xxxl, bold: true)).multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            Image("PreyShield")
-                .resizable().scaledToFit().frame(width: 160, height: 160)
-                .foregroundColor(Color(PreyPalette.primary))
-                .accessibilityHidden(true)
-            ProtectionStatus(isProtected: isProtected)
+            Text(model.protectionText)
+                .foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.center)
         }
     }
 }
@@ -173,7 +160,7 @@ private struct SignInView: View {
             }
             if method == .email { emailFields } else { qrSteps }
             PreySection {
-                FormRow(icon: "questionmark.circle", title: "What's Prey?".localized, action: model.showWhatsPrey)
+                FormRow(icon: .help, title: "What's Prey?".localized, action: model.showWhatsPrey)
             }
             Section { legalLinks.listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
         }
@@ -205,8 +192,8 @@ private struct SignInView: View {
 
     private var qrSteps: some View {
         PreySection {
-            FormRow(icon: "desktopcomputer", title: "On your computer, go to panel.preyproject.com/add-device/ios".localized)
-            FormRow(icon: "qrcode.viewfinder", title: "Scan the QR code you see there".localized)
+            FormRow(icon: .desktop, title: "On your computer, go to panel.preyproject.com/add-device/ios".localized)
+            FormRow(icon: .qrCode, title: "Scan the QR code you see there".localized)
         }
     }
 
@@ -233,33 +220,46 @@ private struct SignInView: View {
 
 private struct RenameView: View {
     @ObservedObject var model: HomeModel
-    @State private var newName = ""
+    @State private var name: String
     @FocusState private var isFocused: Bool
 
+    init(model: HomeModel) {
+        self.model = model
+        _name = State(initialValue: model.deviceName)
+    }
+
     var body: some View {
-        ScreenColumn(spacing: Spacing.lg) {
-            PreyLogo()
-            Card {
-                Text("Change device name".localized).font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
-                Text("Use this name to quickly identify your device in Prey.".localized)
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("Current name".localized).font(.prey(.md, bold: true))
-                    Text(model.deviceName)
+        VStack(spacing: 0) {
+            EditBar(title: "Device name".localized, cancel: model.showHome, save: submit)
+            PreyForm {
+                Section {
+                    HStack(spacing: 0) {
+                        TextField("", text: $name)
+                            .focused($isFocused).submitLabel(.done).onSubmit(submit)
+                            .accessibilityLabel("Device name".localized)
+                        if !name.isEmpty {
+                            Button { name = "" } label: {
+                                IconView(.close, size: 14).frame(width: 44, height: 44)
+                            }
+                            .buttonStyle(.plain).foregroundColor(Color(PreyPalette.link))
+                            .accessibilityLabel("Clear text".localized)
+                            .padding(.trailing, -Spacing.sm)
+                        }
+                    }
+                    .frame(minHeight: 44)
+                    .listRowBackground(Color(PreyPalette.card))
+                } footer: {
+                    Text("Use this name to quickly identify your device in Prey.".localized)
+                        .font(.prey(.md)).foregroundColor(Color(PreyPalette.secondaryText))
                 }
-                .accessibilityElement(children: .combine)
-                LabeledField(label: "New name".localized) {
-                    TextField("", text: $newName)
-                        .focused($isFocused).submitLabel(.done).onSubmit(submit)
-                        .accessibilityLabel("New name".localized)
-                }
-                ButtonPair(cancel: model.showHome, title: "Save changes".localized, action: submit)
             }
         }
+        .onAppear { isFocused = true }
     }
 
     private func submit() {
         isFocused = false
-        model.rename(to: newName)
+        model.rename(to: name)
     }
 }
 

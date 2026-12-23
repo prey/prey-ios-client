@@ -347,8 +347,6 @@
 "Email" = "Correo";
 "Password" = "Contraseña";
 "Cookies" = "Cookies";
-"Current status" = "Estado actual";
-"Change device name" = "Cambiar nombre del dispositivo";
 "All set! Device added" = "¡Listo! Dispositivo agregado";
 "Add this device to your Prey account" = "Agrega este dispositivo a tu cuenta de Prey";
 "Login methods" = "Métodos de inicio de sesión";
@@ -356,13 +354,10 @@
 "What's Prey?" = "¿Qué es Prey?";
 "Add device" = "Agregar dispositivo";
 "Scan QR code" = "Escanear código QR";
-"Save changes" = "Guardar cambios";
 "Enter your password" = "Ingresa tu contraseña";
 "Hide password" = "Ocultar contraseña";
 "Show password" = "Mostrar contraseña";
 "Use this name to quickly identify your device in Prey." = "Usa este nombre para identificar rápidamente tu dispositivo en Prey.";
-"Current name" = "Nombre actual";
-"New name" = "Nuevo nombre";
 "Mobile device safety is essential to data security" = "Proteger tu dispositivo es esencial para asegurar tus datos";
 "Prey helps organizations unify asset management, data protection, and regulatory compliance from a single dashboard." = "Prey ayuda a las organizaciones a centralizar la administración de flotas, la seguridad de los datos y el cumplimiento normativo desde un solo panel.";
 "Always-on, 24/7 device tracking" = "Rastreo siempre activo, 24/7";
@@ -397,3 +392,6 @@
 "Terms" = "Términos";
 "Privacy" = "Privacidad";
 "Name" = "Nombre";
+"Save" = "Guardar";
+"Clear text" = "Borrar texto";
+"Device name" = "Nombre del dispositivo";

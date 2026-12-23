@@ -43,8 +43,8 @@ struct IntroView: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             Button(current == 0 ? "Explore Prey’s potential".localized : "Continue".localized, action: next)
                 .buttonStyle(PreyButtonStyle())
-                .frame(maxWidth: 480)
-                .padding(.horizontal, Spacing.lg).padding(.bottom, Spacing.md)
+                .frame(maxWidth: 600)
+                .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.sm)
         }
     }
 
@@ -95,38 +95,53 @@ private struct Rings: View {
 
 struct LocationPermissionView: View {
     @ObservedObject var model: HomeModel
+    @Environment(\.sizeCategory) private var sizeCategory
 
     var body: some View {
-        ScreenColumn(spacing: Spacing.lg) {
-            PreyLogo()
-            VStack(alignment: .leading, spacing: Spacing.md) {
-                if model.isLocationDenied { denied } else { request }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
+        if model.isLocationDenied { denied } else { request }
     }
 
     // App Review 5.1.1: one neutral button before the system prompt, no way to skip it.
-    @ViewBuilder private var request: some View {
-        title("Allow access to your location".localized)
-        Text("Prey needs your location, even in the background, to protect this device. This allows:".localized)
-        ForEach(["Real-time tracking".localized, "Instant notifications".localized, "Geofence alerts and actions".localized], id: \.self) { item in
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                Text("•").accessibilityHidden(true)
-                Text(item)
+    private var request: some View {
+        CenteredColumn {
+            Sonar(size: 128) { IconView(.location, size: 48, isFixed: true).foregroundColor(Color(PreyPalette.primary)) }
+            title("Allow access to your location".localized)
+            message("Prey needs your location, even in the background, to protect this device. This allows:".localized)
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                benefit(.map, "Real-time tracking".localized)
+                benefit(.notifications, "Instant notifications".localized)
+                benefit(.geofences, "Geofence alerts and actions".localized)
             }
+            .padding(Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Radius.md).fill(Color(PreyPalette.card)))
+            steps.multilineTextAlignment(.center)
         }
-        steps
-        Button("Continue".localized, action: model.requestLocation).buttonStyle(PreyButtonStyle())
+        .pinnedButton {
+            Button("Continue".localized, action: model.requestLocation).buttonStyle(PreyButtonStyle())
+        }
     }
 
-    @ViewBuilder private var denied: some View {
-        title("Prey can't protect this device without its location".localized)
-        Text("If it's lost, you won't be able to find it. To turn on location, open Settings, tap Location, and choose Always.".localized)
-        Button("Open Settings".localized) {
-            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+    private var denied: some View {
+        CenteredColumn {
+            IconView(.warning, size: 72, isFixed: true).foregroundColor(Color(PreyPalette.danger))
+            title("Prey can't protect this device without its location".localized)
+            message("If it's lost, you won't be able to find it. To turn on location, open Settings, tap Location, and choose Always.".localized)
+            // Two pinned buttons would hide the explanation with very large text.
+            if sizeCategory.isAccessibilityCategory { skipButton }
         }
-        .buttonStyle(PreyButtonStyle())
+        .pinnedButton {
+            VStack(spacing: Spacing.xs) {
+                Button("Open Settings".localized) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                .buttonStyle(PreyButtonStyle())
+                if !sizeCategory.isAccessibilityCategory { skipButton }
+            }
+        }
+    }
+
+    private var skipButton: some View {
         Button("Continue without location".localized, action: model.showSignIn).buttonStyle(PreyButtonStyle(isSecondary: true))
     }
 
@@ -138,6 +153,17 @@ struct LocationPermissionView: View {
     }
 
     private func title(_ text: String) -> some View {
-        Text(text).font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
+        Text(text).font(.prey(.xxl, bold: true)).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+    }
+
+    private func message(_ text: String) -> some View {
+        Text(text).foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.center)
+    }
+
+    private func benefit(_ icon: PreyIcon, _ text: String) -> some View {
+        HStack(spacing: Spacing.sm) {
+            IconView(icon).foregroundColor(Color(PreyPalette.link))
+            Text(text)
+        }
     }
 }
