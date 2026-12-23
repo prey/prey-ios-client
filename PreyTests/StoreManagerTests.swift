@@ -154,6 +154,111 @@ final class StoreManagerTests: XCTestCase {
         XCTAssertEqual(status, .pending)
     }
 
+    func testStatus_notConfirmedBefore_sendsThePurchaseAgain() async throws {
+        _ = try await buyStarter(with: makeManager(status: 500, body: ""))
+
+        let status = await makeManager(status: 201, body: "").status()
+
+        XCTAssertEqual(status, .activated)
+        let unfinished = await unfinishedCount()
+        XCTAssertEqual(unfinished, 0)
+    }
+
+    func testStatus_refusedOnPreviousAccount_forgetsTheRefusal() async throws {
+        PreyConfig.sharedInstance.userApiKey = "first"
+        var response = 409
+        let manager = StoreManager { _ in (response, Data(#"{"status":"already_paid"}"#.utf8)) }
+        _ = try await buyStarter(with: manager)
+
+        PreyConfig.sharedInstance.userApiKey = "second"
+        response = 500
+        let status = await manager.status()
+
+        XCTAssertEqual(status, .awaitingActivation)
+        XCTAssertNil(manager.rejection)
+    }
+
+    func testStatus_refusedAndServerDown_keepsTheRefusal() async throws {
+        var response = 409
+        let manager = StoreManager { _ in (response, Data(#"{"status":"conflict"}"#.utf8)) }
+        _ = try await buyStarter(with: manager)
+
+        response = 500
+        let status = await manager.status()
+
+        XCTAssertEqual(status, .linkedToAnotherAccount)
+    }
+
+    func testStatus_paidAccountWithoutThisPurchase_asksTheBackend() async throws {
+        PreyConfig.sharedInstance.userApiKey = "first"
+        var response = 201
+        let manager = StoreManager { _ in (response, Data(#"{"status":"conflict"}"#.utf8)) }
+        _ = try await buyStarter(with: manager)
+
+        PreyConfig.sharedInstance.userApiKey = "second"
+        PreyConfig.sharedInstance.isPro = true
+        response = 409
+        let status = await manager.status()
+
+        XCTAssertEqual(status, .linkedToAnotherAccount)
+    }
+
+    func testStatus_paidAccountAndServerDown_isActivated() async throws {
+        PreyConfig.sharedInstance.userApiKey = "first"
+        var response = 201
+        let manager = StoreManager { _ in (response, nil) }
+        _ = try await buyStarter(with: manager)
+
+        PreyConfig.sharedInstance.userApiKey = "second"
+        PreyConfig.sharedInstance.isPro = true
+        response = 500
+        let status = await manager.status()
+
+        XCTAssertEqual(status, .activated)
+    }
+
+    func testRetryUnfinished_serverRecovers_activates() async throws {
+        PreyConfig.sharedInstance.isPro = false
+        var response = 500
+        let manager = StoreManager { _ in (response, nil) }
+        _ = try await buyStarter(with: manager)
+
+        response = 201
+        let changed = expectation(forNotification: StoreManager.didChange, object: nil)
+        await manager.retryUnfinished()
+
+        await fulfillment(of: [changed], timeout: 1)
+        XCTAssertTrue(PreyConfig.sharedInstance.isPro)
+        let unfinished = await unfinishedCount()
+        XCTAssertEqual(unfinished, 0)
+    }
+
+    func testRetryUnfinished_alreadyRefused_doesNotInsist() async throws {
+        var uploads = 0
+        let manager = StoreManager { _ in
+            uploads += 1
+            return (409, Data(#"{"status":"conflict"}"#.utf8))
+        }
+        _ = try await buyStarter(with: manager)
+
+        await manager.retryUnfinished()
+
+        XCTAssertEqual(uploads, 1)
+    }
+
+    func testUpload_accountChangesMeanwhile_leavesTheNewAccountAlone() async throws {
+        PreyConfig.sharedInstance.userApiKey = "first"
+        PreyConfig.sharedInstance.isPro = false
+        let manager = StoreManager { _ in
+            PreyConfig.sharedInstance.userApiKey = "second"
+            return (201, nil)
+        }
+
+        _ = try await buyStarter(with: manager)
+
+        XCTAssertFalse(PreyConfig.sharedInstance.isPro)
+    }
+
     // MARK: Helpers
 
     private func makeManager(status: Int, body: String) -> StoreManager {

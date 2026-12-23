@@ -145,7 +145,7 @@ class PreyDeployment {
 
                     // Show CongratVC
                     self.showCongratsVC()
-                    PreyUser.logInToPrey(apiKey, userPassword: "x", onCompletion: { (_: Bool) in
+                    PreyUser.logInToPrey(apiKey, userPassword: "x", isBackground: true, onCompletion: { (_: Bool) in
                     })
                 }
             }

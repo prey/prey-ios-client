@@ -284,7 +284,7 @@
 "Subscription" = "Suscripción";
 "Free plan" = "Plan gratuito";
 "Paid plan" = "Plan pagado";
-"Protect up to 5 devices, instead of 3 on the free plan" = "Protege hasta 5 dispositivos, en vez de 3 con el plan gratuito";
+"Protect up to 5 devices" = "Protege hasta 5 dispositivos";
 "Locate your devices with enhanced accuracy" = "Ubica tus dispositivos con mayor precisión";
 "%@ per year" = "%@ al año";
 "Subscribe" = "Suscribirse";
@@ -339,3 +339,4 @@
 "Couldn't rename your device. Please try again." = "No pudimos cambiar el nombre del dispositivo. Inténtalo de nuevo.";
 "Location permission is denied. Please enable 'Always' in Settings for full protection." = "Prey no puede proteger este dispositivo sin su ubicación. Abre Ajustes, toca Ubicación y elige Siempre.";
 "The camera isn't available." = "La cámara no está disponible.";
+"It's still in your account. Try again in a few minutes." = "Sigue en tu cuenta. Inténtalo de nuevo en unos minutos.";

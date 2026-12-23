@@ -5,6 +5,7 @@ import UIKit
 enum SyncReason: String {
     case postLogin
     case appUpgrade
+    case periodic
 }
 
 class SyncCoordinator {
@@ -16,6 +17,9 @@ class SyncCoordinator {
             (UIApplication.shared.delegate as? AppDelegate)?.startMonitoringLocationPushes()
         }
     }
+
+    /// Override point for tests.
+    static var askForAlwaysLocation: () -> Void = { DeviceAuth.sharedInstance.promptUpgradeToAlwaysIfNeeded() }
 
     static func performPostAuthOrUpgradeSync(reason: SyncReason) {
         // Ensure we have an API key
@@ -42,7 +46,7 @@ class SyncCoordinator {
             PreyLogger("SyncCoordinator(\(reason.rawValue)) - infoDevice: \(isSuccess)")
         }
 
-        // 5) Prompt user to upgrade to Always location if only WhenInUse
-        DeviceAuth.sharedInstance.promptUpgradeToAlwaysIfNeeded()
+        // 5) Only right after adding the device; Home already asks once per launch.
+        if reason == .postLogin { askForAlwaysLocation() }
     }
 }

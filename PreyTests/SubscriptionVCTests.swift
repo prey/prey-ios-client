@@ -65,6 +65,15 @@ final class SubscriptionVCTests: XCTestCase {
         XCTAssertTrue(texts.contains("Request a refund".localized))
         XCTAssertTrue(texts.contains("Manage subscription".localized))
         XCTAssertTrue(texts.contains("Contact Support".localized))
+        XCTAssertTrue(texts.contains("Restore Purchases".localized), "The plan elsewhere may have ended since")
+    }
+
+    func testRender_activating_offersSupport() {
+        XCTAssertTrue(texts(in: .activating).contains("Contact Support".localized))
+    }
+
+    func testRender_offer_doesNotCompareWithTheFreePlan() {
+        XCTAssertTrue(texts(in: .offer(price: "$39.99 per year")).contains("Protect up to 5 devices".localized))
     }
 
     // MARK: Helpers

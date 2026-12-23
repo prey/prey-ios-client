@@ -96,9 +96,9 @@ class PreyAction: Operation, @unchecked Sendable {
     func sendDeleteDevice(_ onCompletion: @escaping (_ isSuccess: Bool) -> Void) {
         // Check userApiKey isn't empty
         if let username = PreyConfig.sharedInstance.userApiKey {
-            PreyHTTPClient.sharedInstance.sendDataToPrey(username, password: "x", params: nil, messageId: nil, httpMethod: Method.DELETE.rawValue, endPoint: deleteDeviceEndpoint, onCompletion: PreyHTTPResponse.checkResponse(RequestType.deleteDevice, preyAction: nil, onCompletion: onCompletion))
+            PreyHTTPClient.sharedInstance.sendDataToPrey(username, password: "x", params: nil, messageId: nil, httpMethod: Method.DELETE.rawValue, endPoint: deleteDeviceEndpoint, maxRetries: 0, onCompletion: PreyHTTPResponse.checkResponse(RequestType.deleteDevice, preyAction: nil, onCompletion: onCompletion))
         } else {
-            PreyHTTPResponse.showDeleteDeviceError()
+            PreyHTTPResponse.showDeleteDeviceError(isOffline: false)
             onCompletion(false)
         }
     }

@@ -95,7 +95,7 @@ class PreyDevice {
 
         PreyHTTPClient.sharedInstance.sendDataToPrey(
             username, password: "x", params: params, messageId: nil,
-            httpMethod: Method.POST.rawValue, endPoint: devicesEndpoint,
+            httpMethod: Method.POST.rawValue, endPoint: devicesEndpoint, maxRetries: 0,
             onCompletion: PreyHTTPResponse.checkResponse(RequestType.addDevice, preyAction: nil, onCompletion: onCompletion)
         )
     }

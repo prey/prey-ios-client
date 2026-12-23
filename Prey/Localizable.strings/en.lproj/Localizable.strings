@@ -284,7 +284,7 @@
 "Subscription" = "Subscription";
 "Free plan" = "Free plan";
 "Paid plan" = "Paid plan";
-"Protect up to 5 devices, instead of 3 on the free plan" = "Protect up to 5 devices, instead of 3 on the free plan";
+"Protect up to 5 devices" = "Protect up to 5 devices";
 "Locate your devices with enhanced accuracy" = "Locate your devices with enhanced accuracy";
 "%@ per year" = "%@ per year";
 "Subscribe" = "Subscribe";
@@ -339,3 +339,4 @@
 "Couldn't rename your device. Please try again." = "We couldn't change the device name. Try again.";
 "Location permission is denied. Please enable 'Always' in Settings for full protection." = "Prey can't protect this device without its location. Open Settings, tap Location, and choose Always.";
 "The camera isn't available." = "The camera isn't available.";
+"It's still in your account. Try again in a few minutes." = "It's still in your account. Try again in a few minutes.";

@@ -16,14 +16,18 @@ enum RequestType {
 }
 
 class PreyHTTPResponse {
+    /// Override point for tests.
+    static var showAlert: (_ message: String, _ title: String) -> Void = { displayErrorAlert($0, titleMessage: $1) }
+
     // MARK: Functions
 
     /// Check Response from Server
-    class func checkResponse(_ requestType: RequestType, preyAction: PreyAction?, onCompletion: @escaping (_ isSuccess: Bool) -> Void) -> (Data?, URLResponse?, Error?) -> Void {
+    /// `isBackground`: nobody typed a password, so a failure must not show an alert about it.
+    class func checkResponse(_ requestType: RequestType, preyAction: PreyAction?, isBackground: Bool = false, onCompletion: @escaping (_ isSuccess: Bool) -> Void) -> (Data?, URLResponse?, Error?) -> Void {
         return { data, response, error in
             // Check error with URLSession request
             guard error == nil else {
-                callResponseWith(requestType, isResponseSuccess: false, withAction: preyAction, withData: data, withError: error, statusCode: nil, onCompletion: onCompletion)
+                callResponseWith(requestType, isResponseSuccess: false, withAction: preyAction, withData: data, withError: error, statusCode: nil, isBackground: isBackground, onCompletion: onCompletion)
                 return
             }
 
@@ -34,24 +38,28 @@ class PreyHTTPResponse {
             let code = httpURLResponse.statusCode
             let success = (200 ... 299 ~= code) ? true : false
 
-            callResponseWith(requestType, isResponseSuccess: success, withAction: preyAction, withData: data, withError: error, statusCode: code, onCompletion: onCompletion)
+            callResponseWith(requestType, isResponseSuccess: success, withAction: preyAction, withData: data, withError: error, statusCode: code, isBackground: isBackground, onCompletion: onCompletion)
         }
     }
 
     /// Check Request Type
-    class func callResponseWith(_ requestType: RequestType, isResponseSuccess: Bool, withAction action: PreyAction?, withData data: Data?, withError error: Error?, statusCode code: Int?, onCompletion: (_ isSuccess: Bool) -> Void) {
+    class func callResponseWith(_ requestType: RequestType, isResponseSuccess: Bool, withAction action: PreyAction?, withData data: Data?, withError error: Error?, statusCode code: Int?, isBackground: Bool = false, onCompletion: (_ isSuccess: Bool) -> Void) {
         switch requestType {
         case .getToken:
-            checkToken(isResponseSuccess, withData: data, withError: error, statusCode: code)
+            checkToken(isResponseSuccess, withData: data, withError: error, statusCode: code, isBackground: isBackground)
 
         case .logIn:
-            checkLogIn(isResponseSuccess, withData: data, withError: error, statusCode: code)
+            checkLogIn(isResponseSuccess, withData: data, withError: error, statusCode: code, isBackground: isBackground)
 
         case .addDevice:
             checkAddDevice(isResponseSuccess, withData: data, withError: error, statusCode: code)
 
         case .deleteDevice:
-            checkDeleteDevice(isResponseSuccess, withData: data, withError: error, statusCode: code)
+            // 406: the device was already deleted, in the panel or by a request whose answer got lost.
+            let isDeleted = isResponseSuccess || code == 406
+            checkDeleteDevice(isDeleted, withError: error, statusCode: code)
+            onCompletion(isDeleted)
+            return
 
         case .actionDevice:
             checkActionDevice(isResponseSuccess, withData: data, withError: error, statusCode: code)
@@ -75,9 +83,9 @@ class PreyHTTPResponse {
     }
 
     /// Check Get Token response
-    class func checkToken(_ isSuccess: Bool, withData data: Data?, withError error: Error?, statusCode: Int?) {
+    class func checkToken(_ isSuccess: Bool, withData data: Data?, withError error: Error?, statusCode: Int?, isBackground: Bool) {
         guard isSuccess else {
-            showErrorLogIn(error, statusCode: statusCode, data: data)
+            if !isBackground { showErrorLogIn(error, statusCode: statusCode) }
             return
         }
 
@@ -99,9 +107,9 @@ class PreyHTTPResponse {
     }
 
     /// Check LogIn response
-    class func checkLogIn(_ isSuccess: Bool, withData data: Data?, withError error: Error?, statusCode: Int?) {
+    class func checkLogIn(_ isSuccess: Bool, withData data: Data?, withError error: Error?, statusCode: Int?, isBackground: Bool) {
         guard isSuccess else {
-            showErrorLogIn(error, statusCode: statusCode, data: data)
+            if !isBackground { showErrorLogIn(error, statusCode: statusCode) }
             return
         }
 
@@ -126,38 +134,15 @@ class PreyHTTPResponse {
             PreyConfig.sharedInstance.isMsp = mspAccount.boolValue
             PreyConfig.sharedInstance.saveValues()
             // After API key is saved, perform a consolidated sync (tokens + status + info)
-            SyncCoordinator.performPostAuthOrUpgradeSync(reason: .postLogin)
+            SyncCoordinator.performPostAuthOrUpgradeSync(reason: isBackground ? .periodic : .postLogin)
         } catch {
             PreyConfig.sharedInstance.reportError(error)
             PreyLogger("json error: \(error.localizedDescription)")
         }
     }
 
-    class func getErrorFromData(data: Data?) -> String {
-        var errorFromServer = "Error"
-        do {
-            guard let dataResponse = data else {
-                return errorFromServer
-            }
-            let jsonObject = try JSONSerialization.jsonObject(with: dataResponse, options: JSONSerialization.ReadingOptions.mutableContainers) as! NSDictionary
-
-            for (_, value) in jsonObject {
-                guard let errorArray = value as? [Any] else {
-                    return errorFromServer
-                }
-                if let errorMsg = errorArray[0] as? String {
-                    errorFromServer = errorMsg
-                }
-                break
-            }
-        } catch {
-            PreyConfig.sharedInstance.reportError(error)
-        }
-        return errorFromServer
-    }
-
     /// `isSigningIn` is false when an added device only confirms its account's password.
-    class func logInErrorText(_ error: Error?, statusCode: Int?, serverMessage: String?, isSigningIn: Bool) -> (title: String, message: String) {
+    class func logInErrorText(_ error: Error?, statusCode: Int?, isSigningIn: Bool) -> (title: String, message: String) {
         let title = isSigningIn ? "We couldn't log you in".localized : "We couldn't confirm your password".localized
         guard error == nil else {
             return (title, "Check your connection and try again.".localized)
@@ -165,24 +150,18 @@ class PreyHTTPResponse {
         guard statusCode == 401 else {
             return (title, "Our servers aren't responding. Try again in a few minutes.".localized)
         }
-        // Other 401 reasons, like an unverified account, have nothing to do with the password.
-        if let message = serverMessage, !["Error", "Invalid Credentials"].contains(message) {
-            return (title, message.localized)
-        }
         return (title, isSigningIn ? "Incorrect email or password. Check them and try again.".localized
             : "Incorrect password. Check it and try again.".localized)
     }
 
-    class func showErrorLogIn(_ error: Error?, statusCode: Int?, data: Data?) {
+    class func showErrorLogIn(_ error: Error?, statusCode: Int?) {
         if let error = error {
             PreyConfig.sharedInstance.reportError(error)
         } else if ![401, 502, 503].contains(statusCode) {
             PreyConfig.sharedInstance.reportError("LogIn", statusCode: statusCode, errorDescription: "LogIn error")
         }
-        let serverMessage = error == nil && statusCode == 401 ? getErrorFromData(data: data) : nil
-        let text = logInErrorText(error, statusCode: statusCode, serverMessage: serverMessage,
-                                  isSigningIn: !PreyConfig.sharedInstance.isRegistered)
-        displayErrorAlert(text.message, titleMessage: text.title)
+        let text = logInErrorText(error, statusCode: statusCode, isSigningIn: !PreyConfig.sharedInstance.isRegistered)
+        showAlert(text.message, text.title)
     }
 
     /// Check add device response
@@ -220,6 +199,7 @@ class PreyHTTPResponse {
                 PreyConfig.sharedInstance.isRegistered = true
                 PreyConfig.sharedInstance.isTouchIDEnabled = true
                 PreyConfig.sharedInstance.saveValues()
+                Task { @MainActor in await StoreManager.shared.retryUnfinished() }
                 SyncCoordinator.performPostAuthOrUpgradeSync(reason: .postLogin)
             }
         } catch {
@@ -229,7 +209,7 @@ class PreyHTTPResponse {
     }
 
     /// Check delete device response
-    class func checkDeleteDevice(_ isSuccess: Bool, withData _: Data?, withError error: Error?, statusCode: Int?) {
+    class func checkDeleteDevice(_ isSuccess: Bool, withError error: Error?, statusCode: Int?) {
         if isSuccess {
             return
         }
@@ -238,12 +218,13 @@ class PreyHTTPResponse {
         } else {
             PreyConfig.sharedInstance.reportError("DeleteDevice", statusCode: statusCode, errorDescription: "DeleteDevice error")
         }
-        showDeleteDeviceError()
+        showDeleteDeviceError(isOffline: error != nil)
     }
 
-    class func showDeleteDeviceError() {
-        displayErrorAlert("It's still in your account. Check your connection and try again.".localized,
-                          titleMessage: "We couldn't delete this device".localized)
+    class func showDeleteDeviceError(isOffline: Bool) {
+        showAlert(isOffline ? "It's still in your account. Check your connection and try again.".localized
+            : "It's still in your account. Try again in a few minutes.".localized,
+                  "We couldn't delete this device".localized)
     }
 
     /// Check Action Devices response

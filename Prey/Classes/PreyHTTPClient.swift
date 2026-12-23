@@ -53,6 +53,7 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
     private var dataByTask = [ObjectIdentifier: NSMutableData]()
     private var completionByTask = [ObjectIdentifier: (Data?, URLResponse?, Error?) -> Void]()
     private var retryByTask = [ObjectIdentifier: Int]()
+    private var maxRetriesByTask = [ObjectIdentifier: Int]()
 
     /// Encoding Character
     enum EncodingCharacters {
@@ -123,7 +124,8 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
     }
 
     /// send data to Control Panel
-    func sendDataToPrey(_ username: String, password: String, params: [String: Any]?, messageId msgId: String?, httpMethod: String, endPoint: String, onCompletion: @escaping (_ dataRequest: Data?, _ responseRequest: URLResponse?, _ error: Error?) -> Void) {
+    /// Retries take minutes: pass a low `maxRetries` when a person is waiting or the caller retries by itself.
+    func sendDataToPrey(_ username: String, password: String, params: [String: Any]?, messageId msgId: String?, httpMethod: String, endPoint: String, maxRetries: Int? = nil, onCompletion: @escaping (_ dataRequest: Data?, _ responseRequest: URLResponse?, _ error: Error?) -> Void) {
         // Encode username and pwd
         let userAuthorization = encodeAuthorization(NSString(format: "%@:%@", username, password) as String)
 
@@ -149,7 +151,7 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
         request.httpMethod = httpMethod
 
         // Start on shared session
-        startTask(request, completion: onCompletion)
+        startTask(request, maxRetries: maxRetries, completion: onCompletion)
     }
 
     /// Uploads files
@@ -171,20 +173,21 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
     }
 
     /// Start URLSessionDataTask with per-task state
-    private func startTask(_ request: URLRequest, completion: @escaping (Data?, URLResponse?, Error?) -> Void) {
+    private func startTask(_ request: URLRequest, maxRetries: Int? = nil, completion: @escaping (Data?, URLResponse?, Error?) -> Void) {
         let task = sharedSession.dataTask(with: request)
         let key = ObjectIdentifier(task)
         stateQueue.async {
             self.dataByTask[key] = NSMutableData()
             self.completionByTask[key] = completion
             self.retryByTask[key] = 0
+            self.maxRetriesByTask[key] = maxRetries ?? self.retryRequest
         }
         task.resume()
     }
 
     /// Public wrapper for arbitrary URLRequest
-    func performRequest(_ request: URLRequest, onCompletion: @escaping (Data?, URLResponse?, Error?) -> Void) {
-        startTask(request, completion: onCompletion)
+    func performRequest(_ request: URLRequest, maxRetries: Int? = nil, onCompletion: @escaping (Data?, URLResponse?, Error?) -> Void) {
+        startTask(request, maxRetries: maxRetries, completion: onCompletion)
     }
 
     /// Delay dispatch function
@@ -211,8 +214,12 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
         if let httpURLResponse = task.response as? HTTPURLResponse, httpURLResponse.statusCode == 503, let request = task.originalRequest {
             let key = ObjectIdentifier(task)
             var attempt = 0
-            stateQueue.sync { attempt = (self.retryByTask[key] ?? 0) + 1 }
-            if attempt <= retryRequest {
+            var maxRetries = 0
+            stateQueue.sync {
+                attempt = (self.retryByTask[key] ?? 0) + 1
+                maxRetries = self.maxRetriesByTask[key] ?? 0
+            }
+            if attempt <= maxRetries {
                 stateQueue.async { self.retryByTask[key] = attempt }
                 let backoff = min(pow(2.0, Double(attempt)), 60.0)
                 let jitter = Double.random(in: 0 ... 0.5)
@@ -224,8 +231,12 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
         if let err = error, checkToRetryRequest(err: err), let request = task.originalRequest {
             let key = ObjectIdentifier(task)
             var attempt = 0
-            stateQueue.sync { attempt = (self.retryByTask[key] ?? 0) + 1 }
-            if attempt <= retryRequest {
+            var maxRetries = 0
+            stateQueue.sync {
+                attempt = (self.retryByTask[key] ?? 0) + 1
+                maxRetries = self.maxRetriesByTask[key] ?? 0
+            }
+            if attempt <= maxRetries {
                 stateQueue.async { self.retryByTask[key] = attempt }
                 let backoff = min(pow(2.0, Double(attempt)), 60.0)
                 let jitter = Double.random(in: 0 ... 0.5)
@@ -247,6 +258,7 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
                 self.dataByTask.removeValue(forKey: key)
                 self.completionByTask.removeValue(forKey: key)
                 self.retryByTask.removeValue(forKey: key)
+                self.maxRetriesByTask.removeValue(forKey: key)
             }
         }
     }
@@ -315,6 +327,7 @@ class PreyHTTPClient: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
             self.dataByTask[newKey] = NSMutableData()
             if let c = completion { self.completionByTask[newKey] = c }
             self.retryByTask[newKey] = attempt
+            self.maxRetriesByTask[newKey] = self.maxRetriesByTask.removeValue(forKey: oldKey)
             self.dataByTask.removeValue(forKey: oldKey)
             self.completionByTask.removeValue(forKey: oldKey)
             self.retryByTask.removeValue(forKey: oldKey)
