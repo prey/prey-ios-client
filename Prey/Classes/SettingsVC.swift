@@ -8,7 +8,6 @@
 
 import LocalAuthentication
 import UIKit
-import WebKit
 
 /// Settings TableView Items
 enum PreferencesViewSection: String {
@@ -17,7 +16,7 @@ enum PreferencesViewSection: String {
 
 /// SectionSettings Items
 enum SectionSettings: Int {
-    case detachDevice = 0, touchIdEnabled, numberSectionSettings
+    case subscription = 0, detachDevice, touchIdEnabled, numberSectionSettings
 }
 
 /// SectionDarkMode Items
@@ -30,7 +29,7 @@ enum SectionAbout: Int {
     case version = 0, help, termService, privacyPolice, numberSectionAbout
 }
 
-class SettingsVC: UIViewController, UITableViewDelegate, UITableViewDataSource, WKUIDelegate, WKNavigationDelegate {
+class SettingsVC: UIViewController, UITableViewDelegate, UITableViewDataSource {
     // MARK: Properties
 
     var viewSection = [String: Int]()
@@ -42,7 +41,6 @@ class SettingsVC: UIViewController, UITableViewDelegate, UITableViewDataSource, 
     var colorTxtLbl = UIColor(red: 72 / 255, green: 84 / 255, blue: 102 / 255, alpha: 1.0)
     var colorDetailLbl = UIColor(red: 72 / 255, green: 84 / 255, blue: 102 / 255, alpha: 0.3)
 
-    var actInd: UIActivityIndicatorView!
     var detachModule: Detach!
 
     @IBOutlet var tableView: UITableView!
@@ -88,6 +86,8 @@ class SettingsVC: UIViewController, UITableViewDelegate, UITableViewDataSource, 
 
         // Hide navigationBar when appear this ViewController
         navigationController?.isNavigationBarHidden = false
+        // The plan can change after a purchase on the subscription screen.
+        tableView.reloadData()
     }
 
     // MARK: UITableViewDataSource
@@ -180,6 +180,12 @@ class SettingsVC: UIViewController, UITableViewDelegate, UITableViewDataSource, 
     /// Config SettingsSection
     func configCellForSettingsSection(_ index: Int, withCell cell: UITableViewCell) {
         switch index {
+        case SectionSettings.subscription.rawValue:
+            cell.accessoryType = UITableViewCell.AccessoryType.disclosureIndicator
+            cell.selectionStyle = UITableViewCell.SelectionStyle.blue
+            cell.textLabel?.text = "Subscription".localized
+            cell.detailTextLabel?.text = PreyConfig.sharedInstance.isPro ? "Paid plan".localized : "Free plan".localized
+
         case SectionSettings.detachDevice.rawValue:
             cell.accessoryType = UITableViewCell.AccessoryType.none
             cell.selectionStyle = UITableViewCell.SelectionStyle.blue
@@ -275,9 +281,12 @@ class SettingsVC: UIViewController, UITableViewDelegate, UITableViewDataSource, 
         switch (indexPath as NSIndexPath).section {
         // === SETTINGS ===
         case viewSection[PreferencesViewSection.settings.rawValue]:
-            // Detach Device
-            if (indexPath as NSIndexPath).row == SectionSettings.detachDevice.rawValue {
+            switch (indexPath as NSIndexPath).row {
+            case SectionSettings.subscription.rawValue:
+                navigationController?.pushViewController(SubscriptionVC(), animated: true)
+            case SectionSettings.detachDevice.rawValue:
                 showDetachDeviceAction()
+            default: break
             }
 
         // === ABOUT ===
@@ -312,24 +321,8 @@ class SettingsVC: UIViewController, UITableViewDelegate, UITableViewDataSource, 
 
     /// WebController
     func showWebController(_ url: String, withTitle title: String) {
-        guard let urlString = URL(string: url) else {
-            return
-        }
-        let controller = UIViewController()
-        var request = URLRequest(url: urlString)
-        request.timeoutInterval = timeoutIntervalRequest
-
-        let webConfiguration = WKWebViewConfiguration()
-        let webKitView = WKWebView(frame: CGRect.zero, configuration: webConfiguration)
-        webKitView.uiDelegate = self
-        webKitView.navigationDelegate = self
-        webKitView.load(request)
-
-        controller.view = webKitView
-
-        controller.title = title
-
-        navigationController?.pushViewController(controller, animated: true)
+        guard let url = URL(string: url) else { return }
+        navigationController?.pushViewController(LegalWebVC(url: url, title: title), animated: true)
     }
 
     /// TouchID State
@@ -455,43 +448,5 @@ class SettingsVC: UIViewController, UITableViewDelegate, UITableViewDataSource, 
             return UIColor(named: "TableCell")!
         }
         return PreyConfig.sharedInstance.isDarkMode ? UIColor(red: 52 / 255, green: 68 / 255, blue: 92 / 255, alpha: 1.0) : UIColor.white
-    }
-
-    // MARK: WKUIDelegate, WKNavigationDelegate
-
-    func webView(_ webView: WKWebView, didStartProvisionalNavigation _: WKNavigation!) {
-        PreyLogger("Start load WKWebView")
-
-        DispatchQueue.main.async {
-            // Show ActivityIndicator
-            if self.actInd == nil {
-                self.actInd = UIActivityIndicatorView(initInView: webView, withText: "Please wait".localized)
-                webView.addSubview(self.actInd)
-                self.actInd.startAnimating()
-            }
-        }
-    }
-
-    func webView(_: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        PreyLogger("Should load request WKWebView")
-        // Legal pages link to /pricing; following links in-app breaks App Review 3.1.3(f).
-        decisionHandler(navigationAction.navigationType == .linkActivated ? .cancel : .allow)
-    }
-
-    func webView(_: WKWebView, didFinish _: WKNavigation!) {
-        PreyLogger("Finish load WKWebView")
-
-        // Hide ActivityIndicator
-        DispatchQueue.main.async { self.actInd.stopAnimating() }
-    }
-
-    func webView(_: WKWebView, didFail _: WKNavigation!, withError _: Error) {
-        PreyLogger("Error loading WKWebView")
-
-        // Hide ActivityIndicator
-        DispatchQueue.main.async { self.actInd.stopAnimating() }
-
-        displayErrorAlert("Error loading web, please try again.".localized,
-                          titleMessage: "We have a situation!".localized)
     }
 }

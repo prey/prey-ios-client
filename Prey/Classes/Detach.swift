@@ -97,7 +97,7 @@ class Detach: PreyAction, @unchecked Sendable {
         // An alert, not an action sheet: iPad popovers drop the cancel button.
         let alertController = UIAlertController(
             title: "Remove this device?".localized,
-            message: "Prey will stop protecting it, so you won't be able to locate it or sound an alarm on it. You can link it again anytime.".localized,
+            message: "Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime.".localized,
             preferredStyle: .alert
         )
 

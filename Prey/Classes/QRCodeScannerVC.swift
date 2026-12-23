@@ -148,8 +148,7 @@ class QRCodeScannerVC: UIViewController, AVCaptureMetadataOutputObjectsDelegate 
         let screen = UIScreen.main.bounds.size
         let widthLbl = screen.width
         let fontSize: CGFloat = IS_IPAD ? 16.0 : 12.0
-        let message = IS_IPAD ? "Visit panel.preyproject.com/qr on your computer and scan the QR code".localized :
-            "Visit panel.preyproject.com/qr \non your computer and scan the QR code".localized
+        let message = "On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code".localized
 
         let infoQR = UILabel(frame: CGRect(x: 0, y: screen.height - 50, width: widthLbl, height: 50))
         infoQR.textColor = UIColor(red: 0.3019, green: 0.3411, blue: 0.4, alpha: 0.7)

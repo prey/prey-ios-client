@@ -39,7 +39,7 @@ class PreyNetworkRetry {
 
         func attemptSend(_ attempt: Int) {
             guard let req = buildRequest() else { onCompletion(false); return }
-            PreyHTTPClient.sharedInstance.performRequest(req) { _, response, error in
+            PreyHTTPClient.sharedInstance.performRequest(req, maxRetries: 0) { _, response, error in
                 if let http = response as? HTTPURLResponse, (200 ... 299).contains(http.statusCode) {
                     PreyLogger("\(tag): ✅ Success (HTTP \(http.statusCode))")
                     onCompletion(true)
@@ -117,6 +117,7 @@ class PreyNetworkRetry {
                 messageId: messageId,
                 httpMethod: httpMethod,
                 endPoint: endPoint,
+                maxRetries: 0,
                 onCompletion: { data, response, error in
                     if let http = response as? HTTPURLResponse, (200 ... 299).contains(http.statusCode) {
                         PreyLogger("\(tag): ✅ Success (HTTP \(http.statusCode))")

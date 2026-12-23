@@ -169,7 +169,7 @@
 "You have successfully associated this device with your Prey Control Panel account." = "You have successfully associated this device with your Prey Control Panel account.";
 
 "Remove this device?" = "Remove this device?";
-"Prey will stop protecting it, so you won't be able to locate it or sound an alarm on it. You can link it again anytime." = "Prey will stop protecting it, so you won't be able to locate it or sound an alarm on it. You can link it again anytime.";
+"Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime." = "Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime.";
 "Remove device" = "Remove device";
 "Cancel" = "Cancel";
 
@@ -283,3 +283,43 @@
 "Not now" = "Not now";
 
 "Enable" = "Enable";
+
+/* Subscription (In-App Purchase) */
+"Subscription" = "Subscription";
+"Free plan" = "Free plan";
+"Paid plan" = "Paid plan";
+"Protect up to 5 devices" = "Protect up to 5 devices";
+"Locate your devices with enhanced accuracy" = "Locate your devices with enhanced accuracy";
+"%@ per year" = "%@ per year";
+"Subscribe" = "Subscribe";
+"Manage subscription" = "Manage subscription";
+"Restore Purchases" = "Restore Purchases";
+"Payment is charged to your Apple ID when you confirm. The subscription renews automatically every year at the same price unless you turn it off at least 24 hours before the current period ends. You can manage or cancel it anytime in your App Store account settings." = "Payment is charged to your Apple ID when you confirm. The subscription renews automatically every year at the same price unless you turn it off at least 24 hours before the current period ends. You can manage or cancel it anytime in your App Store account settings.";
+"Your Prey Starter subscription is active." = "Your Prey Starter subscription is active.";
+"You're all set" = "You're all set";
+"Prey Starter is now active on your account." = "Prey Starter is now active on your account.";
+"Payment received" = "Payment received";
+"We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again." = "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.";
+"Purchase pending" = "Purchase pending";
+"We'll activate Prey Starter as soon as the purchase is approved." = "We'll activate Prey Starter as soon as the purchase is approved.";
+"Purchases restored" = "Purchases restored";
+"Prey Starter is active on your account." = "Prey Starter is active on your account.";
+"No purchases found" = "No purchases found";
+"We couldn't find a Prey Starter subscription for this Apple ID." = "We couldn't find a Prey Starter subscription for this Apple ID.";
+"We couldn't verify this purchase with the App Store." = "We couldn't verify this purchase with the App Store.";
+"Renews every year. Cancel anytime." = "Renews every year. Cancel anytime.";
+"We couldn't load the price. Check your connection and try again." = "We couldn't load the price. Check your connection and try again.";
+"Try again" = "Try again";
+"You don't need to buy Prey Starter for this account." = "You don't need to buy Prey Starter for this account.";
+"This subscription is on another account" = "This subscription is on another account";
+"This Apple ID's subscription belongs to another Prey account. To use it here, delete this device in Settings and add it again with that account." = "This Apple ID's subscription belongs to another Prey account. To use it here, delete this device in Settings and add it again with that account.";
+"We didn't activate Prey Starter" = "We didn't activate Prey Starter";
+"Apple charged you, but your account already has a paid plan. Request a refund and cancel the renewal so you aren't charged again." = "Apple charged you, but your account already has a paid plan. Request a refund and cancel the renewal so you aren't charged again.";
+"Request a refund" = "Request a refund";
+"Refund requested" = "Refund requested";
+"Apple will review your request. Cancel the renewal too, so you aren't charged again." = "Apple will review your request. Cancel the renewal too, so you aren't charged again.";
+"Contact Support" = "Contact Support";
+"You already have a paid plan" = "You already have a paid plan";
+
+// QR scanner
+"On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code" = "On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code";
