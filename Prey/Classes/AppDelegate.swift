@@ -599,7 +599,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             }
             if let registration = registration {
                 let tokenHex = registration.map { String(format: "%02x", $0) }.joined()
-                PreyLogger("LOCATION-PUSH monitoring started (registration token: \(tokenHex))")
+                PreyLogger("LOCATION-PUSH monitoring started")
                 // Persist token; we will send it after API key is available (post-auth)
                 LocationPushRegistrar.store(tokenHex: tokenHex)
                 // If API key already available (upgrade path), send immediately
@@ -797,7 +797,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
                                 didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let userInfo = response.notification.request.content.userInfo
-        PreyLogger("Received notification response: \(response.actionIdentifier) with userInfo: \(userInfo)")
+        PreyLogger("Received notification response: \(response.actionIdentifier) with keys: \(userInfo.keys)")
 
         // Process MDM payloads that arrive in foreground
         if let cmdPreyMDM = userInfo["preymdm"] as? NSDictionary {

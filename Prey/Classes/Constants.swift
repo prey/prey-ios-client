@@ -58,6 +58,11 @@ private class PreyFileLogger {
     }
 
     private init() {
+        let key = "didRemoveSensitiveLogs"
+        if !UserDefaults.standard.bool(forKey: key) {
+            removeRotatedPreyLogs(in: logFileURL.deletingLastPathComponent())
+            UserDefaults.standard.set(true, forKey: key)
+        }
         createLogFileIfNeeded()
     }
 
@@ -175,6 +180,14 @@ public func PreyLoggerError(_ message: String, file: String = #file, line: Int =
 }
 
 // MARK: - Log File Access
+
+/// Rotated logs from versions that wrote passwords to prey.log; the current log is emptied on every launch.
+func removeRotatedPreyLogs(in folder: URL) {
+    let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+    for file in files where file.lastPathComponent.hasPrefix("prey.log.") {
+        try? FileManager.default.removeItem(at: file)
+    }
+}
 
 public func getPreyLogFileURL() -> URL {
     return PreyFileLogger.shared.getLogFileURL()
