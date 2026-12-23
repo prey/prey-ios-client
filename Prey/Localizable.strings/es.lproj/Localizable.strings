@@ -309,3 +309,7 @@
 "No purchases found" = "No encontramos compras";
 "We couldn't find a Prey Starter subscription for this Apple ID." = "No encontramos una suscripción a Prey Starter para este Apple ID.";
 "We couldn't verify this purchase with the App Store." = "No pudimos verificar esta compra con el App Store.";
+"Subscription linked to another account" = "Suscripción vinculada a otra cuenta";
+"This Apple ID's Prey Starter subscription belongs to another Prey account. To use it, link this device to that account." = "La suscripción a Prey Starter de este Apple ID pertenece a otra cuenta de Prey. Para usarla, vincula este dispositivo a esa cuenta.";
+"You already have a paid plan" = "Ya tienes un plan pagado";
+"Apple charged you for Prey Starter, but your account already has a paid plan, so we didn't activate it. You can cancel the renewal from Manage subscription and request a refund from Apple." = "Apple te cobró Prey Starter, pero tu cuenta ya tiene un plan pagado, así que no lo activamos. Puedes cancelar la renovación desde Administrar suscripción y pedirle un reembolso a Apple.";

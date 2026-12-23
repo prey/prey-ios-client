@@ -142,7 +142,10 @@ class SubscriptionVC: UIViewController {
 
         let hasAppleSubscription = await StoreManager.shared.hasActiveAppleSubscription()
         if hasAppleSubscription {
-            show(status: "Your Prey Starter subscription is active.".localized, canBuy: false, canManage: true)
+            // Apple reports the subscription as active even when the backend refused it.
+            let status = rejectionText(StoreManager.shared.rejection)?.message
+                ?? "Your Prey Starter subscription is active.".localized
+            show(status: status, canBuy: false, canManage: true)
             return
         }
         if PreyConfig.sharedInstance.isPro {
@@ -167,6 +170,19 @@ class SubscriptionVC: UIViewController {
         manageButton.isHidden = !canManage
     }
 
+    private func rejectionText(_ outcome: StoreManager.PurchaseOutcome?) -> (title: String, message: String)? {
+        switch outcome {
+        case .linkedToAnotherAccount:
+            return ("Subscription linked to another account".localized,
+                    "This Apple ID's Prey Starter subscription belongs to another Prey account. To use it, link this device to that account.".localized)
+        case .accountAlreadyPaid:
+            return ("You already have a paid plan".localized,
+                    "Apple charged you for Prey Starter, but your account already has a paid plan, so we didn't activate it. You can cancel the renewal from Manage subscription and request a refund from Apple.".localized)
+        default:
+            return nil
+        }
+    }
+
     private func setBusy(_ busy: Bool) {
         busy ? spinner.startAnimating() : spinner.stopAnimating()
         [subscribeButton, restoreButton, manageButton].forEach { $0.isEnabled = !busy }
@@ -180,13 +196,16 @@ class SubscriptionVC: UIViewController {
             setBusy(true)
             defer { setBusy(false) }
             do {
-                switch try await StoreManager.shared.purchase(product) {
+                let outcome = try await StoreManager.shared.purchase(product)
+                switch outcome {
                 case .activated:
                     showAlert("You're all set".localized, "Prey Starter is now active on your account.".localized)
                 case .awaitingActivation:
                     showAlert("Payment received".localized, "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.".localized)
                 case .pending:
                     showAlert("Purchase pending".localized, "We'll activate Prey Starter as soon as the purchase is approved.".localized)
+                case .linkedToAnotherAccount, .accountAlreadyPaid:
+                    if let text = rejectionText(outcome) { showAlert(text.title, text.message) }
                 case .cancelled:
                     return
                 }
@@ -202,12 +221,17 @@ class SubscriptionVC: UIViewController {
             setBusy(true)
             defer { setBusy(false) }
             do {
-                if try await StoreManager.shared.restore() {
+                let outcome = try await StoreManager.shared.restore()
+                if let text = rejectionText(outcome) {
+                    showAlert(text.title, text.message)
+                } else if outcome == .activated {
                     showAlert("Purchases restored".localized, "Prey Starter is active on your account.".localized)
-                    await refresh()
-                } else {
+                } else if outcome == nil {
                     showAlert("No purchases found".localized, "We couldn't find a Prey Starter subscription for this Apple ID.".localized)
+                } else {
+                    showAlert("Payment received".localized, "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.".localized)
                 }
+                if outcome != nil { await refresh() }
             } catch {
                 showAlert("We have a situation!".localized, error.localizedDescription)
             }

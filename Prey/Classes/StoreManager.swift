@@ -23,6 +23,10 @@ final class StoreManager {
         /// Waiting on Ask to Buy or a payment issue; arrives later through `Transaction.updates`.
         case pending
         case cancelled
+        /// Paid, but the Apple subscription is tied to a different Prey account.
+        case linkedToAnotherAccount
+        /// Paid, but the Prey account already has a plan bought outside the App Store.
+        case accountAlreadyPaid
     }
 
     enum StoreError: LocalizedError {
@@ -35,7 +39,16 @@ final class StoreManager {
 
     private var updatesTask: Task<Void, Never>?
 
-    private init() {}
+    typealias Upload = (_ signedTransaction: String) async -> (status: Int, body: Data?)
+
+    /// Why the backend refused the current purchase; Apple still reports it as active.
+    private(set) var rejection: PurchaseOutcome?
+
+    private let upload: Upload
+
+    init(upload: @escaping Upload = StoreManager.uploadToBackend) {
+        self.upload = upload
+    }
 
     /// Call at launch: renewals, refunds and Ask to Buy approvals are only delivered to a running listener.
     func start() {
@@ -60,7 +73,7 @@ final class StoreManager {
         switch try await product.purchase() {
         case let .success(result):
             guard case .verified = result else { throw StoreError.unverified }
-            return await deliver(result) ? .activated : .awaitingActivation
+            return await deliver(result) ?? .awaitingActivation
         case .pending:
             return .pending
         case .userCancelled:
@@ -71,13 +84,19 @@ final class StoreManager {
     }
 
     /// Re-sends the current Apple subscription to the backend, e.g. after linking a new account.
-    func restore() async throws -> Bool {
+    /// Returns nil when this Apple ID has no subscription.
+    func restore() async throws -> PurchaseOutcome? {
         try await AppStore.sync()
-        var activated = false
+        return await resendEntitlements()
+    }
+
+    func resendEntitlements() async -> PurchaseOutcome? {
+        var outcome: PurchaseOutcome?
         for await result in Transaction.currentEntitlements {
-            if await deliver(result) { activated = true }
+            guard let delivered = await deliver(result) else { continue }
+            if outcome != .activated { outcome = delivered }
         }
-        return activated
+        return outcome
     }
 
     func hasActiveAppleSubscription() async -> Bool {
@@ -93,27 +112,46 @@ final class StoreManager {
 
     /// Finishes the transaction only after the backend accepts it, so a failed upload is retried
     /// on the next launch instead of leaving a paid user on the free plan.
+    /// Returns nil for transactions Apple didn't verify.
     @discardableResult
-    private func deliver(_ result: VerificationResult<Transaction>) async -> Bool {
+    private func deliver(_ result: VerificationResult<Transaction>) async -> PurchaseOutcome? {
         guard case let .verified(transaction) = result else {
             PreyLogger("StoreKit: ignoring unverified transaction")
-            return false
+            return nil
         }
-        guard await send(result.jwsRepresentation) else {
+        let response = await upload(result.jwsRepresentation)
+        let outcome = Self.outcome(status: response.status, body: response.body)
+        guard outcome == .activated else {
+            // An outage says nothing about an earlier refusal, so only a new refusal replaces it.
+            if outcome != .awaitingActivation { rejection = outcome }
             PreyLogger("StoreKit: backend didn't accept transaction \(transaction.id); will retry")
-            return false
+            return outcome
         }
+        rejection = nil
         await transaction.finish()
 
         if transaction.revocationDate == nil, (transaction.expirationDate ?? .distantFuture) > Date() {
             PreyConfig.sharedInstance.isPro = true
             PreyConfig.sharedInstance.saveValues()
         }
-        return true
+        return .activated
     }
 
-    private func send(_ signedTransaction: String) async -> Bool {
-        guard let apiKey = PreyConfig.sharedInstance.userApiKey else { return false }
+    private static func outcome(status: Int, body: Data?) -> PurchaseOutcome {
+        if (200 ... 299).contains(status) { return .activated }
+        guard status == 409, let body = body,
+              let json = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
+        else { return .awaitingActivation }
+        switch json["status"] as? String {
+        case "conflict": return .linkedToAnotherAccount
+        case "already_paid": return .accountAlreadyPaid
+        default: return .awaitingActivation
+        }
+    }
+
+    /// Status 0 means the request never got an answer.
+    private static func uploadToBackend(_ signedTransaction: String) async -> (status: Int, body: Data?) {
+        guard let apiKey = PreyConfig.sharedInstance.userApiKey else { return (0, nil) }
         return await withCheckedContinuation { continuation in
             PreyHTTPClient.sharedInstance.sendDataToPrey(
                 apiKey,
@@ -122,9 +160,9 @@ final class StoreManager {
                 messageId: nil,
                 httpMethod: Method.POST.rawValue,
                 endPoint: appleSubscriptionEndpoint
-            ) { _, response, error in
-                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-                continuation.resume(returning: error == nil && (200 ... 299).contains(status))
+            ) { data, response, error in
+                let status = error == nil ? (response as? HTTPURLResponse)?.statusCode ?? 0 : 0
+                continuation.resume(returning: (status, data))
             }
         }
     }
