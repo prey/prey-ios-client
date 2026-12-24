@@ -33,6 +33,30 @@ final class SettingsVCTests: XCTestCase {
         XCTAssertEqual(calls, ["password secret1", "delete"])
     }
 
+    func testContactSupport_paidAccount_explainsHowToDoItInThePanel() throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        let screen = UIViewController()
+        window.rootViewController = screen
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        screen.contactSupport(isPaid: true, openPage: { _ in XCTFail("The help center has no way to contact Support") })
+
+        let alert = try XCTUnwrap(screen.presentedViewController as? UIAlertController)
+        XCTAssertTrue(try XCTUnwrap(alert.message).contains("panel.preyproject.com"))
+    }
+
+    func testContactSupport_freeAccount_opensTheHelpCenter() {
+        let screen = UIViewController()
+        var opened: [String] = []
+
+        screen.contactSupport(isPaid: false, openPage: { opened.append($0.absoluteString) })
+
+        XCTAssertEqual(opened, [URLHelpPrey])
+        XCTAssertNil(screen.presentedViewController)
+    }
+
     func testDelete_wrongPassword_deletesNothing() {
         let model = makeModel(isPasswordRight: false)
         model.isConfirmingDelete = true

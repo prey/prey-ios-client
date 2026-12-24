@@ -150,11 +150,6 @@ final class SubscriptionVC: UIHostingController<SubscriptionView> {
         Task { await refresh() }
     }
 
-    private func contactSupport() {
-        guard let url = URL(string: URLHelpPrey) else { return }
-        UIApplication.shared.open(url)
-    }
-
     private func run(_ action: @escaping () async throws -> Void) {
         Task {
             setBusy(true)

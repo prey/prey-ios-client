@@ -88,6 +88,7 @@ final class SettingsVC: UIHostingController<SettingsView> {
             guard let url = URL(string: page.address) else { return }
             self?.push(LegalWebVC(url: url, title: page.title))
         }
+        rootView.contactSupport = { [weak self] in self?.contactSupport() }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -102,11 +103,27 @@ final class SettingsVC: UIHostingController<SettingsView> {
     }
 }
 
+extension UIViewController {
+    /// Support only answers paid accounts, and only from the web panel. Everyone else gets the help center.
+    func contactSupport(isPaid: Bool = PreyConfig.sharedInstance.isPro, openPage: (URL) -> Void = { UIApplication.shared.open($0) }) {
+        guard isPaid else {
+            if let url = URL(string: URLHelpPrey) { openPage(url) }
+            return
+        }
+        let alert = UIAlertController(title: "Contact Support from the Prey Panel".localized,
+                                      message: "On your computer, log in to panel.preyproject.com, open Help in the menu, and choose Contact Support.".localized,
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+}
+
 struct SettingsView: View {
     @ObservedObject var model: SettingsModel
     var isPaid = PreyConfig.sharedInstance.isPro
     var openSubscription: () -> Void = {}
     var openLegalPage: (LegalPage) -> Void = { _ in }
+    var contactSupport: () -> Void = {}
 
     @State private var usesBiometrics = PreyConfig.sharedInstance.isTouchIDEnabled
     private let hasBiometrics = PreyConfig.isBiometricAuthEnabled
@@ -134,6 +151,9 @@ struct SettingsView: View {
             PreySection(title: "Support and legal".localized) {
                 FormRow(icon: .help, title: "Help".localized, detail: "Guides and answers on our website".localized) {
                     if let url = URL(string: URLHelpPrey) { UIApplication.shared.open(url) }
+                }
+                if isPaid {
+                    FormRow(icon: .help, title: "Contact Support".localized, detail: "Available in the Prey Panel".localized, action: contactSupport)
                 }
                 FormRow(icon: .document, title: LegalPage.terms.title) { openLegalPage(.terms) }
                 FormRow(icon: .lock, title: LegalPage.privacy.title) { openLegalPage(.privacy) }
