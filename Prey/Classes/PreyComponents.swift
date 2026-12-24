@@ -14,7 +14,7 @@ import SwiftUI
 /// Icons from the Prey Design System: https://storybook.preyhq.com/components/Icon
 enum PreyIcon: String, CaseIterable {
     case billing, check, clock, close, delete, desktop, geofences, help, hide, information, location, map
-    case notifications, phone, protection, right, settings, show, success, update, warning
+    case phone, protection, right, settings, show, success, update, warning
     case lock = "remote-lock"
     // The design system has none for these, so they are Apple's.
     case document = "doc.text.fill"
@@ -287,20 +287,6 @@ struct CheckRow: View {
     }
 }
 
-/// The label stays visible while typing, unlike a placeholder.
-struct FormField<Field: View>: View {
-    let label: String
-    @ViewBuilder let field: Field
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(label).foregroundColor(Color(PreyPalette.secondaryText)).accessibilityHidden(true)
-            field.frame(minHeight: 32)
-        }
-        .padding(.vertical, Spacing.xxs)
-    }
-}
-
 // MARK: - Layout
 
 /// Readable width on iPad, and scrolls when the text or the keyboard needs it.
@@ -372,18 +358,26 @@ struct EditBar: View {
     }
 }
 
+/// The label stays visible while typing, unlike a placeholder.
 struct LabeledField<Field: View>: View {
-    let label: String
+    var label: String?
+    let error: String?
     @ViewBuilder let field: Field
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(label).font(.prey(.md)).accessibilityHidden(true)
-            field
-                .padding(.horizontal, Spacing.md)
-                .frame(minHeight: 48)
-                .background(RoundedRectangle(cornerRadius: Radius.sm).fill(Color(PreyPalette.field)))
-                .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(Color(PreyPalette.border)))
+            if let label = label { Text(label).font(.prey(.md)).accessibilityHidden(true) }
+            HStack(spacing: Spacing.xs) {
+                field.accessibilityHint(error ?? "")
+                if error != nil { IconView(.close).foregroundColor(Color(PreyPalette.danger)) }
+            }
+            .padding(.horizontal, Spacing.md)
+            .frame(minHeight: 48)
+            .background(RoundedRectangle(cornerRadius: Radius.sm).fill(Color(PreyPalette.field)))
+            .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(Color(error == nil ? PreyPalette.border : PreyPalette.danger)))
+            if let error = error {
+                Text(error).font(.prey(.md)).foregroundColor(Color(PreyPalette.danger)).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }
@@ -406,7 +400,8 @@ struct PasswordField: View {
             Button { isVisible.toggle() } label: {
                 IconView(isVisible ? .hide : .show).frame(width: 44, height: 44)
             }
-            .foregroundColor(Color(PreyPalette.link))
+            // In a list, a button without this style takes the taps of its whole row.
+            .buttonStyle(.plain).foregroundColor(Color(PreyPalette.link))
             .accessibilityLabel(isVisible ? "Hide password".localized : "Show password".localized)
         }
         .padding(.trailing, -Spacing.sm)
@@ -421,6 +416,7 @@ struct PasswordCard: View {
     let action: String
     var isDestructive = false
     let busyMessage: String?
+    @Binding var error: String?
     let cancel: () -> Void
     let submit: (_ password: String) -> Void
     @State private var password = ""
@@ -441,9 +437,10 @@ struct PasswordCard: View {
                 .frame(maxWidth: .infinity)
                 .brandHeader()
                 VStack(spacing: Spacing.md) {
-                    LabeledField(label: "Password".localized) {
+                    LabeledField(label: "Password".localized, error: error) {
                         PasswordField(label: "Password".localized, text: $password, submitLabel: .continue) { submit(password) }
                             .focused($isFocused)
+                            .onChange(of: password) { _ in error = nil }
                     }
                     ButtonPair(cancel: cancel, title: action, isDestructive: isDestructive) { submit(password) }
                 }

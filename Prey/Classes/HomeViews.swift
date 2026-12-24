@@ -17,7 +17,7 @@ struct HomeView: View {
             .brandScreen()
             .sheet(item: $model.passwordFor) { destination in
                 PasswordCard(icon: .lock, title: "Confirm it's you".localized, message: destination.reason, action: "Continue".localized,
-                             busyMessage: model.busyMessage, cancel: { model.passwordFor = nil }, submit: model.confirmPassword)
+                             busyMessage: model.busyMessage, error: $model.errors[.password], cancel: { model.passwordFor = nil }, submit: model.confirmPassword)
             }
     }
 
@@ -126,14 +126,14 @@ private struct StatusView: View {
                 Sonar(isActive: model.isProtected, size: pulse) { PreyMark(size: pulse * 0.44) }
                 Text(model.isProtected ? "protected".localized : "unprotected".localized)
                     .font(.prey(.xxxl, bold: true)).foregroundColor(statusColor)
-                    .lineLimit(1).minimumScaleFactor(0.4)
+                    .lineLimit(1).minimumScaleFactor(0.4).fixedSize(horizontal: false, vertical: true)
                 Text(model.protectionText)
                     .foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
             if !model.isProtected {
-                Button("Turn on location".localized, action: model.fixLocation).buttonStyle(PreyButtonStyle())
+                Button("Set up location".localized, action: model.fixLocation).buttonStyle(PreyButtonStyle())
             }
         }
         .font(.prey(.md))
@@ -173,15 +173,13 @@ private struct ActivationView: View {
 
 private struct SignInView: View {
     private enum Method { case email, qrCode }
-    private enum Field { case email, password }
-
     @ObservedObject var model: HomeModel
     let openLegalPage: (LegalPage) -> Void
 
     @State private var method = Method.email
     @State private var email = ""
     @State private var password = ""
-    @FocusState private var focus: Field?
+    @FocusState private var focus: HomeModel.Field?
     @Environment(\.sizeCategory) private var sizeCategory
 
     var body: some View {
@@ -219,18 +217,23 @@ private struct SignInView: View {
 
     private var emailFields: some View {
         PreySection {
-            FormField(label: "Email".localized) {
-                TextField("", text: $email)
-                    .keyboardType(.emailAddress).textContentType(.username)
-                    .textInputAutocapitalization(.never).disableAutocorrection(true)
-                    .focused($focus, equals: .email).submitLabel(.next)
-                    .onSubmit { focus = .password }
-                    .accessibilityLabel("Email".localized)
+            VStack(spacing: Spacing.md) {
+                LabeledField(label: "Email".localized, error: model.errors[.email]) {
+                    TextField("", text: $email)
+                        .keyboardType(.emailAddress).textContentType(.username)
+                        .textInputAutocapitalization(.never).disableAutocorrection(true)
+                        .focused($focus, equals: .email).submitLabel(.next)
+                        .onSubmit { focus = .password }
+                        .onChange(of: email) { _ in model.errors[.email] = nil }
+                        .accessibilityLabel("Email".localized)
+                }
+                LabeledField(label: "Password".localized, error: model.errors[.password]) {
+                    PasswordField(label: "Password".localized, text: $password, submitLabel: .go, submit: submit)
+                        .focused($focus, equals: .password)
+                        .onChange(of: password) { _ in model.errors[.password] = nil }
+                }
             }
-            FormField(label: "Password".localized) {
-                PasswordField(label: "Password".localized, text: $password, submitLabel: .go, submit: submit)
-                    .focused($focus, equals: .password)
-            }
+            .padding(.vertical, Spacing.xs)
         }
     }
 
@@ -257,8 +260,8 @@ private struct SignInView: View {
     }
 
     private func submit() {
-        focus = nil
         model.addDevice(email: email, password: password)
+        focus = [.email, .password].first { model.errors[$0] != nil }
     }
 }
 
@@ -277,20 +280,23 @@ private struct RenameView: View {
             EditBar(title: "Device name".localized, cancel: model.showHome, save: submit)
             PreyForm {
                 Section {
-                    HStack(spacing: 0) {
-                        TextField("", text: $name)
-                            .focused($isFocused).submitLabel(.done).onSubmit(submit)
-                            .accessibilityLabel("Device name".localized)
-                        if !name.isEmpty {
-                            Button { name = "" } label: {
-                                IconView(.close).frame(width: 44, height: 44)
+                    LabeledField(error: model.errors[.name]) {
+                        HStack(spacing: 0) {
+                            TextField("", text: $name)
+                                .focused($isFocused).submitLabel(.done).onSubmit(submit)
+                                .onChange(of: name) { _ in model.errors[.name] = nil }
+                                .accessibilityLabel("Device name".localized)
+                            if !name.isEmpty, model.errors[.name] == nil {
+                                Button { name = "" } label: {
+                                    IconView(.close).frame(width: 44, height: 44)
+                                }
+                                .buttonStyle(.plain).foregroundColor(Color(PreyPalette.link))
+                                .accessibilityLabel("Clear text".localized)
+                                .padding(.trailing, -Spacing.sm)
                             }
-                            .buttonStyle(.plain).foregroundColor(Color(PreyPalette.link))
-                            .accessibilityLabel("Clear text".localized)
-                            .padding(.trailing, -Spacing.sm)
                         }
                     }
-                    .frame(minHeight: 44)
+                    .padding(.vertical, Spacing.xs)
                     .cardRow()
                 } footer: {
                     Text("Use this name to quickly identify your device in Prey.".localized)
@@ -302,7 +308,7 @@ private struct RenameView: View {
     }
 
     private func submit() {
-        isFocused = false
         model.rename(to: name)
+        isFocused = model.errors[.name] != nil
     }
 }

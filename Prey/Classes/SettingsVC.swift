@@ -19,10 +19,12 @@ final class SettingsModel: ObservableObject {
         var requestDelete: (@escaping Completion) -> Void = {
             Detach(withTarget: kAction.detach, withCommand: kCommand.start, withOptions: nil).sendDeleteDevice($0)
         }
-        var showAlert: (_ message: String, _ title: String) -> Void = HomeModel.Services.live.showAlert
     }
 
-    @Published var isConfirmingDelete = false
+    @Published var isConfirmingDelete = false {
+        didSet { passwordError = nil }
+    }
+    @Published var passwordError: String?
     @Published private(set) var busyMessage: String?
     var services: Services
     var leave: () -> Void = {}
@@ -34,9 +36,8 @@ final class SettingsModel: ObservableObject {
     /// Always asks for the password, even when Home was unlocked a moment ago.
     func deleteDevice(password: String) {
         guard busyMessage == nil else { return }
-        guard password.count >= 6 else {
-            return services.showAlert("Password must be at least 6 characters".localized, "We have a situation!".localized)
-        }
+        passwordError = HomeModel.passwordError(password)
+        guard passwordError == nil else { return }
         busyMessage = "Checking your password...".localized
         services.confirmPassword(password) { [weak self] isRight in
             Self.onMain {
@@ -151,7 +152,7 @@ struct SettingsView: View {
         .sheet(isPresented: $model.isConfirmingDelete) {
             PasswordCard(icon: .delete, title: "Remove this device?".localized,
                          message: "Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime.".localized,
-                         action: "Remove device".localized, isDestructive: true, busyMessage: model.busyMessage,
+                         action: "Remove device".localized, isDestructive: true, busyMessage: model.busyMessage, error: $model.passwordError,
                          cancel: { model.isConfirmingDelete = false }, submit: model.deleteDevice)
         }
     }

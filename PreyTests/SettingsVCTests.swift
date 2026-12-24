@@ -45,9 +45,15 @@ final class SettingsVCTests: XCTestCase {
     }
 
     func testDelete_shortPassword_explainsItWithoutARequest() {
-        makeModel().deleteDevice(password: "short")
+        let model = makeModel()
+        model.isConfirmingDelete = true
 
-        XCTAssertEqual(calls, ["alert"])
+        model.deleteDevice(password: "short")
+        XCTAssertEqual(model.passwordError, "Password must be at least 6 characters".localized)
+        XCTAssertEqual(calls, [])
+
+        model.isConfirmingDelete = false
+        XCTAssertNil(model.passwordError)
     }
 
     func testDelete_failure_keepsTheDevice() {
@@ -76,8 +82,7 @@ final class SettingsVCTests: XCTestCase {
     private func makeModel(isPasswordRight: Bool = true, isDeleted: Bool = true) -> SettingsModel {
         SettingsModel(services: .init(
             confirmPassword: { self.calls.append("password \($0)"); $1(isPasswordRight) },
-            requestDelete: { self.calls.append("delete"); $0(isDeleted) },
-            showAlert: { _, _ in self.calls.append("alert") }
+            requestDelete: { self.calls.append("delete"); $0(isDeleted) }
         ))
     }
 }

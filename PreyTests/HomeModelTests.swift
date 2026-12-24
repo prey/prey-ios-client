@@ -93,11 +93,17 @@ final class HomeModelTests: XCTestCase {
     func testAddDevice_invalidInput_explainsItWithoutARequest() {
         let model = makeModel()
 
-        model.addDevice(email: "person", password: "secret1")
-        model.addDevice(email: "person@example.com", password: "short")
+        model.addDevice(email: " ", password: "")
+        XCTAssertEqual(model.errors, [.email: "Complete this field to continue".localized, .password: "Complete this field to continue".localized])
 
-        XCTAssertEqual(alerts, ["Enter a valid email address".localized, "Password must be at least 6 characters".localized])
+        model.addDevice(email: "person", password: "short")
+        XCTAssertEqual(model.errors, [.email: "Enter a valid email address".localized, .password: "Password must be at least 6 characters".localized])
+
+        XCTAssertEqual(alerts, [])
         XCTAssertEqual(calls, [])
+
+        model.addDevice(email: "person@example.com", password: "secret1")
+        XCTAssertEqual(model.errors, [:])
     }
 
     func testAddDevice_failure_letsThePersonTryAgain() {
@@ -160,10 +166,25 @@ final class HomeModelTests: XCTestCase {
             XCTAssertEqual(model.passwordFor, .settings)
             XCTAssertEqual(opened, 0)
 
+            model.confirmPassword("short")
+            XCTAssertEqual(model.errors, [.password: "Password must be at least 6 characters".localized])
+            XCTAssertEqual(opened, 0)
+
             model.confirmPassword("secret1")
             XCTAssertNil(model.passwordFor)
             XCTAssertEqual(opened, 1)
         }
+    }
+
+    func testPassword_errorIsGoneWhenTheCardOpensAgain() {
+        let model = makeModel()
+        model.open(.settings)
+        model.confirmPassword("short")
+
+        model.passwordFor = nil
+        model.open(.rename)
+
+        XCTAssertEqual(model.errors, [:])
     }
 
     func testOpen_withinFiveMinutesOfThePassword_doesNotAskAgain() {
@@ -269,9 +290,11 @@ final class HomeModelTests: XCTestCase {
         let model = makeModel { $0.renameDevice = { $1(false) } }
 
         model.rename(to: "   ")
-        model.rename(to: "New name")
+        XCTAssertEqual(model.errors, [.name: "Device name cannot be empty".localized])
 
-        XCTAssertEqual(alerts, ["Device name cannot be empty".localized, "Couldn't rename your device. Please try again.".localized])
+        model.rename(to: "New name")
+        XCTAssertEqual(model.errors, [:])
+        XCTAssertEqual(alerts, ["Couldn't rename your device. Please try again.".localized])
         XCTAssertEqual(model.deviceName, "Test phone")
         XCTAssertNil(model.busyMessage)
     }

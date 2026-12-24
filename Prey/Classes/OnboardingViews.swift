@@ -10,16 +10,16 @@ import SwiftUI
 /// The five slides shown on the first launch and from "What's Prey?".
 struct IntroView: View {
     private static let slides = [
-        ("Mobile device safety is essential to data security".localized,
-         "Prey helps organizations unify asset management, data protection, and regulatory compliance from a single dashboard.".localized),
-        ("Always-on, 24/7 device tracking".localized,
-         "Keep daily tabs with geofences and review overall device movements to detect trends and ensure safe use across your company's fleet.".localized),
-        ("Quick response to security events".localized,
-         "Protect data and prevent unauthorized access from your remote panel; lock or wipe devices and take immediate action, including suspicious activity detection.".localized),
-        ("Simplify device operations across your organization".localized,
-         "Automate device actions, create and manage smart device loans and assignments and keep track of users and permissions across your teams and departments.".localized),
-        ("Audit-ready logs".localized,
-         "Take control with traceable data, automatic logs and customizable roles and users. Face audits with facts and stay compliant.".localized)
+        ("Lost devices put your data at risk".localized,
+         "Phones and computers go missing, along with what's on them. Prey helps you keep track of them from one place.".localized),
+        ("See where your devices are".localized,
+         "If you don't know where you left one, check its last known location on a map from any browser.".localized),
+        ("Act fast if a device goes missing".localized,
+         "From another phone or computer, log in to Prey, mark the device as missing, and start looking for it.".localized),
+        ("Know who has each device".localized,
+         "It's easy to lose track of what you lend. With some Prey plans, you can record who has each device and until when.".localized),
+        ("Know what happened and when".localized,
+         "When someone asks what happened with a device, skip the guesswork and check its recent activity in Prey.".localized)
     ]
 
     let closeLabel: String
@@ -41,7 +41,7 @@ struct IntroView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            Button(current == 0 ? "Explore Prey’s potential".localized : "Continue".localized, action: next)
+            Button(current == 0 ? "See how Prey helps".localized : "Continue".localized, action: next)
                 .buttonStyle(PreyButtonStyle())
                 .frame(maxWidth: 600)
                 .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.sm)
@@ -109,7 +109,6 @@ struct LocationPermissionView: View {
             message("Prey needs your location, even in the background, to protect this device. This allows:".localized)
             VStack(alignment: .leading, spacing: Spacing.md) {
                 benefit(.map, "Real-time tracking".localized)
-                benefit(.notifications, "Instant notifications".localized)
                 benefit(.geofences, "Geofence alerts and actions".localized)
             }
             .padding(Spacing.md)

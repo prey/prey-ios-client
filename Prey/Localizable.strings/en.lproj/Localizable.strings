@@ -108,7 +108,8 @@
 
 "Device ready" = "Device ready";
 
-"Enter a valid email address" = "Enter a valid email address.";
+"Complete this field to continue" = "Complete this field to continue";
+"Enter a valid email address" = "Enter a valid email address";
 
 "Help" = "Help";
 
@@ -125,7 +126,7 @@
 
 "Password must be at least 6 characters" = "Enter at least 6 characters";
 
-"Device name cannot be empty" = "Device name cannot be empty";
+"Device name cannot be empty" = "Can't be left blank";
 
 "Passwords do not match" = "Passwords do not match";
 
@@ -357,21 +358,20 @@
 "Hide password" = "Hide password";
 "Show password" = "Show password";
 "Use this name to quickly identify your device in Prey." = "Use this name to quickly identify your device in Prey.";
-"Mobile device safety is essential to data security" = "Mobile device safety is essential to data security";
-"Prey helps organizations unify asset management, data protection, and regulatory compliance from a single dashboard." = "Prey helps organizations unify asset management, data protection, and regulatory compliance from a single dashboard.";
-"Always-on, 24/7 device tracking" = "Always-on, 24/7 device tracking";
-"Keep daily tabs with geofences and review overall device movements to detect trends and ensure safe use across your company's fleet." = "Keep daily tabs with geofences and review overall device movements to detect trends and ensure safe use across your company's fleet.";
-"Quick response to security events" = "Quick response to security events";
-"Protect data and prevent unauthorized access from your remote panel; lock or wipe devices and take immediate action, including suspicious activity detection." = "Protect data and prevent unauthorized access from your remote panel; lock or wipe devices and take immediate action, including suspicious activity detection.";
-"Simplify device operations across your organization" = "Simplify device operations across your organization";
-"Automate device actions, create and manage smart device loans and assignments and keep track of users and permissions across your teams and departments." = "Automate device actions, create and manage smart device loans and assignments and keep track of users and permissions across your teams and departments.";
-"Audit-ready logs" = "Audit-ready logs";
-"Take control with traceable data, automatic logs and customizable roles and users. Face audits with facts and stay compliant." = "Take control with traceable data, automatic logs and customizable roles and users. Face audits with facts and stay compliant.";
-"Explore Prey’s potential" = "Explore Prey’s potential";
+"Lost devices put your data at risk" = "Lost devices put your data at risk";
+"Phones and computers go missing, along with what's on them. Prey helps you keep track of them from one place." = "Phones and computers go missing, along with what's on them. Prey helps you keep track of them from one place.";
+"See where your devices are" = "See where your devices are";
+"If you don't know where you left one, check its last known location on a map from any browser." = "If you don't know where you left one, check its last known location on a map from any browser.";
+"Act fast if a device goes missing" = "Act fast if a device goes missing";
+"From another phone or computer, log in to Prey, mark the device as missing, and start looking for it." = "From another phone or computer, log in to Prey, mark the device as missing, and start looking for it.";
+"Know who has each device" = "Know who has each device";
+"It's easy to lose track of what you lend. With some Prey plans, you can record who has each device and until when." = "It's easy to lose track of what you lend. With some Prey plans, you can record who has each device and until when.";
+"Know what happened and when" = "Know what happened and when";
+"When someone asks what happened with a device, skip the guesswork and check its recent activity in Prey." = "When someone asks what happened with a device, skip the guesswork and check its recent activity in Prey.";
+"See how Prey helps" = "See how Prey helps";
 "Allow access to your location" = "Allow access to your location";
 "Prey needs your location, even in the background, to protect this device. This allows:" = "Prey needs your location, even in the background, to protect this device. This allows:";
 "Real-time tracking" = "Real-time tracking";
-"Instant notifications" = "Instant notifications";
 "Geofence alerts and actions" = "Geofence alerts and actions";
 "First choose *Allow While Using App*. We'll ask for *Always* access later." = "First choose *Allow While Using App*. We'll ask for *Always* access later.";
 "Prey can't protect this device without its location" = "Prey can't protect this device without its location";
@@ -380,7 +380,7 @@
 "Continue without location" = "Continue without location";
 "If you lose this device, you'll be able to find it." = "If you lose this device, you'll be able to find it.";
 "If you lose this device, Prey can't find it. It needs your location at all times." = "If you lose this device, Prey can't find it. It needs your location at all times.";
-"Turn on location" = "Turn on location";
+"Set up location" = "Set up location";
 "Location" = "Location";
 "Always" = "Always";
 "While using the app" = "While using the app";

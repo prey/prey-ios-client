@@ -24,6 +24,10 @@ final class HomeModel: ObservableObject {
         case always, whileUsing, off, notAsked
     }
 
+    enum Field {
+        case email, password, name
+    }
+
     enum BiometricResult {
         case success, cancelled, unavailable
     }
@@ -58,7 +62,11 @@ final class HomeModel: ObservableObject {
     @Published private(set) var isMsp = false
     @Published private(set) var deviceName = ""
     @Published private(set) var busyMessage: String?
-    @Published var passwordFor: Destination?
+    @Published var passwordFor: Destination? {
+        didSet { errors = [:] }
+    }
+    /// What to fix in each field, shown under it until the person edits it.
+    @Published var errors: [Field: String] = [:]
 
     var openSettings: () -> Void = {}
 
@@ -138,10 +146,10 @@ final class HomeModel: ObservableObject {
     func addDevice(email: String, password: String) {
         guard busyMessage == nil else { return }
         let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !isInvalidEmail(email, withPattern: emailRegExp) else {
-            return alert("Enter a valid email address".localized)
-        }
-        guard isLongEnough(password) else { return }
+        errors = [:]
+        errors[.email] = Self.emailError(email)
+        errors[.password] = Self.passwordError(password)
+        guard errors.isEmpty else { return }
 
         busyMessage = "Attaching device...".localized
         services.logIn(email, password) { [weak self] isSuccess in
@@ -198,7 +206,9 @@ final class HomeModel: ObservableObject {
     }
 
     func confirmPassword(_ password: String) {
-        guard busyMessage == nil, let destination = passwordFor, isLongEnough(password) else { return }
+        guard busyMessage == nil, let destination = passwordFor else { return }
+        errors[.password] = Self.passwordError(password)
+        guard errors.isEmpty else { return }
         busyMessage = "Please wait".localized
         services.confirmPassword(password) { [weak self] isSuccess in
             Self.onMain {
@@ -214,7 +224,8 @@ final class HomeModel: ObservableObject {
     func rename(to newName: String) {
         guard busyMessage == nil else { return }
         let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { return alert("Device name cannot be empty".localized) }
+        errors[.name] = name.isEmpty ? "Device name cannot be empty".localized : nil
+        guard errors.isEmpty else { return }
         guard name != deviceName else { return showHome() }
 
         busyMessage = "Please wait".localized
@@ -242,14 +253,20 @@ final class HomeModel: ObservableObject {
     private func show(_ destination: Destination) {
         switch destination {
         case .settings: openSettings()
-        case .rename: screen = .rename
+        case .rename:
+            errors = [:]
+            screen = .rename
         }
     }
 
-    private func isLongEnough(_ password: String) -> Bool {
-        if password.count >= 6 { return true }
-        alert("Password must be at least 6 characters".localized)
-        return false
+    private static func emailError(_ email: String) -> String? {
+        if email.isEmpty { return "Complete this field to continue".localized }
+        return isInvalidEmail(email, withPattern: emailRegExp) ? "Enter a valid email address".localized : nil
+    }
+
+    static func passwordError(_ password: String) -> String? {
+        if password.isEmpty { return "Complete this field to continue".localized }
+        return password.count < 6 ? "Password must be at least 6 characters".localized : nil
     }
 
     private func alert(_ message: String) {

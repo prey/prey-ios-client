@@ -108,7 +108,8 @@
 
 "Device ready" = "Dispositivo protegido";
 
-"Enter a valid email address" = "Ingresa un correo válido.";
+"Complete this field to continue" = "Rellena este campo para continuar";
+"Enter a valid email address" = "Ingresa un correo válido";
 
 "Help" = "Ayuda";
 
@@ -125,7 +126,7 @@
 
 "Password must be at least 6 characters" = "Ingresa al menos 6 caracteres";
 
-"Device name cannot be empty" = "El nombre del dispositivo no puede estar vacío";
+"Device name cannot be empty" = "No puede quedar en blanco";
 
 "Passwords do not match" = "Contraseñas no coinciden";
 
@@ -357,21 +358,20 @@
 "Hide password" = "Ocultar contraseña";
 "Show password" = "Mostrar contraseña";
 "Use this name to quickly identify your device in Prey." = "Usa este nombre para identificar rápidamente tu dispositivo en Prey.";
-"Mobile device safety is essential to data security" = "Proteger tu dispositivo es esencial para asegurar tus datos";
-"Prey helps organizations unify asset management, data protection, and regulatory compliance from a single dashboard." = "Prey ayuda a las organizaciones a centralizar la administración de flotas, la seguridad de los datos y el cumplimiento normativo desde un solo panel.";
-"Always-on, 24/7 device tracking" = "Rastreo siempre activo, 24/7";
-"Keep daily tabs with geofences and review overall device movements to detect trends and ensure safe use across your company's fleet." = "Mantén el control a diario con geocercas y revisa los movimientos del equipo para identificar tendencias y garantizar un uso seguro a lo largo de la flota corporativa";
-"Quick response to security events" = "Respuesta rápida a eventos de seguridad";
-"Protect data and prevent unauthorized access from your remote panel; lock or wipe devices and take immediate action, including suspicious activity detection." = "Protege los datos y evita accesos no autorizados desde tu panel remoto; bloquea o borra dispositivos y toma medidas inmediatas, detectando actividad sospechosa.";
-"Simplify device operations across your organization" = "Simplifica la gestión de dispositivos en tu organización";
-"Automate device actions, create and manage smart device loans and assignments and keep track of users and permissions across your teams and departments." = "Gestiona y automatiza acciones en tus dispositivos. Crea y administra préstamos y asigna equipos. Mantén el seguimiento de permisos de tus personas usuarias.";
-"Audit-ready logs" = "Registros listos para auditoría";
-"Take control with traceable data, automatic logs and customizable roles and users. Face audits with facts and stay compliant." = "Controla tus datos con registros automatizados, y personaliza roles y usuarios. Prepara tus auditorías con información precisa, asegurando el cumplimiento normativo.";
-"Explore Prey’s potential" = "Descubre el potencial de Prey";
+"Lost devices put your data at risk" = "Un dispositivo perdido expone tus datos";
+"Phones and computers go missing, along with what's on them. Prey helps you keep track of them from one place." = "Los teléfonos y computadores se pierden, junto con lo que guardan. Prey te ayuda a seguirles la pista desde un solo lugar.";
+"See where your devices are" = "Mira dónde están tus dispositivos";
+"If you don't know where you left one, check its last known location on a map from any browser." = "Si no sabes dónde dejaste uno, revisa su última ubicación conocida en un mapa desde cualquier navegador.";
+"Act fast if a device goes missing" = "Actúa rápido si pierdes un dispositivo";
+"From another phone or computer, log in to Prey, mark the device as missing, and start looking for it." = "Desde otro teléfono o computador, entra a Prey, marca el dispositivo como perdido y empieza a buscarlo.";
+"Know who has each device" = "Ten claro quién tiene cada dispositivo";
+"It's easy to lose track of what you lend. With some Prey plans, you can record who has each device and until when." = "Es fácil perder la pista de lo que prestas. Con algunos planes de Prey puedes registrar quién tiene cada dispositivo y hasta cuándo.";
+"Know what happened and when" = "Entérate de qué pasó y cuándo";
+"When someone asks what happened with a device, skip the guesswork and check its recent activity in Prey." = "Cuando te pregunten qué pasó con un dispositivo, no tendrás que adivinar: revisa su actividad reciente en Prey.";
+"See how Prey helps" = "Ver cómo ayuda Prey";
 "Allow access to your location" = "Permite el acceso a tu ubicación";
 "Prey needs your location, even in the background, to protect this device. This allows:" = "Prey necesita tu ubicación, incluso en segundo plano, para proteger este dispositivo. Esto permite:";
 "Real-time tracking" = "Rastreo en tiempo real";
-"Instant notifications" = "Notificaciones al instante";
 "Geofence alerts and actions" = "Alertas y acciones de geocercas";
 "First choose *Allow While Using App*. We'll ask for *Always* access later." = "Primero elige *Permitir al usar la app*. Después te pediremos el acceso *Siempre*.";
 "Prey can't protect this device without its location" = "Prey no puede proteger este dispositivo sin su ubicación";
@@ -380,7 +380,7 @@
 "Continue without location" = "Continuar sin ubicación";
 "If you lose this device, you'll be able to find it." = "Si pierdes este dispositivo, podrás encontrarlo.";
 "If you lose this device, Prey can't find it. It needs your location at all times." = "Si pierdes este dispositivo, Prey no podrá encontrarlo. Necesita tu ubicación en todo momento.";
-"Turn on location" = "Activar ubicación";
+"Set up location" = "Configurar ubicación";
 "Location" = "Ubicación";
 "Always" = "Siempre";
 "While using the app" = "Al usar la app";
