@@ -26,12 +26,13 @@ struct IntroView: View {
     let finish: () -> Void
     @State private var current = 0
     @Environment(\.sizeCategory) private var sizeCategory
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         VStack(spacing: Spacing.md) {
             ZStack {
                 PreyLogo()
-                Button(closeLabel, action: finish).buttonStyle(PreyLinkStyle()).frame(maxWidth: .infinity, alignment: .trailing)
+                if !isWide { closeButton.frame(maxWidth: .infinity, alignment: .trailing) }
             }
             .padding(.horizontal, Spacing.lg).padding(.top, Spacing.xs)
             dots
@@ -43,9 +44,21 @@ struct IntroView: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             Button(current == 0 ? "See how Prey helps".localized : "Continue".localized, action: next)
                 .buttonStyle(PreyButtonStyle())
-                .frame(maxWidth: 600)
+                .frame(maxWidth: ScreenWidth.column)
                 .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.sm)
         }
+        // On iPad the slide is one centered block, unless large text needs the whole screen.
+        .frame(maxHeight: isWide && !sizeCategory.isAccessibilityCategory ? 640 : .infinity)
+        .frame(maxHeight: .infinity)
+        .overlay(alignment: .topTrailing) {
+            if isWide { closeButton.padding(.horizontal, Spacing.lg).padding(.top, Spacing.xs) }
+        }
+    }
+
+    private var isWide: Bool { width == .regular }
+
+    private var closeButton: some View {
+        Button(closeLabel, action: finish).buttonStyle(PreyLinkStyle())
     }
 
     private var dots: some View {
@@ -68,11 +81,12 @@ struct IntroView: View {
                     .background(Rings())
                     .accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(Self.slides[index].0).font(.prey(.xl, bold: true)).accessibilityAddTraits(.isHeader)
+            VStack(spacing: Spacing.xs) {
+                Text(Self.slides[index].0).font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
                 Text(Self.slides[index].1).foregroundColor(Color(PreyPalette.secondaryText))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
         }
     }
 
@@ -96,6 +110,7 @@ private struct Rings: View {
 struct LocationPermissionView: View {
     @ObservedObject var model: HomeModel
     @Environment(\.sizeCategory) private var sizeCategory
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         if model.isLocationDenied { denied } else { request }
@@ -103,7 +118,7 @@ struct LocationPermissionView: View {
 
     // App Review 5.1.1: one neutral button before the system prompt, no way to skip it.
     private var request: some View {
-        CenteredColumn {
+        ActionColumn {
             Sonar(size: 128) { IconView(.location, size: 48, isFixed: true).foregroundColor(Color(PreyPalette.primary)) }
             title("Allow access to your location".localized)
             message("Prey needs your location, even in the background, to protect this device. This allows:".localized)
@@ -115,30 +130,30 @@ struct LocationPermissionView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .card()
             steps.multilineTextAlignment(.center)
-        }
-        .pinnedButton {
+        } actions: {
             Button("Continue".localized, action: model.requestLocation).buttonStyle(PreyButtonStyle())
         }
     }
 
     private var denied: some View {
-        CenteredColumn {
-            IconView(.warning, size: 72, isFixed: true).foregroundColor(Color(PreyPalette.danger))
+        ActionColumn {
+            IconBadge(icon: .warning).foregroundColor(Color(PreyPalette.warning))
             title("Prey can't protect this device without its location".localized)
             message("If it's lost, you won't be able to find it. To turn on location, open Settings, tap Location, and choose Always.".localized)
             // Two pinned buttons would hide the explanation with very large text.
-            if sizeCategory.isAccessibilityCategory { skipButton }
-        }
-        .pinnedButton {
+            if !canPinBoth { skipButton }
+        } actions: {
             VStack(spacing: Spacing.xs) {
                 Button("Open Settings".localized) {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 }
                 .buttonStyle(PreyButtonStyle())
-                if !sizeCategory.isAccessibilityCategory { skipButton }
+                if canPinBoth { skipButton }
             }
         }
     }
+
+    private var canPinBoth: Bool { width == .regular || !sizeCategory.isAccessibilityCategory }
 
     private var skipButton: some View {
         Button("Continue without location".localized, action: model.showSignIn).buttonStyle(PreyButtonStyle(isSecondary: true))

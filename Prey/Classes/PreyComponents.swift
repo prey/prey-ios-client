@@ -289,6 +289,12 @@ struct CheckRow: View {
 
 // MARK: - Layout
 
+enum ScreenWidth {
+    static let column: CGFloat = 480
+    /// The system puts 20 points on each side of a form's cards.
+    static let form = column + 40
+}
+
 /// Readable width on iPad, and scrolls when the text or the keyboard needs it.
 struct ScreenColumn<Content: View>: View {
     let spacing: CGFloat
@@ -298,7 +304,7 @@ struct ScreenColumn<Content: View>: View {
         ScrollView {
             VStack(spacing: spacing) { content }
                 .font(.prey(.md))
-                .frame(maxWidth: 480)
+                .frame(maxWidth: ScreenWidth.column)
                 .padding(Spacing.lg)
                 .frame(maxWidth: .infinity)
         }
@@ -321,10 +327,29 @@ struct CenteredColumn<Content: View>: View {
                 VStack(spacing: Spacing.md) { content }
                     .font(.prey(.md))
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 480)
+                    .frame(maxWidth: ScreenWidth.column)
                     .padding(Spacing.lg)
                     .frame(maxWidth: .infinity, minHeight: screen.size.height)
             }
+        }
+    }
+}
+
+/// A `CenteredColumn` with its main action: at the bottom on iPhone, and under the content on iPad,
+/// where the bottom edge is too far from it.
+struct ActionColumn<Content: View, Actions: View>: View {
+    @Environment(\.horizontalSizeClass) private var width
+    @ViewBuilder let content: Content
+    @ViewBuilder let actions: Actions
+
+    var body: some View {
+        if width == .regular {
+            CenteredColumn {
+                content
+                actions.padding(.top, Spacing.md)
+            }
+        } else {
+            CenteredColumn { content }.pinnedButton { actions }
         }
     }
 }
@@ -626,7 +651,7 @@ private struct CardSurface: ViewModifier {
                 .listRowSeparatorTint(Color(PreyPalette.border.resolved(scheme)).opacity(0.5))
         } else {
             content.foregroundColor(Color(PreyPalette.text)).environment(\.colorScheme, scheme)
-                .background(RoundedRectangle(cornerRadius: Radius.md).fill(color))
+                .background(RoundedRectangle(cornerRadius: Radius.sm).fill(color))
         }
     }
 }

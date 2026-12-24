@@ -163,7 +163,7 @@ private struct ActivationView: View {
         CenteredColumn {
             Sonar(isActive: model.isProtected) { PreyMark() }
             Text((model.isProtected ? "All set! Device added" : "Device added").localized)
-                .font(.prey(.xxxl, bold: true)).multilineTextAlignment(.center)
+                .font(.prey(.xxl, bold: true)).multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text(model.protectionText)
                 .foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.center)
@@ -181,8 +181,18 @@ private struct SignInView: View {
     @State private var password = ""
     @FocusState private var focus: HomeModel.Field?
     @Environment(\.sizeCategory) private var sizeCategory
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
+        if width == .regular {
+            // On iPad the form is one centered block with its button inside, unless large text needs the whole screen.
+            form.frame(maxWidth: ScreenWidth.form, maxHeight: sizeCategory.isAccessibilityCategory ? .infinity : 680)
+        } else {
+            form.pinnedButton { mainButton }
+        }
+    }
+
+    private var form: some View {
         PreyForm {
             Section {
                 Picker("Login methods".localized, selection: $method) {
@@ -201,17 +211,21 @@ private struct SignInView: View {
                 .frame(maxWidth: .infinity).padding(.bottom, Spacing.md)
             }
             if method == .email { emailFields } else { qrSteps }
+            if width == .regular {
+                Section { mainButton.listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
+            }
             PreySection {
                 FormRow(icon: .help, title: "What's Prey?".localized, action: model.showWhatsPrey)
             }
             Section { legalLinks.listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
         }
-        .pinnedButton {
-            if method == .email {
-                Button("Add device".localized, action: submit).buttonStyle(PreyButtonStyle())
-            } else {
-                Button("Scan QR code".localized, action: model.scanQRCode).buttonStyle(PreyButtonStyle())
-            }
+    }
+
+    @ViewBuilder private var mainButton: some View {
+        if method == .email {
+            Button("Add device".localized, action: submit).buttonStyle(PreyButtonStyle())
+        } else {
+            Button("Scan QR code".localized, action: model.scanQRCode).buttonStyle(PreyButtonStyle())
         }
     }
 

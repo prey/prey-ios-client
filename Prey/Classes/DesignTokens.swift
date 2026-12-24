@@ -51,6 +51,16 @@ enum FontSize: CGFloat {
     case xl = 20
     case xxl = 24
     case xxxl = 28
+
+    /// Large text grows less in titles, so they leave room for what they introduce.
+    var textStyle: Font.TextStyle {
+        switch self {
+        case .md: return .body
+        case .lg, .xl: return .title3
+        case .xxl: return .title2
+        case .xxxl: return .title
+        }
+    }
 }
 
 /// What each token is for. The light and dark pairs are the ones the web panel uses.
@@ -87,6 +97,6 @@ extension UIColor {
 
 extension Font {
     static func prey(_ size: FontSize, bold: Bool = false) -> Font {
-        .custom(bold ? fontTitilliumBold : fontTitilliumRegular, size: size.rawValue, relativeTo: .body)
+        .custom(bold ? fontTitilliumBold : fontTitilliumRegular, size: size.rawValue, relativeTo: size.textStyle)
     }
 }
