@@ -109,7 +109,7 @@ struct LocationPermissionView: View {
             message("Prey needs your location, even in the background, to protect this device. This allows:".localized)
             VStack(alignment: .leading, spacing: Spacing.md) {
                 benefit(.map, "Real-time tracking".localized)
-                benefit(.geofences, "Geofence alerts and actions".localized)
+                benefit(.document, "Location in missing reports".localized)
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)

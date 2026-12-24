@@ -13,7 +13,7 @@ import SwiftUI
 
 /// Icons from the Prey Design System: https://storybook.preyhq.com/components/Icon
 enum PreyIcon: String, CaseIterable {
-    case billing, check, clock, close, delete, desktop, geofences, help, hide, information, location, map
+    case billing, check, clock, close, delete, desktop, help, hide, information, location, map
     case phone, protection, right, settings, show, success, update, warning
     case lock = "remote-lock"
     // The design system has none for these, so they are Apple's.

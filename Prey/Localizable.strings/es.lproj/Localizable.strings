@@ -372,7 +372,7 @@
 "Allow access to your location" = "Permite el acceso a tu ubicación";
 "Prey needs your location, even in the background, to protect this device. This allows:" = "Prey necesita tu ubicación, incluso en segundo plano, para proteger este dispositivo. Esto permite:";
 "Real-time tracking" = "Rastreo en tiempo real";
-"Geofence alerts and actions" = "Alertas y acciones de geocercas";
+"Location in missing reports" = "Ubicación en los reportes de pérdida";
 "First choose *Allow While Using App*. We'll ask for *Always* access later." = "Primero elige *Permitir al usar la app*. Después te pediremos el acceso *Siempre*.";
 "Prey can't protect this device without its location" = "Prey no puede proteger este dispositivo sin su ubicación";
 "If it's lost, you won't be able to find it. To turn on location, open Settings, tap Location, and choose Always." = "Si se pierde, no podrás encontrarlo. Para activar la ubicación, abre Ajustes, toca Ubicación y elige Siempre.";
