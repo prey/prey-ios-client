@@ -336,7 +336,7 @@ struct SubscriptionView: View {
                 .cardRow()
             } footer: {
                 if let disclosure = content.disclosure {
-                    Text(disclosure).font(.prey(.md)).foregroundColor(Color(PreyPalette.secondaryText)).padding(.top, Spacing.xs)
+                    Text(disclosure).font(.prey(.md)).foregroundColor(Color(PreyPalette.text)).padding(.top, Spacing.xs)
                 }
             }
             PreySection {

@@ -392,8 +392,8 @@ final class HomeModelTests: XCTestCase {
     // MARK: Colors
 
     func testPreyPalette_isReadableInLightAndDark() {
-        let onScreen = [PreyPalette.text, PreyPalette.secondaryText, PreyPalette.link, PreyPalette.success, PreyPalette.danger]
-        for color in [PreyPalette.text, PreyPalette.secondaryText, PreyPalette.link, PreyPalette.success] {
+        let onScreen = [PreyPalette.text, PreyPalette.link, PreyPalette.success, PreyPalette.danger]
+        for color in [PreyPalette.text, PreyPalette.link, PreyPalette.success] {
             XCTAssertGreaterThanOrEqual(contrast(color, PreyPalette.background, .dark), 4.5)
         }
         // Only for the large "Not protected".

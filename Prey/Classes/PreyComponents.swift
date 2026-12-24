@@ -169,7 +169,7 @@ struct PreySection<Content: View>: View {
             content.cardRow()
         } header: {
             if let title = title {
-                Text(title).font(.prey(.md, bold: true)).foregroundColor(Color(PreyPalette.secondaryText)).textCase(nil)
+                Text(title).font(.prey(.md, bold: true)).foregroundColor(Color(PreyPalette.text)).textCase(nil)
             }
         }
     }
@@ -215,7 +215,7 @@ struct FormRow: View {
                         valueText.multilineTextAlignment(.trailing)
                     }
                 }
-                if !detail.isEmpty { Text(detail).foregroundColor(Color(PreyPalette.secondaryText)) }
+                if !detail.isEmpty { Text(detail).foregroundColor(Color(PreyPalette.text)) }
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -231,7 +231,7 @@ struct FormRow: View {
     }
 
     @ViewBuilder private var valueText: some View {
-        if !value.isEmpty { Text(value).foregroundColor(Color(PreyPalette.secondaryText)) }
+        if !value.isEmpty { Text(value).foregroundColor(Color(PreyPalette.text)) }
     }
 }
 
@@ -260,7 +260,7 @@ struct CheckRow: View {
                             status
                         }
                     }
-                    Text(reason).foregroundColor(Color(PreyPalette.secondaryText))
+                    Text(reason).foregroundColor(Color(PreyPalette.text))
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -454,7 +454,7 @@ struct PasswordCard: View {
                 VStack(spacing: Spacing.xs) {
                     IconBadge(icon: icon)
                     Text(title).font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
-                    Text(message).foregroundColor(Color(PreyPalette.secondaryText))
+                    Text(message).foregroundColor(Color(PreyPalette.text))
                 }
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

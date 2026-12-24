@@ -13,9 +13,7 @@ import UIKit
 enum PreyColor {
     static let neutral100 = 0xFFFFFF
     static let neutral200 = 0xF3F5F8
-    static let neutral300 = 0xB2B2B2
     static let neutral500 = 0x718291
-    static let neutral600 = 0x29435A
     static let neutral700 = 0x122F48
     static let neutral800 = 0x1A222C
     static let neutral900 = 0x12171E
@@ -72,7 +70,6 @@ enum PreyPalette {
     // The panel's borders are too faint to show where a field is (3:1 minimum).
     static let border = dynamic(PreyColor.neutral500, PreyColor.neutral500)
     static let text = dynamic(PreyColor.neutral700, PreyColor.neutral100)
-    static let secondaryText = dynamic(PreyColor.neutral600, PreyColor.neutral300)
     static let link = dynamic(PreyColor.blue700, PreyColor.blue400)
     static let primary = dynamic(PreyColor.blue600, PreyColor.blue400)
     static let onPrimary = dynamic(PreyColor.neutral100, PreyColor.neutral900)

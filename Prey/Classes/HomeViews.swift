@@ -128,7 +128,7 @@ private struct StatusView: View {
                     .font(.prey(.xxxl, bold: true)).foregroundColor(statusColor)
                     .lineLimit(1).minimumScaleFactor(0.4).fixedSize(horizontal: false, vertical: true)
                 Text(model.protectionText)
-                    .foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.center)
+                    .foregroundColor(Color(PreyPalette.text)).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
@@ -166,7 +166,7 @@ private struct ActivationView: View {
                 .font(.prey(.xxl, bold: true)).multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text(model.protectionText)
-                .foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.center)
+                .foregroundColor(Color(PreyPalette.text)).multilineTextAlignment(.center)
         }
     }
 }
@@ -314,7 +314,7 @@ private struct RenameView: View {
                     .cardRow()
                 } footer: {
                     Text("Use this name to quickly identify your device in Prey.".localized)
-                        .font(.prey(.md)).foregroundColor(Color(PreyPalette.secondaryText))
+                        .font(.prey(.md)).foregroundColor(Color(PreyPalette.text))
                 }
             }
         }

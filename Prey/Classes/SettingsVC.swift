@@ -144,7 +144,7 @@ struct SettingsView: View {
             }
             Section {
                 Text("Version".localized + " " + appVersion)
-                    .foregroundColor(Color(PreyPalette.secondaryText)).frame(maxWidth: .infinity)
+                    .foregroundColor(Color(PreyPalette.text)).frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
             }
         }
@@ -164,7 +164,7 @@ struct SettingsView: View {
                 .font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
             // Which account this device is in, for people with more than one.
             if let email = PreyConfig.sharedInstance.userEmail, !email.isEmpty {
-                Text(email).foregroundColor(Color(PreyPalette.secondaryText))
+                Text(email).foregroundColor(Color(PreyPalette.text))
             }
         }
         .multilineTextAlignment(.center)

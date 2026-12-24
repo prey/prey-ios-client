@@ -83,7 +83,7 @@ struct IntroView: View {
             }
             VStack(spacing: Spacing.xs) {
                 Text(Self.slides[index].0).font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
-                Text(Self.slides[index].1).foregroundColor(Color(PreyPalette.secondaryText))
+                Text(Self.slides[index].1).foregroundColor(Color(PreyPalette.text))
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
@@ -171,7 +171,7 @@ struct LocationPermissionView: View {
     }
 
     private func message(_ text: String) -> some View {
-        Text(text).foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.center)
+        Text(text).foregroundColor(Color(PreyPalette.text)).multilineTextAlignment(.center)
     }
 
     private func benefit(_ icon: PreyIcon, _ text: String) -> some View {
