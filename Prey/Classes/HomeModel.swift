@@ -41,6 +41,8 @@ final class HomeModel: ObservableObject {
         var requestLocation: () -> Void
         var scanQRCode: () -> Void
         var locationAccess: () -> LocationAccess
+        var isLocationPrecise: () -> Bool
+        var isBackgroundRefreshOn: () -> Bool
         var openSystemSettings: () -> Void
         var checkAuthorization: (@escaping (_ granted: Bool) -> Void) -> Void
         var showAlert: (_ message: String, _ title: String) -> Void
@@ -49,6 +51,8 @@ final class HomeModel: ObservableObject {
     @Published private(set) var screen: Screen
     @Published private(set) var isLocationDenied = false
     @Published private(set) var locationAccess = LocationAccess.notAsked
+    @Published private(set) var isLocationPrecise = false
+    @Published private(set) var isBackgroundRefreshOn = false
     @Published private(set) var isMsp = false
     @Published private(set) var deviceName = ""
     @Published private(set) var busyMessage: String?
@@ -80,6 +84,8 @@ final class HomeModel: ObservableObject {
         deviceName = name.isEmpty ? UIDevice.current.name : name
         isMsp = config.isMsp
         locationAccess = services.locationAccess()
+        isLocationPrecise = [.always, .whileUsing].contains(locationAccess) && services.isLocationPrecise()
+        isBackgroundRefreshOn = services.isBackgroundRefreshOn()
     }
 
     /// Call it once the screen can present the system prompts.
@@ -164,6 +170,10 @@ final class HomeModel: ObservableObject {
     func fixLocation() {
         // iOS shows its prompt only once; after that, only the Settings app can change it.
         if locationAccess == .notAsked { services.requestLocation() } else { services.openSystemSettings() }
+    }
+
+    func openSystemSettings() {
+        services.openSystemSettings()
     }
 
     func open(_ destination: Destination) {
@@ -259,6 +269,8 @@ extension HomeModel.Services {
             HomeVC.current?.present(scanner, animated: true)
         },
         locationAccess: { DeviceAuth.sharedInstance.locationAccess },
+        isLocationPrecise: { DeviceAuth.sharedInstance.authLocation.accuracyAuthorization == .fullAccuracy },
+        isBackgroundRefreshOn: { DeviceAuth.sharedInstance.checkBackgroundRefreshStatus() },
         openSystemSettings: {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         },

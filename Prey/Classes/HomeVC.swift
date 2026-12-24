@@ -13,6 +13,7 @@ import UIKit
 final class HomeVC: UIHostingController<HomeView> {
     let model: HomeModel
     private var screenChanges: AnyCancellable?
+    private var returnsToApp: AnyCancellable?
 
     init(model: HomeModel = HomeModel()) {
         self.model = model
@@ -30,6 +31,9 @@ final class HomeVC: UIHostingController<HomeView> {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = PreyPalette.background
+        // The permissions change in the Settings app.
+        returnsToApp = NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
+            .sink { [weak self] _ in self?.model.refresh() }
         screenChanges = model.$screen.dropFirst().removeDuplicates { $0 == $1 }.sink { _ in
             // VoiceOver would stay on an element that no longer exists.
             DispatchQueue.main.async { UIAccessibility.post(notification: .screenChanged, argument: nil) }

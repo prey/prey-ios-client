@@ -58,6 +58,14 @@ struct IconView: View {
 /// The faint grid behind every Prey screen.
 struct PreyBackground: View {
     var body: some View {
+        PreyGrid(lineOpacity: 0.1).background(Color(PreyPalette.background)).ignoresSafeArea()
+    }
+}
+
+private struct PreyGrid: View {
+    let lineOpacity: Double
+
+    var body: some View {
         GeometryReader { area in
             Path { path in
                 for x in stride(from: 0, through: area.size.width, by: 20) {
@@ -69,10 +77,8 @@ struct PreyBackground: View {
                     path.addLine(to: CGPoint(x: area.size.width, y: y))
                 }
             }
-            .stroke(Color(PreyPalette.primary).opacity(0.1), lineWidth: 1)
+            .stroke(Color(PreyPalette.primary).opacity(lineOpacity), lineWidth: 1)
         }
-        .background(Color(PreyPalette.background))
-        .ignoresSafeArea()
         .accessibilityHidden(true)
     }
 }
@@ -118,13 +124,29 @@ struct Sonar<Content: View>: View {
             }
             content
         }
-        .frame(width: size, height: isActive ? size : 112)
+        .frame(width: size, height: isActive ? size : size * 0.56)
+    }
+}
+
+/// An icon inside still rings, for screens where nothing is being watched.
+struct IconBadge: View {
+    let icon: PreyIcon
+
+    var body: some View {
+        IconView(icon, size: 24, isFixed: true)
+            .frame(width: 56, height: 56)
+            .background(Circle().fill(Color(PreyPalette.primary).opacity(0.2)))
+            .overlay(Circle().stroke(Color(PreyPalette.primary), lineWidth: 1))
+            .padding(Spacing.xs)
+            .overlay(Circle().stroke(Color(PreyPalette.primary).opacity(0.4), lineWidth: 1))
     }
 }
 
 struct PreyMark: View {
+    var size: CGFloat = 88
+
     var body: some View {
-        Image("PreyMark").resizable().scaledToFit().frame(width: 88, height: 88).accessibilityHidden(true)
+        Image("PreyMark").resizable().scaledToFit().frame(width: size, height: size).accessibilityHidden(true)
     }
 }
 
@@ -203,6 +225,58 @@ struct FormRow: View {
         if !value.isEmpty {
             if !sizeCategory.isAccessibilityCategory { Spacer(minLength: Spacing.xs) }
             Text(value).foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.trailing)
+        }
+    }
+}
+
+/// Something Prey needs from the phone: what it's for, and whether it's on.
+struct CheckRow: View {
+    @Environment(\.sizeCategory) private var sizeCategory
+    let icon: PreyIcon
+    let title: String
+    let reason: String
+    let value: String
+    let isOK: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: .top, spacing: Spacing.sm) {
+                IconView(icon).foregroundColor(Color(PreyPalette.link)).padding(.top, 3)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    if sizeCategory.isAccessibilityCategory {
+                        heading
+                        status
+                    } else {
+                        HStack(alignment: .top, spacing: Spacing.xs) {
+                            heading
+                            Spacer(minLength: 0)
+                            status
+                        }
+                    }
+                    Text(reason).foregroundColor(Color(PreyPalette.secondaryText))
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, Spacing.xs)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue("\(value), \(isOK ? "Correct".localized : "Needs attention".localized)")
+        .accessibilityHint(reason)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var heading: some View {
+        Text(title).font(.prey(.md, bold: true)).foregroundColor(Color(PreyPalette.text))
+    }
+
+    private var status: some View {
+        HStack(alignment: .top, spacing: Spacing.xs) {
+            Text(value).foregroundColor(Color(PreyPalette.text))
+            IconView(isOK ? .success : .warning)
+                .foregroundColor(Color(isOK ? PreyPalette.success : PreyPalette.warning)).padding(.top, 3)
         }
     }
 }
@@ -421,7 +495,27 @@ extension View {
         if #available(iOS 17, *) { listSectionSpacing(Spacing.md) } else { self }
     }
 
-    @ViewBuilder func halfHeight() -> some View {
-        if #available(iOS 16, *) { presentationDetents([.medium, .large]) } else { self }
+    /// Navy with the grid, in both themes.
+    func heroSurface() -> some View {
+        foregroundColor(Color(PreyPalette.text))
+            .background(PreyGrid(lineOpacity: 0.15).background(Color(PreyPalette.hero)))
+            .environment(\.colorScheme, .dark)
+    }
+
+    func sheetHeight(_ height: CGFloat) -> some View {
+        modifier(SheetHeight(height: height))
+    }
+}
+
+/// As tall as its content, so there is nothing to drag.
+private struct SheetHeight: ViewModifier {
+    let height: CGFloat
+
+    func body(content: Content) -> some View {
+        if #available(iOS 16, *) {
+            content.presentationDetents([.height(max(height, 1))]).presentationDragIndicator(.hidden)
+        } else {
+            content
+        }
     }
 }

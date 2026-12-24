@@ -224,6 +224,39 @@ final class HomeModelTests: XCTestCase {
         XCTAssertNil(model.busyMessage)
     }
 
+    func testProtectionChecks_followThePhone_butOnlyAlwaysDecidesProtected() {
+        var isOn = true
+        let model = makeModel {
+            $0.isLocationPrecise = { isOn }
+            $0.isBackgroundRefreshOn = { isOn }
+        }
+        XCTAssertTrue(model.isLocationPrecise)
+        XCTAssertTrue(model.isBackgroundRefreshOn)
+
+        isOn = false
+        model.refresh()
+
+        XCTAssertFalse(model.isLocationPrecise)
+        XCTAssertFalse(model.isBackgroundRefreshOn)
+        XCTAssertTrue(model.isProtected)
+    }
+
+    func testPreciseLocation_withoutLocation_isOff() {
+        let model = makeModel { $0.locationAccess = { .off } }
+        XCTAssertFalse(model.isLocationPrecise)
+    }
+
+    func testHomeVC_backFromTheSettingsApp_updatesTheChecks() {
+        var isOn = false
+        let home = HomeVC(model: makeModel { $0.isBackgroundRefreshOn = { isOn } })
+        home.loadViewIfNeeded()
+
+        isOn = true
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+
+        XCTAssertTrue(home.model.isBackgroundRefreshOn)
+    }
+
     func testFixLocation_asksTheFirstTime_andOpensSettingsAfterThat() {
         makeModel { $0.locationAccess = { .notAsked } }.fixLocation()
         XCTAssertEqual(calls, ["request"])
@@ -285,6 +318,11 @@ final class HomeModelTests: XCTestCase {
 
     func testPreyPalette_isReadableInLightAndDark() {
         let onScreen = [PreyPalette.text, PreyPalette.secondaryText, PreyPalette.link, PreyPalette.success, PreyPalette.danger]
+        for color in [PreyPalette.text, PreyPalette.secondaryText, PreyPalette.success] {
+            XCTAssertGreaterThanOrEqual(contrast(color, PreyPalette.hero, .dark), 4.5)
+        }
+        // Only for the large "Not protected".
+        XCTAssertGreaterThanOrEqual(contrast(PreyPalette.danger, PreyPalette.hero, .dark), 3)
         for style in [UIUserInterfaceStyle.light, .dark] {
             for surface in [PreyPalette.background, PreyPalette.card] {
                 for color in onScreen {
@@ -322,6 +360,8 @@ final class HomeModelTests: XCTestCase {
             requestLocation: { self.calls.append("request") },
             scanQRCode: { self.calls.append("scan") },
             locationAccess: { .always },
+            isLocationPrecise: { true },
+            isBackgroundRefreshOn: { true },
             openSystemSettings: { self.calls.append("settings") },
             checkAuthorization: { self.calls.append("check"); $0(true) },
             showAlert: { message, _ in self.alerts.append(message) }

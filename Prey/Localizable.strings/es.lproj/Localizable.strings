@@ -354,7 +354,6 @@
 "What's Prey?" = "¿Qué es Prey?";
 "Add device" = "Agregar dispositivo";
 "Scan QR code" = "Escanear código QR";
-"Enter your password" = "Ingresa tu contraseña";
 "Hide password" = "Ocultar contraseña";
 "Show password" = "Mostrar contraseña";
 "Use this name to quickly identify your device in Prey." = "Usa este nombre para identificar rápidamente tu dispositivo en Prey.";
@@ -395,3 +394,19 @@
 "Save" = "Guardar";
 "Clear text" = "Borrar texto";
 "Device name" = "Nombre del dispositivo";
+"What Prey needs" = "Lo que Prey necesita";
+"Finds it even when the app is closed" = "Lo encuentra aunque la app esté cerrada";
+"Use Always to find it with the app closed" = "Usa Siempre para ubicarlo con la app cerrada";
+"Precise location" = "Ubicación exacta";
+"Shows the exact spot, not just the area" = "Muestra el punto exacto, no solo la zona";
+"Background refresh" = "Actualización en segundo plano";
+"Lets Prey check in when you're not using it" = "Prey se conecta aunque no uses la app";
+"On" = "Activada";
+"This device" = "Este dispositivo";
+"If you lose it" = "Si lo pierdes";
+"From another phone or computer, go to panel.preyproject.com to see where it is." = "Desde otro teléfono o computador, entra a panel.preyproject.com para ver dónde está.";
+"Correct" = "Correcto";
+"Needs attention" = "Requiere atención";
+"Confirm it's you" = "Confirma que eres tú";
+"Enter your Prey password to open Settings." = "Ingresa tu contraseña de Prey para abrir Ajustes.";
+"Enter your Prey password to change the name." = "Ingresa tu contraseña de Prey para cambiar el nombre.";

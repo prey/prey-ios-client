@@ -18,8 +18,8 @@ struct HomeView: View {
         }
         .foregroundColor(Color(PreyPalette.text))
         .busy(model.busyMessage)
-        .sheet(item: $model.passwordFor) { _ in
-            PasswordView(model: model).preferredColorScheme(Self.chosenScheme)
+        .sheet(item: $model.passwordFor) { destination in
+            PasswordView(model: model, destination: destination).preferredColorScheme(Self.chosenScheme)
         }
     }
 
@@ -61,27 +61,70 @@ private extension HomeModel {
 
 private struct StatusView: View {
     @ObservedObject var model: HomeModel
+    @Environment(\.sizeCategory) private var sizeCategory
 
     var body: some View {
-        PreyForm {
-            Section { status.listRowBackground(Color.clear).listRowSeparator(.hidden) }
-            PreySection {
-                // The account administrator manages these devices, not the person using them.
-                FormRow(icon: .phone, title: "Name".localized, value: model.deviceName,
-                        action: model.isMsp ? nil : { model.open(.rename) })
-                FormRow(icon: .location, title: "Location".localized, value: locationText, action: model.fixLocation)
-                if !model.isMsp {
-                    FormRow(icon: .settings, title: "Settings".localized) { model.open(.settings) }
+        GeometryReader { area in
+            // A landscape iPad has room for both side by side, unless the text is very large.
+            if area.size.width >= 1000 && !sizeCategory.isAccessibilityCategory {
+                HStack(spacing: 0) {
+                    status(pulse: 320).frame(maxHeight: .infinity).heroSurface().ignoresSafeArea()
+                    PreyForm { details }
+                }
+            } else {
+                PreyForm {
+                    Section {
+                        status(pulse: area.size.width >= 700 ? 280 : 160)
+                            .heroSurface()
+                            .clipShape(RoundedRectangle(cornerRadius: Radius.md))
+                            .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    }
+                    details
                 }
             }
         }
     }
 
-    private var status: some View {
+    @ViewBuilder private var details: some View {
+        PreySection(title: "What Prey needs".localized) {
+            CheckRow(icon: .location, title: "Location".localized,
+                     reason: model.isProtected
+                         ? "Finds it even when the app is closed".localized
+                         : "Use Always to find it with the app closed".localized,
+                     value: locationText, isOK: model.isProtected, action: model.fixLocation)
+            CheckRow(icon: .map, title: "Precise location".localized,
+                     reason: "Shows the exact spot, not just the area".localized,
+                     value: onOrOff(model.isLocationPrecise), isOK: model.isLocationPrecise, action: model.fixLocation)
+            CheckRow(icon: .clock, title: "Background refresh".localized,
+                     reason: "Lets Prey check in when you're not using it".localized,
+                     value: onOrOff(model.isBackgroundRefreshOn), isOK: model.isBackgroundRefreshOn,
+                     action: model.openSystemSettings)
+        }
+        PreySection(title: "This device".localized) {
+            // The account administrator manages these devices, not the person using them.
+            FormRow(icon: .phone, title: "Name".localized, value: model.deviceName,
+                    action: model.isMsp ? nil : { model.open(.rename) })
+            if !model.isMsp {
+                FormRow(icon: .settings, title: "Settings".localized) { model.open(.settings) }
+            }
+        }
+        if model.isProtected && !model.isMsp {
+            PreySection(title: "If you lose it".localized) {
+                FormRow(icon: .desktop, title: "From another phone or computer, go to panel.preyproject.com to see where it is.".localized)
+                    .padding(.vertical, Spacing.xs)
+            }
+        }
+    }
+
+    private func onOrOff(_ isOn: Bool) -> String {
+        isOn ? "On".localized : "Off".localized
+    }
+
+    private func status(pulse: CGFloat) -> some View {
         VStack(spacing: Spacing.md) {
             VStack(spacing: Spacing.xs) {
                 // The pulse means Prey is watching, so it stops when the device isn't protected.
-                Sonar(isActive: model.isProtected) { PreyMark() }
+                Sonar(isActive: model.isProtected, size: pulse) { PreyMark(size: pulse * 0.44) }
                 Text(model.isProtected ? "protected".localized : "unprotected".localized)
                     .font(.prey(.xxxl, bold: true)).foregroundColor(statusColor)
                     .lineLimit(1).minimumScaleFactor(0.4)
@@ -94,8 +137,10 @@ private struct StatusView: View {
                 Button("Turn on location".localized, action: model.fixLocation).buttonStyle(PreyButtonStyle())
             }
         }
+        .font(.prey(.md))
+        .frame(maxWidth: 400)
+        .padding(Spacing.lg)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, Spacing.md)
     }
 
     private var statusColor: Color {
@@ -265,27 +310,55 @@ private struct RenameView: View {
 
 private struct PasswordView: View {
     @ObservedObject var model: HomeModel
+    let destination: HomeModel.Destination
     @State private var password = ""
+    @State private var height: CGFloat = 400
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        ZStack {
-            Color(PreyPalette.card).ignoresSafeArea()
-            ScreenColumn(spacing: Spacing.lg) {
-                LabeledField(label: "Enter your password".localized) {
-                    PasswordField(label: "Enter your password".localized, text: $password, submitLabel: .continue, submit: submit)
-                        .focused($isFocused)
+        ScrollView {
+            VStack(spacing: 0) {
+                VStack(spacing: Spacing.xs) {
+                    IconBadge(icon: .lock)
+                    Text("Confirm it's you".localized).font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
+                    Text(reason).foregroundColor(Color(PreyPalette.secondaryText))
                 }
-                ButtonPair(cancel: { model.passwordFor = nil }, title: "Continue".localized, action: submit)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(Spacing.md)
+                .frame(maxWidth: .infinity)
+                .heroSurface()
+                VStack(spacing: Spacing.md) {
+                    LabeledField(label: "Password".localized) {
+                        PasswordField(label: "Password".localized, text: $password, submitLabel: .continue, submit: submit)
+                            .focused($isFocused)
+                    }
+                    ButtonPair(cancel: { model.passwordFor = nil }, title: "Continue".localized, action: submit)
+                }
+                .padding(Spacing.lg)
             }
+            .font(.prey(.md))
+            .background(GeometryReader { content in
+                Color.clear
+                    .onAppear { height = content.size.height }
+                    .onChange(of: content.size.height) { height = $0 }
+            })
         }
+        .background(Color(PreyPalette.card).ignoresSafeArea())
         .foregroundColor(Color(PreyPalette.text))
         .busy(model.busyMessage)
-        .halfHeight()
+        .sheetHeight(height)
         // The sheet drops a focus that is set before its animation ends.
         .task {
             try? await Task.sleep(nanoseconds: 600_000_000)
             isFocused = true
+        }
+    }
+
+    private var reason: String {
+        switch destination {
+        case .settings: return "Enter your Prey password to open Settings.".localized
+        case .rename: return "Enter your Prey password to change the name.".localized
         }
     }
 

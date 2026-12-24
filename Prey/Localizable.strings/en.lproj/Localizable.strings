@@ -354,7 +354,6 @@
 "What's Prey?" = "What's Prey?";
 "Add device" = "Add device";
 "Scan QR code" = "Scan QR code";
-"Enter your password" = "Enter your password";
 "Hide password" = "Hide password";
 "Show password" = "Show password";
 "Use this name to quickly identify your device in Prey." = "Use this name to quickly identify your device in Prey.";
@@ -395,3 +394,19 @@
 "Save" = "Save";
 "Clear text" = "Clear text";
 "Device name" = "Device name";
+"What Prey needs" = "What Prey needs";
+"Finds it even when the app is closed" = "Finds it even when the app is closed";
+"Use Always to find it with the app closed" = "Use Always to find it with the app closed";
+"Precise location" = "Precise location";
+"Shows the exact spot, not just the area" = "Shows the exact spot, not just the area";
+"Background refresh" = "Background refresh";
+"Lets Prey check in when you're not using it" = "Lets Prey check in when you're not using it";
+"On" = "On";
+"This device" = "This device";
+"If you lose it" = "If you lose it";
+"From another phone or computer, go to panel.preyproject.com to see where it is." = "From another phone or computer, go to panel.preyproject.com to see where it is.";
+"Correct" = "OK";
+"Needs attention" = "Needs attention";
+"Confirm it's you" = "Confirm it's you";
+"Enter your Prey password to open Settings." = "Enter your Prey password to open Settings.";
+"Enter your Prey password to change the name." = "Enter your Prey password to change the name.";

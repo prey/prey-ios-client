@@ -60,6 +60,8 @@ enum FontSize: CGFloat {
 enum PreyPalette {
     static let background = dynamic(PreyColor.neutral200, PreyColor.neutral900)
     static let card = dynamic(PreyColor.neutral100, PreyColor.neutral800)
+    /// Brand surface, the same in both themes. Show its content with the dark color scheme.
+    static let hero = dynamic(PreyColor.neutral700, PreyColor.neutral700)
     static let field = dynamic(PreyColor.neutral100, PreyColor.neutral900)
     // The panel's dark border is too faint to show where a field is (3:1 minimum).
     static let border = dynamic(PreyColor.neutral400, PreyColor.neutral500)
