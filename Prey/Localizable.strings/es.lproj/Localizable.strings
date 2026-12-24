@@ -93,7 +93,7 @@
 
 "Congratulations! You have successfully associated this iOS device with your Prey account." = "¡Felicitaciones! ¡Tu dispositivo ha sido registrado bajo tu cuenta Prey. Desde ahora puedes monitorearlo remotamente desde preyproject.com.\nDescansa tranquilo!";
 
-"Couldn't add your device" = "No pudimos agregar tu dispositivo.";
+"Couldn't add your device" = "No pudimos agregar este dispositivo";
 
 "Invalid Credentials" = "Intenta nuevamente.";
 
@@ -123,7 +123,7 @@
 
 "OK" = "OK";
 
-"Password must be at least 6 characters" = "Contraseña debe tener al menos 6 caracteres";
+"Password must be at least 6 characters" = "Ingresa al menos 6 caracteres";
 
 "Device name cannot be empty" = "El nombre del dispositivo no puede estar vacío";
 
@@ -221,7 +221,7 @@
 
 "Protect your devices from theft" = "Protege tus equipos del robo";
 
-"Enable Camera" = "Habilita la cámara";
+"Enable Camera" = "Permite el acceso a la cámara";
 
 "Enable Location" = "Permite acceso a Ubicación";
 
@@ -334,7 +334,7 @@
 "Prey uses the device's camera only to scan the QR code and add the device." = "Prey usa la cámara solo para escanear el código QR y agregar el dispositivo.";
 "The scanned QR code is invalid" = "Este código QR no es válido. Escanea el que aparece en tu Panel de Prey.";
 "Dark Mode" = "Modo oscuro";
-"Authenticate to access Prey settings" = "Confirma tu identidad para abrir los ajustes de Prey";
+"Authenticate to access Prey settings" = "Confirma que eres tú para continuar";
 "Couldn't rename your device. Please try again." = "No pudimos cambiar el nombre del dispositivo. Inténtalo de nuevo.";
 "Location permission is denied. Please enable 'Always' in Settings for full protection." = "Prey no puede proteger este dispositivo sin su ubicación. Abre Ajustes, toca Ubicación y elige Siempre.";
 "The camera isn't available." = "La cámara no está disponible.";
@@ -346,6 +346,7 @@
 "Email" = "Correo";
 "Password" = "Contraseña";
 "Cookies" = "Cookies";
+"Device added" = "Dispositivo agregado";
 "All set! Device added" = "¡Listo! Dispositivo agregado";
 "Add this device to your Prey account" = "Agrega este dispositivo a tu cuenta de Prey";
 "Login methods" = "Métodos de inicio de sesión";
@@ -399,7 +400,7 @@
 "Precise location" = "Ubicación exacta";
 "Shows the exact spot, not just the area" = "Muestra el punto exacto, no solo la zona";
 "Background refresh" = "Actualización en segundo plano";
-"Lets Prey check in when you're not using it" = "Prey se conecta aunque no uses la app";
+"Lets Prey check in when you're not using it" = "Permite que Prey se conecte cuando no usas la app";
 "On" = "Activada";
 "This device" = "Este dispositivo";
 "If you lose it" = "Si lo pierdes";

@@ -14,7 +14,6 @@ enum PreyColor {
     static let neutral100 = 0xFFFFFF
     static let neutral200 = 0xF3F5F8
     static let neutral300 = 0xB2B2B2
-    static let neutral400 = 0x969CAB
     static let neutral500 = 0x718291
     static let neutral600 = 0x29435A
     static let neutral700 = 0x122F48
@@ -60,8 +59,8 @@ enum PreyPalette {
     static let background = dynamic(PreyColor.neutral700, PreyColor.neutral700)
     static let card = dynamic(PreyColor.neutral100, PreyColor.neutral800)
     static let field = dynamic(PreyColor.neutral100, PreyColor.neutral900)
-    // The panel's dark border is too faint to show where a field is (3:1 minimum).
-    static let border = dynamic(PreyColor.neutral400, PreyColor.neutral500)
+    // The panel's borders are too faint to show where a field is (3:1 minimum).
+    static let border = dynamic(PreyColor.neutral500, PreyColor.neutral500)
     static let text = dynamic(PreyColor.neutral700, PreyColor.neutral100)
     static let secondaryText = dynamic(PreyColor.neutral600, PreyColor.neutral300)
     static let link = dynamic(PreyColor.blue700, PreyColor.blue400)

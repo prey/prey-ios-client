@@ -11,39 +11,19 @@ import UIKit
 
 /// Sells Prey Starter. App Review 3.1.2 requires the price, period, renewal terms,
 /// Terms and Privacy links and a restore option on this screen.
-class SubscriptionVC: UIViewController {
-    /// Only `.offer` sells, so nobody who can't buy sees a price or payment terms.
-    enum State {
-        case loading
-        case offer(price: String)
-        case unavailable
-        case pending
-        case activating
-        case active
-        case paidElsewhere
-        case linkedToAnotherAccount
-        case chargedWithoutActivation
-    }
-
-    private let hero = UIStackView()
-    private let card = UIStackView()
-    private let actions = UIStackView()
-    private let footer = UIStackView()
+final class SubscriptionVC: UIHostingController<SubscriptionView> {
     private let spinner = UIActivityIndicatorView(style: .medium)
-    private let loader = UIStackView()
-    private weak var legalLinksStack: UIStackView?
-
     private var product: Product?
-    private var buttons: [UIButton] = []
     private var isBusy = false
 
     // MARK: Init
 
     init() {
-        super.init(nibName: nil, bundle: nil)
+        super.init(rootView: SubscriptionView())
         if !PreyConfig.sharedInstance.isSystemDarkMode {
             overrideUserInterfaceStyle = PreyConfig.sharedInstance.isDarkMode ? .dark : .light
         }
+        rootView.perform = { [weak self] in self?.perform($0) }
     }
 
     @available(*, unavailable)
@@ -55,93 +35,10 @@ class SubscriptionVC: UIViewController {
         super.viewDidLoad()
         title = "Subscription".localized
         view.backgroundColor = PreyPalette.background
-        let grid = UIHostingController(rootView: PreyBackground())
-        addChild(grid)
-        grid.view.frame = view.bounds
-        grid.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.addSubview(grid.view)
-        grid.didMove(toParent: self)
         spinner.color = PreyPalette.text.resolved(.dark)
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
-        buildLayout()
-        render(.loading)
         Task { await refresh() }
         NotificationCenter.default.addObserver(self, selector: #selector(purchaseDidChange), name: StoreManager.didChange, object: nil)
-    }
-
-    // MARK: Layout
-
-    private func buildLayout() {
-        let scrollView = UIScrollView()
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(scrollView)
-
-        for (stack, spacing) in [(hero, 8), (card, 16), (actions, 8), (footer, 8)] as [(UIStackView, CGFloat)] {
-            stack.axis = .vertical
-            stack.spacing = spacing
-        }
-        hero.alignment = .center
-        card.isLayoutMarginsRelativeArrangement = true
-        card.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24)
-        card.layer.cornerRadius = 16
-        card.backgroundColor = PreyPalette.card
-
-        let column = UIStackView(arrangedSubviews: [hero, card, actions, footer])
-        // It sits on the navy background, except for the card.
-        column.overrideUserInterfaceStyle = .dark
-        column.axis = .vertical
-        column.spacing = 24
-        column.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.addSubview(column)
-
-        let fullWidth = column.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -32)
-        // Above the labels' compression resistance; otherwise long texts push the card off the screen.
-        fullWidth.priority = UILayoutPriority(999)
-        NSLayoutConstraint.activate([
-            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            column.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 24),
-            column.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
-            column.centerXAnchor.constraint(equalTo: scrollView.frameLayoutGuide.centerXAnchor),
-            column.widthAnchor.constraint(lessThanOrEqualToConstant: 480),
-            fullWidth
-        ])
-        buildLoader()
-    }
-
-    private func buildLoader() {
-        let indicator = UIActivityIndicatorView(style: .large)
-        indicator.color = PreyPalette.text
-        indicator.startAnimating()
-        let text = label("Loading subscription...".localized)
-        text.textAlignment = .center
-        loader.addArrangedSubview(indicator)
-        loader.addArrangedSubview(text)
-        loader.axis = .vertical
-        loader.spacing = 16
-        loader.overrideUserInterfaceStyle = .dark
-        loader.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(loader)
-        NSLayoutConstraint.activate([
-            loader.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor),
-            loader.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            loader.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24)
-        ])
-    }
-
-    override func viewWillLayoutSubviews() {
-        super.viewWillLayoutSubviews()
-        let isLarge = view.traitCollection.preferredContentSizeCategory.isAccessibilityCategory
-        legalLinksStack?.axis = isLarge ? .vertical : .horizontal
-        legalLinksStack?.spacing = isLarge ? 0 : 24
-        card.overrideUserInterfaceStyle = view.traitCollection.userInterfaceStyle
-    }
-
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        view.setNeedsLayout()
     }
 
     // MARK: State
@@ -158,7 +55,7 @@ class SubscriptionVC: UIViewController {
         await render(currentState(after: known))
     }
 
-    private func currentState(after known: StoreManager.PurchaseOutcome?) async -> State {
+    private func currentState(after known: StoreManager.PurchaseOutcome?) async -> SubscriptionState {
         var outcome = known
         if outcome == nil { outcome = await StoreManager.shared.status() }
         switch outcome {
@@ -175,98 +72,50 @@ class SubscriptionVC: UIViewController {
         return .offer(price: String(format: "%@ per year".localized, product.displayPrice))
     }
 
-    func render(_ state: State) {
-        let stacks = [hero, card, actions, footer]
-        stacks.flatMap(\.arrangedSubviews).forEach { $0.removeFromSuperview() }
-        buttons = []
-        loader.isHidden = true
-
-        switch state {
-        case .loading:
-            loader.isHidden = false
-        case let .offer(price):
-            showHero(.protection, "Prey Starter", "Renews every year. Cancel anytime.", price: price)
-            add(benefits(), to: card)
-            add([filledButton("Subscribe", #selector(subscribe)), restoreButton()], to: actions)
-            add([label(disclosure, color: PreyPalette.secondaryText)], to: footer)
-        case .unavailable:
-            showHero(.protection, "Prey Starter", "We couldn't load the price. Check your connection and try again.")
-            add(benefits(), to: card)
-            add([filledButton("Try again", #selector(retry)), restoreButton()], to: actions)
-        case .pending:
-            showHero(.clock, "Purchase pending", "We'll activate Prey Starter as soon as the purchase is approved.")
-            add([restoreButton()], to: actions)
-        case .activating:
-            showHero(.clock, "Payment received",
-                     "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.")
-            add([supportButton(), restoreButton()], to: actions)
-        case .active:
-            showHero(.success, color: PreyPalette.success, "Prey Starter", "Your Prey Starter subscription is active.")
-            add([filledButton("Manage subscription", #selector(manageSubscription)), restoreButton()], to: actions)
-        case .paidElsewhere:
-            showHero(.success, color: PreyPalette.success, "You already have a paid plan",
-                     "You don't need to buy Prey Starter for this account.")
-        case .linkedToAnotherAccount:
-            showRefusal(.linkedToAnotherAccount)
-            add([supportButton(), manageLink(), restoreButton()], to: actions)
-        case .chargedWithoutActivation:
-            showRefusal(.accountAlreadyPaid)
-            add([filledButton("Request a refund", #selector(requestRefund)), manageLink(), supportButton(), restoreButton()], to: actions)
-        }
-        if loader.isHidden { add([legalLinks()], to: footer) }
-        stacks.forEach { $0.isHidden = $0.arrangedSubviews.isEmpty }
-        buttons.forEach { $0.isEnabled = !isBusy }
-        view.setNeedsLayout()
-    }
-
-    private var disclosure: String {
-        // swiftlint:disable:next line_length
-        "Payment is charged to your Apple ID when you confirm. The subscription renews automatically every year at the same price unless you turn it off at least 24 hours before the current period ends. You can manage or cancel it anytime in your App Store account settings.".localized
-    }
-
-    private func rejectionText(_ outcome: StoreManager.PurchaseOutcome?) -> (title: String, message: String)? {
-        switch outcome {
-        case .linkedToAnotherAccount:
-            return ("This subscription is on another account",
-                    "This Apple ID's subscription belongs to another Prey account. To use it here, delete this device in Settings and add it again with that account.")
-        case .accountAlreadyPaid:
-            return ("We didn't activate Prey Starter",
-                    "Apple charged you, but your account already has a paid plan. Request a refund and cancel the renewal so you aren't charged again.")
-        default:
-            return nil
-        }
+    func render(_ state: SubscriptionState) {
+        rootView.state = state
     }
 
     private func setBusy(_ busy: Bool) {
         isBusy = busy
-        if busy, loader.isHidden {
-            spinner.startAnimating()
-        } else {
-            spinner.stopAnimating()
-        }
-        buttons.forEach { $0.isEnabled = !busy }
+        rootView.isBusy = busy
+        // While loading, the screen has its own loader.
+        if busy, rootView.state.content != nil { spinner.startAnimating() } else { spinner.stopAnimating() }
     }
 
     // MARK: Actions
 
-    @objc private func subscribe() {
+    private func perform(_ action: SubscriptionAction) {
+        switch action {
+        case .subscribe: subscribe()
+        case .retry: retry()
+        case .manage: manageSubscription()
+        case .refund: requestRefund()
+        case .restore: restorePurchases()
+        case .support: contactSupport()
+        case .terms: showLegalPage(.terms)
+        case .privacy: showLegalPage(.privacy)
+        }
+    }
+
+    private func subscribe() {
         guard let product = product else { return }
         run {
             let outcome = try await StoreManager.shared.purchase(product)
             guard outcome != .cancelled else { return }
             await self.refresh(after: outcome)
-            // The card itself explains every other outcome.
+            // The screen itself explains every other outcome.
             if outcome == .activated {
                 self.showAlert("You're all set".localized, "Prey Starter is now active on your account.".localized)
             }
         }
     }
 
-    @objc private func restorePurchases() {
+    private func restorePurchases() {
         run {
             let outcome = try await StoreManager.shared.restore()
             await self.refresh(after: outcome)
-            if let text = self.rejectionText(outcome) {
+            if let text = outcome?.refusal {
                 self.showAlert(text.title.localized, text.message.localized)
             } else if outcome == .activated {
                 self.showAlert("Purchases restored".localized, "Prey Starter is active on your account.".localized)
@@ -278,7 +127,7 @@ class SubscriptionVC: UIViewController {
         }
     }
 
-    @objc private func requestRefund() {
+    private func requestRefund() {
         guard let scene = view.window?.windowScene else { return }
         run {
             guard let transaction = await StoreManager.shared.starterTransaction() else { return await self.refresh() }
@@ -288,7 +137,7 @@ class SubscriptionVC: UIViewController {
         }
     }
 
-    @objc private func manageSubscription() {
+    private func manageSubscription() {
         guard let scene = view.window?.windowScene else { return }
         run {
             try await AppStore.showManageSubscriptions(in: scene)
@@ -296,22 +145,14 @@ class SubscriptionVC: UIViewController {
         }
     }
 
-    @objc private func retry() {
+    private func retry() {
         render(.loading)
         Task { await refresh() }
     }
 
-    @objc private func contactSupport() {
+    private func contactSupport() {
         guard let url = URL(string: URLHelpPrey) else { return }
         UIApplication.shared.open(url)
-    }
-
-    @objc private func showTerms() {
-        showLegalPage(URLTermsPrey, title: "Terms of Service".localized)
-    }
-
-    @objc private func showPrivacy() {
-        showLegalPage(URLPrivacyPrey, title: "Privacy Policy".localized)
     }
 
     private func run(_ action: @escaping () async throws -> Void) {
@@ -326,9 +167,9 @@ class SubscriptionVC: UIViewController {
         }
     }
 
-    private func showLegalPage(_ urlString: String, title: String) {
-        guard let url = URL(string: urlString) else { return }
-        navigationController?.pushViewController(LegalWebVC(url: url, title: title), animated: true)
+    private func showLegalPage(_ page: LegalPage) {
+        guard let url = URL(string: page.address) else { return }
+        navigationController?.pushViewController(LegalWebVC(url: url, title: page.title), animated: true)
     }
 
     private func showAlert(_ title: String, _ message: String) {
@@ -338,121 +179,204 @@ class SubscriptionVC: UIViewController {
     }
 }
 
-// MARK: - Views
+// MARK: - Content
 
-private extension SubscriptionVC {
-    func add(_ views: [UIView], to stack: UIStackView) {
-        views.forEach(stack.addArrangedSubview)
-    }
+/// Only `.offer` sells, so nobody who can't buy sees a price or payment terms.
+enum SubscriptionState {
+    case loading
+    case offer(price: String)
+    case unavailable
+    case pending
+    case activating
+    case active
+    case paidElsewhere
+    case linkedToAnotherAccount
+    case chargedWithoutActivation
+}
 
-    func scaledFont(_ name: String, _ size: CGFloat) -> UIFont {
-        UIFontMetrics.default.scaledFont(for: UIFont(name: name, size: size) ?? .systemFont(ofSize: size), compatibleWith: traitCollection)
-    }
+enum SubscriptionAction: CaseIterable {
+    case subscribe, retry, manage, refund, restore, support, terms, privacy
 
-    func label(_ text: String, bold: Bool = false, size: CGFloat = 16, color: UIColor? = nil) -> UILabel {
-        let label = UILabel()
-        label.text = text
-        label.numberOfLines = 0
-        label.textColor = color ?? PreyPalette.text
-        label.font = scaledFont(bold ? fontTitilliumBold : fontTitilliumRegular, size)
-        label.adjustsFontForContentSizeCategory = true
-        return label
-    }
-
-    func heading(_ text: String) -> UILabel {
-        let heading = label(text.localized, bold: true, size: 24)
-        heading.accessibilityTraits.insert(.header)
-        return heading
-    }
-
-    func benefits() -> [UIView] {
-        // List only what works on iOS; other Starter actions aren't supported by this app.
-        let rows = ["Protect up to 5 devices", "Locate your devices with enhanced accuracy"]
-            .map { iconRow(.success, PreyPalette.success, label($0.localized)) }
-        let title = label("What's included".localized, bold: true)
-        title.accessibilityTraits.insert(.header)
-        return [title] + rows
-    }
-
-    func showHero(_ icon: PreyIcon, color: UIColor = PreyPalette.text, _ title: String, _ message: String, price: String? = nil) {
-        let badge = UIHostingController(rootView: IconBadge(icon: icon).foregroundColor(Color(color)).environment(\.colorScheme, .dark)).view!
-        badge.backgroundColor = .clear
-        add([badge, heading(title)], to: hero)
-        if let price = price { add([label(price, bold: true, size: 28)], to: hero) }
-        add([label(message.localized)], to: hero)
-        hero.arrangedSubviews.compactMap { $0 as? UILabel }.forEach { $0.textAlignment = .center }
-    }
-
-    func showRefusal(_ outcome: StoreManager.PurchaseOutcome) {
-        let text = rejectionText(outcome)
-        showHero(.warning, color: PreyPalette.warning, text?.title ?? "", text?.message ?? "")
-    }
-
-    func iconRow(_ symbol: PreyIcon, _ color: UIColor, _ content: UIView, size: CGFloat = 18) -> UIView {
-        let icon = UIImageView(image: symbol.image)
-        let side = UIFontMetrics.default.scaledValue(for: size, compatibleWith: traitCollection)
-        NSLayoutConstraint.activate([icon.widthAnchor.constraint(equalToConstant: side), icon.heightAnchor.constraint(equalToConstant: side)])
-        icon.tintColor = color
-        icon.contentMode = .scaleAspectFit
-        let holder = UIStackView(arrangedSubviews: [icon])
-        holder.isLayoutMarginsRelativeArrangement = true
-        holder.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0)
-        let row = UIStackView(arrangedSubviews: [holder, content])
-        row.spacing = 12
-        row.alignment = .top
-        return row
-    }
-
-    func filledButton(_ title: String, _ action: Selector) -> UIButton {
-        var configuration = UIButton.Configuration.filled()
-        configuration.title = title.localized
-        configuration.titleAlignment = .center
-        configuration.baseBackgroundColor = PreyPalette.primary
-        configuration.baseForegroundColor = PreyPalette.onPrimary
-        configuration.background.cornerRadius = 8
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { [weak self] attributes in
-            var attributes = attributes
-            attributes.font = self?.scaledFont(fontTitilliumBold, 17)
-            return attributes
+    var title: String {
+        switch self {
+        case .subscribe: return "Subscribe".localized
+        case .retry: return "Try again".localized
+        case .manage: return "Manage subscription".localized
+        case .refund: return "Request a refund".localized
+        case .restore: return "Restore Purchases".localized
+        case .support: return "Contact Support".localized
+        case .terms: return LegalPage.terms.title
+        case .privacy: return LegalPage.privacy.title
         }
-        let button = UIButton(configuration: configuration)
-        button.addTarget(self, action: action, for: .touchUpInside)
-        buttons.append(button)
-        return button
     }
 
-    func linkButton(_ title: String, _ action: Selector) -> UIButton {
-        let button = UIButton(type: .system)
-        button.setTitle(title.localized, for: .normal)
-        button.titleLabel?.font = scaledFont(fontTitilliumRegular, 16)
-        button.titleLabel?.adjustsFontForContentSizeCategory = true
-        button.tintColor = PreyPalette.link
-        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
-        button.addTarget(self, action: action, for: .touchUpInside)
-        return button
+    var icon: PreyIcon {
+        switch self {
+        case .subscribe, .manage, .refund: return .billing
+        case .retry, .restore: return .update
+        case .support: return .help
+        case .terms: return .document
+        case .privacy: return .lock
+        }
+    }
+}
+
+struct SubscriptionContent {
+    enum Tone { case neutral, success, warning }
+
+    var icon = PreyIcon.protection
+    var tone = Tone.neutral
+    var title = "Prey Starter"
+    var price: String?
+    var message: String?
+    var showsBenefits = false
+    var mainAction: SubscriptionAction?
+    var disclosure: String?
+    /// The rows under the card; the legal links are on every state.
+    var links: [SubscriptionAction] = [.restore]
+}
+
+extension SubscriptionState {
+    /// Nil while loading.
+    var content: SubscriptionContent? {
+        switch self {
+        case .loading:
+            return nil
+        case let .offer(price):
+            return SubscriptionContent(price: price, message: "Renews every year. Cancel anytime.".localized, showsBenefits: true,
+                                       mainAction: .subscribe, disclosure: Self.disclosure)
+        case .unavailable:
+            return SubscriptionContent(message: "We couldn't load the price. Check your connection and try again.".localized,
+                                       showsBenefits: true, mainAction: .retry)
+        case .pending:
+            return SubscriptionContent(icon: .clock, title: "Purchase pending".localized,
+                                       message: "We'll activate Prey Starter as soon as the purchase is approved.".localized)
+        case .activating:
+            return SubscriptionContent(icon: .clock, title: "Payment received".localized,
+                                       // swiftlint:disable:next line_length
+                                       message: "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.".localized,
+                                       links: [.support, .restore])
+        case .active:
+            return SubscriptionContent(icon: .success, tone: .success, message: "Your Prey Starter subscription is active.".localized,
+                                       showsBenefits: true, mainAction: .manage)
+        case .paidElsewhere:
+            return SubscriptionContent(icon: .success, tone: .success, title: "You already have a paid plan".localized,
+                                       message: "You don't need to buy Prey Starter for this account.".localized, links: [])
+        case .linkedToAnotherAccount:
+            let text = StoreManager.PurchaseOutcome.linkedToAnotherAccount.refusal
+            return SubscriptionContent(icon: .warning, tone: .warning, title: text?.title.localized ?? "", message: text?.message.localized,
+                                       links: [.support, .manage, .restore])
+        case .chargedWithoutActivation:
+            let text = StoreManager.PurchaseOutcome.accountAlreadyPaid.refusal
+            return SubscriptionContent(icon: .warning, tone: .warning, title: text?.title.localized ?? "", message: text?.message.localized,
+                                       mainAction: .refund, links: [.manage, .support, .restore])
+        }
     }
 
-    func actionLink(_ title: String, _ action: Selector) -> UIButton {
-        let button = linkButton(title, action)
-        buttons.append(button)
-        return button
+    private static var disclosure: String {
+        // swiftlint:disable:next line_length
+        "Payment is charged to your Apple ID when you confirm. The subscription renews automatically every year at the same price unless you turn it off at least 24 hours before the current period ends. You can manage or cancel it anytime in your App Store account settings.".localized
+    }
+}
+
+private extension StoreManager.PurchaseOutcome {
+    /// Keys, not translated texts.
+    var refusal: (title: String, message: String)? {
+        switch self {
+        case .linkedToAnotherAccount:
+            return ("This subscription is on another account",
+                    "This Apple ID's subscription belongs to another Prey account. To use it here, delete this device in Settings and add it again with that account.")
+        case .accountAlreadyPaid:
+            return ("We didn't activate Prey Starter",
+                    "Apple charged you, but your account already has a paid plan. Request a refund and cancel the renewal so you aren't charged again.")
+        default:
+            return nil
+        }
+    }
+}
+
+// MARK: - View
+
+struct SubscriptionView: View {
+    var state = SubscriptionState.loading
+    var isBusy = false
+    var perform: (SubscriptionAction) -> Void = { _ in }
+
+    /// List only what works on iOS; other Starter actions aren't supported by this app.
+    static let benefits = ["Protect up to 5 devices".localized, "Locate your devices with enhanced accuracy".localized]
+
+    var body: some View {
+        Group {
+            if let content = state.content { details(content) } else { loader }
+        }
+        .brandScreen()
     }
 
-    func restoreButton() -> UIButton { actionLink("Restore Purchases", #selector(restorePurchases)) }
-    func manageLink() -> UIButton { actionLink("Manage subscription", #selector(manageSubscription)) }
-    func supportButton() -> UIButton { linkButton("Contact Support", #selector(contactSupport)) }
+    private var loader: some View {
+        VStack(spacing: Spacing.md) {
+            ProgressView().scaleEffect(1.5)
+            Text("Loading subscription...".localized).font(.prey(.md))
+        }
+        .accessibilityElement(children: .combine)
+    }
 
-    func legalLinks() -> UIView {
-        let links = UIStackView(arrangedSubviews: [
-            linkButton("Terms of Service", #selector(showTerms)),
-            linkButton("Privacy Policy", #selector(showPrivacy))
-        ])
-        links.spacing = 24
-        legalLinksStack = links
-        let centered = UIStackView(arrangedSubviews: [links])
-        centered.axis = .vertical
-        centered.alignment = .center
-        return centered
+    private func details(_ content: SubscriptionContent) -> some View {
+        PreyForm {
+            Section { hero(content).listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden) }
+            Section {
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    if let message = content.message { Text(message) }
+                    if content.showsBenefits { benefits }
+                    if let action = content.mainAction {
+                        Button(action.title) { perform(action) }.buttonStyle(PreyButtonStyle()).opacity(isBusy ? 0.5 : 1)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, Spacing.sm)
+                .cardRow()
+            } footer: {
+                if let disclosure = content.disclosure {
+                    Text(disclosure).font(.prey(.md)).foregroundColor(Color(PreyPalette.secondaryText)).padding(.top, Spacing.xs)
+                }
+            }
+            PreySection {
+                ForEach(content.links + [.terms, .privacy], id: \.self) { action in
+                    FormRow(icon: action.icon, title: action.title, opensScreen: action != .restore) { perform(action) }
+                }
+            }
+        }
+        .disabled(isBusy)
+    }
+
+    private func hero(_ content: SubscriptionContent) -> some View {
+        VStack(spacing: Spacing.xs) {
+            IconBadge(icon: content.icon).foregroundColor(color(content.tone))
+            Text(content.title).font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
+            if let price = content.price { Text(price).font(.prey(.xxxl, bold: true)) }
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Spacing.md)
+    }
+
+    private var benefits: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("What's included".localized).font(.prey(.md, bold: true)).accessibilityAddTraits(.isHeader)
+            ForEach(Self.benefits, id: \.self) { benefit in
+                HStack(alignment: .top, spacing: Spacing.sm) {
+                    IconView(.check).foregroundColor(Color(PreyPalette.success)).padding(.top, 3)
+                    Text(benefit)
+                }
+            }
+        }
+    }
+
+    private func color(_ tone: SubscriptionContent.Tone) -> Color {
+        switch tone {
+        case .neutral: return Color(PreyPalette.text)
+        case .success: return Color(PreyPalette.success)
+        case .warning: return Color(PreyPalette.warning)
+        }
     }
 }

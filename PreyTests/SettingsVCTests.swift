@@ -10,10 +10,11 @@ import XCTest
 
 @MainActor
 final class SettingsVCTests: XCTestCase {
-    func testDetach_asksBeforeDeleting() throws {
+    func testDelete_asksForThePassword_thenLeavesWithoutTheCard() throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let window = UIWindow(windowScene: scene)
-        let settings = SettingsVC()
+        let left = expectation(description: "left")
+        let settings = SettingsVC(model: makeModel(), leave: { left.fulfill() })
         let navigation = UINavigationController(rootViewController: UIViewController())
         window.rootViewController = navigation
         window.makeKeyAndVisible()
@@ -21,34 +22,62 @@ final class SettingsVCTests: XCTestCase {
         navigation.pushViewController(settings, animated: false)
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
 
-        settings.rootView.detach()
+        settings.model.isConfirmingDelete = true
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+        XCTAssertNotNil(navigation.presentedViewController)
+        XCTAssertEqual(calls, [])
 
-        XCTAssertTrue(navigation.presentedViewController is UIAlertController)
-    }
-
-    func testDelete_success_waitsForTheAnswer_thenLeaves() {
-        var answer: ((Bool) -> Void)?
-        let left = expectation(description: "left")
-        let settings = SettingsVC(requestDelete: { answer = $0 }, leave: { left.fulfill() })
-        settings.loadViewIfNeeded()
-
-        settings.deleteDevice()
-        XCTAssertNotNil(settings.rootView.busyMessage)
-        XCTAssertTrue(settings.navigationItem.hidesBackButton)
-
-        answer?(true)
+        settings.model.deleteDevice(password: "secret1")
         wait(for: [left], timeout: 5)
+        XCTAssertNil(navigation.presentedViewController)
+        XCTAssertEqual(calls, ["password secret1", "delete"])
     }
 
-    func testDelete_failure_staysInSettings() {
-        let settings = SettingsVC(requestDelete: { $0(false) }, leave: { XCTFail("Left without deleting") })
-        settings.loadViewIfNeeded()
+    func testDelete_wrongPassword_deletesNothing() {
+        let model = makeModel(isPasswordRight: false)
+        model.isConfirmingDelete = true
 
-        settings.deleteDevice()
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.2))
+        model.deleteDevice(password: "secret1")
 
-        XCTAssertNil(settings.rootView.busyMessage)
-        XCTAssertFalse(settings.navigationItem.hidesBackButton)
+        XCTAssertEqual(calls, ["password secret1"])
+        XCTAssertTrue(model.isConfirmingDelete)
+        XCTAssertNil(model.busyMessage)
+    }
+
+    func testDelete_shortPassword_explainsItWithoutARequest() {
+        makeModel().deleteDevice(password: "short")
+
+        XCTAssertEqual(calls, ["alert"])
+    }
+
+    func testDelete_failure_keepsTheDevice() {
+        let model = makeModel(isDeleted: false)
+        model.leave = { XCTFail("Left without deleting") }
+
+        model.deleteDevice(password: "secret1")
+
+        XCTAssertEqual(calls, ["password secret1", "delete"])
+        XCTAssertNil(model.busyMessage)
+    }
+
+    func testDelete_whileWaiting_ignoresAnotherTap() {
+        let model = makeModel()
+        model.services.confirmPassword = { _, _ in self.calls.append("password") }
+
+        model.deleteDevice(password: "secret1")
+        model.deleteDevice(password: "secret1")
+
+        XCTAssertEqual(calls, ["password"])
+        XCTAssertNotNil(model.busyMessage)
+    }
+
+    private var calls: [String] = []
+
+    private func makeModel(isPasswordRight: Bool = true, isDeleted: Bool = true) -> SettingsModel {
+        SettingsModel(services: .init(
+            confirmPassword: { self.calls.append("password \($0)"); $1(isPasswordRight) },
+            requestDelete: { self.calls.append("delete"); $0(isDeleted) },
+            showAlert: { _, _ in self.calls.append("alert") }
+        ))
     }
 }

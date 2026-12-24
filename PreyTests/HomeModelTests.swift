@@ -380,6 +380,8 @@ final class HomeModelTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(contrast(color, PreyPalette.card, style), 4.5)
             }
             XCTAssertGreaterThanOrEqual(contrast(PreyPalette.onPrimary, PreyPalette.primary, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.onPrimary, PreyPalette.danger, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.border, PreyPalette.field, style), 3)
             // Icons and borders need less than text.
             XCTAssertGreaterThanOrEqual(contrast(PreyPalette.warning, PreyPalette.card, style), 3)
             XCTAssertGreaterThanOrEqual(contrast(PreyPalette.success, PreyPalette.card, style), 3)

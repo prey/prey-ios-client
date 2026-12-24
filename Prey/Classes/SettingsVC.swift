@@ -9,28 +9,74 @@ import LocalAuthentication
 import SwiftUI
 import UIKit
 
+/// Deletes the device; the rest of Settings needs no state.
+final class SettingsModel: ObservableObject {
+    /// Everything that leaves the screen, so tests can replace it.
+    struct Services {
+        typealias Completion = (_ isSuccess: Bool) -> Void
+
+        var confirmPassword: (_ password: String, @escaping Completion) -> Void = HomeModel.Services.live.confirmPassword
+        var requestDelete: (@escaping Completion) -> Void = {
+            Detach(withTarget: kAction.detach, withCommand: kCommand.start, withOptions: nil).sendDeleteDevice($0)
+        }
+        var showAlert: (_ message: String, _ title: String) -> Void = HomeModel.Services.live.showAlert
+    }
+
+    @Published var isConfirmingDelete = false
+    @Published private(set) var busyMessage: String?
+    var services: Services
+    var leave: () -> Void = {}
+
+    init(services: Services = Services()) {
+        self.services = services
+    }
+
+    /// Always asks for the password, even when Home was unlocked a moment ago.
+    func deleteDevice(password: String) {
+        guard busyMessage == nil else { return }
+        guard password.count >= 6 else {
+            return services.showAlert("Password must be at least 6 characters".localized, "We have a situation!".localized)
+        }
+        busyMessage = "Checking your password...".localized
+        services.confirmPassword(password) { [weak self] isRight in
+            Self.onMain {
+                // The requests explain their own failures; the card stays open to try again.
+                guard isRight else { self?.busyMessage = nil; return }
+                self?.busyMessage = "Detaching device ...".localized
+                self?.services.requestDelete { isDeleted in
+                    Self.onMain {
+                        self?.busyMessage = nil
+                        if isDeleted { self?.leave() }
+                    }
+                }
+            }
+        }
+    }
+
+    private static func onMain(_ action: @escaping () -> Void) {
+        if Thread.isMainThread { action() } else { DispatchQueue.main.async(execute: action) }
+    }
+}
+
 final class SettingsVC: UIHostingController<SettingsView> {
-    typealias DeleteRequest = (@escaping (_ isSuccess: Bool) -> Void) -> Void
+    let model: SettingsModel
 
-    private let requestDelete: DeleteRequest
-    private let leave: () -> Void
-
-    /// Tests replace the request, which deletes the device from the account, and what follows it.
-    init(requestDelete: @escaping DeleteRequest = { SettingsVC.detach.sendDeleteDevice($0) },
-         leave: @escaping () -> Void = { SettingsVC.detach.detachDevice() }) {
-        self.requestDelete = requestDelete
-        self.leave = leave
-        super.init(rootView: SettingsView())
+    init(model: SettingsModel = SettingsModel(), leave: @escaping () -> Void = {
+        Detach(withTarget: kAction.detach, withCommand: kCommand.start, withOptions: nil).detachDevice()
+    }) {
+        self.model = model
+        super.init(rootView: SettingsView(model: model))
         title = "Settings".localized
+        model.leave = { [weak self] in
+            // Leaving with the password card open would keep it over the next screen.
+            guard let card = self?.presentedViewController else { return leave() }
+            card.dismiss(animated: false, completion: leave)
+        }
     }
 
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) is not supported")
-    }
-
-    private static var detach: Detach {
-        Detach(withTarget: kAction.detach, withCommand: kCommand.start, withOptions: nil)
     }
 
     override func viewDidLoad() {
@@ -41,7 +87,6 @@ final class SettingsVC: UIHostingController<SettingsView> {
             guard let url = URL(string: page.address) else { return }
             self?.push(LegalWebVC(url: url, title: page.title))
         }
-        rootView.detach = { [weak self] in self?.confirmDelete() }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -54,44 +99,13 @@ final class SettingsVC: UIHostingController<SettingsView> {
     private func push(_ controller: UIViewController) {
         navigationController?.pushViewController(controller, animated: true)
     }
-
-    private func confirmDelete() {
-        // An alert, not an action sheet: iPad popovers drop the cancel button.
-        let alert = UIAlertController(
-            title: "Remove this device?".localized,
-            message: "Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime.".localized,
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "Cancel".localized, style: .cancel))
-        alert.addAction(UIAlertAction(title: "Remove device".localized, style: .destructive) { [weak self] _ in self?.deleteDevice() })
-        present(alert, animated: true)
-    }
-
-    func deleteDevice() {
-        setBusy("Detaching device ...".localized)
-        requestDelete { [weak self] isSuccess in
-            DispatchQueue.main.async {
-                self?.setBusy(nil)
-                // The request already explained the failure.
-                if isSuccess { self?.leave() }
-            }
-        }
-    }
-
-    /// Going back while deleting would leave the answer without a screen.
-    private func setBusy(_ message: String?) {
-        rootView.busyMessage = message
-        navigationItem.hidesBackButton = message != nil
-        navigationController?.interactivePopGestureRecognizer?.isEnabled = message == nil
-    }
 }
 
 struct SettingsView: View {
+    @ObservedObject var model: SettingsModel
     var isPaid = PreyConfig.sharedInstance.isPro
-    var busyMessage: String?
     var openSubscription: () -> Void = {}
     var openLegalPage: (LegalPage) -> Void = { _ in }
-    var detach: () -> Void = {}
 
     @State private var usesBiometrics = PreyConfig.sharedInstance.isTouchIDEnabled
     private let hasBiometrics = PreyConfig.isBiometricAuthEnabled
@@ -125,7 +139,7 @@ struct SettingsView: View {
             }
             PreySection {
                 FormRow(icon: .delete, title: "Detach device".localized, detail: "Prey will stop locating it".localized,
-                        isDestructive: true, action: detach)
+                        isDestructive: true) { model.isConfirmingDelete = true }
             }
             Section {
                 Text("Version".localized + " " + appVersion)
@@ -133,8 +147,13 @@ struct SettingsView: View {
                     .listRowBackground(Color.clear)
             }
         }
-        .busy(busyMessage)
         .brandScreen()
+        .sheet(isPresented: $model.isConfirmingDelete) {
+            PasswordCard(icon: .delete, title: "Remove this device?".localized,
+                         message: "Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime.".localized,
+                         action: "Remove device".localized, isDestructive: true, busyMessage: model.busyMessage,
+                         cancel: { model.isConfirmingDelete = false }, submit: model.deleteDevice)
+        }
     }
 
     private var device: some View {

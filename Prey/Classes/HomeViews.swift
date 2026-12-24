@@ -16,7 +16,8 @@ struct HomeView: View {
             .busy(model.busyMessage)
             .brandScreen()
             .sheet(item: $model.passwordFor) { destination in
-                PasswordView(model: model, destination: destination).preferredColorScheme(Self.chosenScheme)
+                PasswordCard(icon: .lock, title: "Confirm it's you".localized, message: destination.reason, action: "Continue".localized,
+                             busyMessage: model.busyMessage, cancel: { model.passwordFor = nil }, submit: model.confirmPassword)
             }
     }
 
@@ -38,11 +39,14 @@ struct HomeView: View {
             RenameView(model: model)
         }
     }
+}
 
-    /// Sheets don't inherit the controller's own light or dark style.
-    private static var chosenScheme: ColorScheme? {
-        let config = PreyConfig.sharedInstance
-        return config.isSystemDarkMode ? nil : (config.isDarkMode ? .dark : .light)
+private extension HomeModel.Destination {
+    var reason: String {
+        switch self {
+        case .settings: return "Enter your Prey password to open Settings.".localized
+        case .rename: return "Enter your Prey password to change the name.".localized
+        }
     }
 }
 
@@ -158,7 +162,7 @@ private struct ActivationView: View {
     var body: some View {
         CenteredColumn {
             Sonar(isActive: model.isProtected) { PreyMark() }
-            Text("All set! Device added".localized)
+            Text((model.isProtected ? "All set! Device added" : "Device added").localized)
                 .font(.prey(.xxxl, bold: true)).multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text(model.protectionText)
@@ -279,7 +283,7 @@ private struct RenameView: View {
                             .accessibilityLabel("Device name".localized)
                         if !name.isEmpty {
                             Button { name = "" } label: {
-                                IconView(.close, size: 14).frame(width: 44, height: 44)
+                                IconView(.close).frame(width: 44, height: 44)
                             }
                             .buttonStyle(.plain).foregroundColor(Color(PreyPalette.link))
                             .accessibilityLabel("Clear text".localized)
@@ -300,64 +304,5 @@ private struct RenameView: View {
     private func submit() {
         isFocused = false
         model.rename(to: name)
-    }
-}
-
-private struct PasswordView: View {
-    @ObservedObject var model: HomeModel
-    let destination: HomeModel.Destination
-    @State private var password = ""
-    @State private var height: CGFloat = 400
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                VStack(spacing: Spacing.xs) {
-                    IconBadge(icon: .lock)
-                    Text("Confirm it's you".localized).font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
-                    Text(reason).foregroundColor(Color(PreyPalette.secondaryText))
-                }
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(Spacing.md)
-                .frame(maxWidth: .infinity)
-                .brandHeader()
-                VStack(spacing: Spacing.md) {
-                    LabeledField(label: "Password".localized) {
-                        PasswordField(label: "Password".localized, text: $password, submitLabel: .continue, submit: submit)
-                            .focused($isFocused)
-                    }
-                    ButtonPair(cancel: { model.passwordFor = nil }, title: "Continue".localized, action: submit)
-                }
-                .padding(Spacing.lg)
-            }
-            .font(.prey(.md))
-            .background(GeometryReader { content in
-                Color.clear
-                    .onAppear { height = content.size.height }
-                    .onChange(of: content.size.height) { height = $0 }
-            })
-        }
-        .background(Color(PreyPalette.card).ignoresSafeArea())
-        .foregroundColor(Color(PreyPalette.text))
-        .busy(model.busyMessage)
-        .sheetHeight(height)
-        // The sheet drops a focus that is set before its animation ends.
-        .task {
-            try? await Task.sleep(nanoseconds: 600_000_000)
-            isFocused = true
-        }
-    }
-
-    private var reason: String {
-        switch destination {
-        case .settings: return "Enter your Prey password to open Settings.".localized
-        case .rename: return "Enter your Prey password to change the name.".localized
-        }
-    }
-
-    private func submit() {
-        model.confirmPassword(password)
     }
 }

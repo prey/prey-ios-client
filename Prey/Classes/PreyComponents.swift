@@ -14,7 +14,7 @@ import SwiftUI
 /// Icons from the Prey Design System: https://storybook.preyhq.com/components/Icon
 enum PreyIcon: String, CaseIterable {
     case billing, check, clock, close, delete, desktop, geofences, help, hide, information, location, map
-    case notifications, phone, protection, right, settings, show, success, warning
+    case notifications, phone, protection, right, settings, show, success, update, warning
     case lock = "remote-lock"
     // The design system has none for these, so they are Apple's.
     case document = "doc.text.fill"
@@ -69,7 +69,7 @@ struct PreyBackground: View {
                     path.addLine(to: CGPoint(x: area.size.width, y: y))
                 }
             }
-            .stroke(Color(PreyPalette.primary.resolved(.dark)).opacity(0.15), lineWidth: 1)
+            .stroke(Color(PreyPalette.primary.resolved(.dark)).opacity(0.12), lineWidth: 1)
         }
         .background(Color(PreyPalette.background))
         .accessibilityHidden(true)
@@ -182,6 +182,7 @@ struct FormRow: View {
     var detail = ""
     var value = ""
     var isDestructive = false
+    var opensScreen = true
     var action: (() -> Void)?
 
     var body: some View {
@@ -189,7 +190,7 @@ struct FormRow: View {
             Button(action: action) {
                 HStack(spacing: Spacing.xs) {
                     label
-                    if !isDestructive {
+                    if opensScreen, !isDestructive {
                         IconView(.right, size: 12).foregroundColor(Color(PreyPalette.border))
                     }
                 }
@@ -200,15 +201,15 @@ struct FormRow: View {
     }
 
     private var label: some View {
-        HStack(alignment: detail.isEmpty ? .center : .top, spacing: Spacing.sm) {
+        HStack(alignment: .top, spacing: Spacing.sm) {
             IconView(icon).foregroundColor(Color(isDestructive ? PreyPalette.danger : PreyPalette.link))
-                .padding(.top, detail.isEmpty ? 0 : 3)
+                .padding(.top, 3)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 if sizeCategory.isAccessibilityCategory {
                     heading
                     valueText
                 } else {
-                    HStack(alignment: detail.isEmpty ? .center : .top, spacing: Spacing.xs) {
+                    HStack(alignment: .top, spacing: Spacing.xs) {
                         heading
                         Spacer(minLength: 0)
                         valueText.multilineTextAlignment(.trailing)
@@ -412,11 +413,75 @@ struct PasswordField: View {
     }
 }
 
+/// A sheet that asks for the password before something private or permanent.
+struct PasswordCard: View {
+    let icon: PreyIcon
+    let title: String
+    let message: String
+    let action: String
+    var isDestructive = false
+    let busyMessage: String?
+    let cancel: () -> Void
+    let submit: (_ password: String) -> Void
+    @State private var password = ""
+    @State private var height: CGFloat = 400
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                VStack(spacing: Spacing.xs) {
+                    IconBadge(icon: icon)
+                    Text(title).font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
+                    Text(message).foregroundColor(Color(PreyPalette.secondaryText))
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(Spacing.md)
+                .frame(maxWidth: .infinity)
+                .brandHeader()
+                VStack(spacing: Spacing.md) {
+                    LabeledField(label: "Password".localized) {
+                        PasswordField(label: "Password".localized, text: $password, submitLabel: .continue) { submit(password) }
+                            .focused($isFocused)
+                    }
+                    ButtonPair(cancel: cancel, title: action, isDestructive: isDestructive) { submit(password) }
+                }
+                .padding(Spacing.lg)
+            }
+            .font(.prey(.md))
+            .background(GeometryReader { content in
+                Color.clear
+                    .onAppear { height = content.size.height }
+                    .onChange(of: content.size.height) { height = $0 }
+            })
+        }
+        .background(Color(PreyPalette.card).ignoresSafeArea())
+        .foregroundColor(Color(PreyPalette.text))
+        .busy(busyMessage)
+        .interactiveDismissDisabled(busyMessage != nil)
+        .sheetHeight(height)
+        .preferredColorScheme(Self.chosenScheme)
+        // The sheet drops a focus that is set before its animation ends.
+        .task {
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            isFocused = true
+        }
+    }
+
+    /// Sheets don't inherit the controller's own light or dark style.
+    private static var chosenScheme: ColorScheme? {
+        let config = PreyConfig.sharedInstance
+        return config.isSystemDarkMode ? nil : (config.isDarkMode ? .dark : .light)
+    }
+}
+
 /// Side by side, or stacked when the text is too large.
 struct ButtonPair: View {
     @Environment(\.sizeCategory) private var sizeCategory
     let cancel: () -> Void
     let title: String
+    var isDestructive = false
     let action: () -> Void
 
     var body: some View {
@@ -428,7 +493,7 @@ struct ButtonPair: View {
     }
 
     private var primary: some View {
-        Button(title, action: action).buttonStyle(PreyButtonStyle())
+        Button(title, action: action).buttonStyle(PreyButtonStyle(isDestructive: isDestructive))
     }
 
     private var secondary: some View {
@@ -440,6 +505,7 @@ struct ButtonPair: View {
 
 struct PreyButtonStyle: ButtonStyle {
     var isSecondary = false
+    var isDestructive = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -448,10 +514,12 @@ struct PreyButtonStyle: ButtonStyle {
             .foregroundColor(Color(isSecondary ? PreyPalette.link : PreyPalette.onPrimary))
             .padding(Spacing.xs)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .background(RoundedRectangle(cornerRadius: Radius.sm).fill(Color(isSecondary ? PreyPalette.card : PreyPalette.primary)))
-            .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(Color(PreyPalette.primary)))
+            .background(RoundedRectangle(cornerRadius: Radius.sm).fill(isSecondary ? .clear : color))
+            .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(color))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
+
+    private var color: Color { Color(isDestructive ? PreyPalette.danger : PreyPalette.primary) }
 }
 
 struct PreyLinkStyle: ButtonStyle {

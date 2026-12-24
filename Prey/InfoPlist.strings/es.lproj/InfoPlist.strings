@@ -1,7 +1,9 @@
-"NSCameraUsageDescription" = "Prey utiliza la cámara solo para escanear el código QR y añadir el equipo.";
+"NSCameraUsageDescription" = "Prey usa la cámara solo para escanear el código QR y agregar el dispositivo.";
 
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "Prey requiere acceso a tu ubicación para ayudarte a rastrear y encontrar el equipo.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Prey requiere acceso a tu ubicación para ayudarte a rastrear y encontrar este dispositivo.";
 
-"NSLocationAlwaysUsageDescription" = "Prey requiere acceso a tu ubicación para ayudarte a rastrear y encontrar el equipo.";
+"NSLocationAlwaysUsageDescription" = "Prey requiere acceso a tu ubicación para ayudarte a rastrear y encontrar este dispositivo.";
 
-"NSLocationWhenInUseUsageDescription" = "Prey requiere acceso a tu ubicación para ayudarte a rastrear y encontrar el equipo.";
+"NSLocationWhenInUseUsageDescription" = "Prey requiere acceso a tu ubicación para ayudarte a rastrear y encontrar este dispositivo.";
+
+"NSFaceIDUsageDescription" = "Prey usa Face ID para confirmar que eres tú.";

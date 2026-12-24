@@ -83,9 +83,9 @@
 
 "An unknown error has occurred" = "An unknown error has occurred";
 
-"Attaching device..." = "Attaching device...";
+"Attaching device..." = "Adding device...";
 
-"Checking your password..." = "Checking your password...";
+"Checking your password..." = "Checking password...";
 
 "Choose a password of at least 6 characters" = "Choose a password of at least 6 characters";
 
@@ -93,7 +93,7 @@
 
 "Congratulations! You have successfully associated this iOS device with your Prey account." = "Congratulations! You have successfully associated this iOS device with your Prey account.";
 
-"Couldn't add your device" = "Couldn't add your device";
+"Couldn't add your device" = "We couldn't add this device";
 
 "Invalid Credentials" = "Please try again.";
 
@@ -123,7 +123,7 @@
 
 "OK" = "OK";
 
-"Password must be at least 6 characters" = "Password must be at least 6 characters";
+"Password must be at least 6 characters" = "Enter at least 6 characters";
 
 "Device name cannot be empty" = "Device name cannot be empty";
 
@@ -221,7 +221,7 @@
 
 "Protect your devices from theft" = "Protect your devices from theft";
 
-"Enable Camera" = "Enable Camera";
+"Enable Camera" = "Allow camera access";
 
 "Enable Location" = "Enable Location Access";
 
@@ -257,7 +257,7 @@
 
 "Dark mode" = "Dark mode";
 
-"Go to Settings" = "Go to Settings";
+"Go to Settings" = "Open Settings";
 
 "Later" = "Later";
 
@@ -269,11 +269,11 @@
 
 "Prey needs 'Always' location to locate your device even when the app isn't open." = "Prey needs 'Always' location to locate your device even when the app isn't open.";
 
-"Background Location Required" = "Background Location Required";
+"Background Location Required" = "Background location required";
 
-"Enable Background Location" = "Enable Background Location";
+"Enable Background Location" = "Enable background location";
 
-"Location Permission Needed" = "Location Permission Needed";
+"Location Permission Needed" = "Location permission needed";
 
 "Not now" = "Not now";
 
@@ -304,7 +304,7 @@
 "We couldn't verify this purchase with the App Store." = "We couldn't verify this purchase with the App Store.";
 "Renews every year. Cancel anytime." = "Renews every year. Cancel anytime.";
 "We couldn't load the price. Check your connection and try again." = "We couldn't load the price. Check your connection and try again.";
-"Try again" = "Try again";
+"Try again" = "Retry";
 "You don't need to buy Prey Starter for this account." = "You don't need to buy Prey Starter for this account.";
 "This subscription is on another account" = "This subscription is on another account";
 "This Apple ID's subscription belongs to another Prey account. To use it here, delete this device in Settings and add it again with that account." = "This Apple ID's subscription belongs to another Prey account. To use it here, delete this device in Settings and add it again with that account.";
@@ -334,7 +334,7 @@
 "Prey uses the device's camera only to scan the QR code and add the device." = "Prey uses the device's camera only to scan the QR code and add the device.";
 "The scanned QR code is invalid" = "This QR code isn't valid. Scan the one in your Prey Panel.";
 "Dark Mode" = "Dark mode";
-"Authenticate to access Prey settings" = "Confirm it's you to open Prey settings";
+"Authenticate to access Prey settings" = "Confirm it's you to continue";
 "Couldn't rename your device. Please try again." = "We couldn't change the device name. Try again.";
 "Location permission is denied. Please enable 'Always' in Settings for full protection." = "Prey can't protect this device without its location. Open Settings, tap Location, and choose Always.";
 "The camera isn't available." = "The camera isn't available.";
@@ -346,6 +346,7 @@
 "Email" = "Email";
 "Password" = "Password";
 "Cookies" = "Cookies";
+"Device added" = "Device added";
 "All set! Device added" = "All set! Device added";
 "Add this device to your Prey account" = "Add this device to your Prey account";
 "Login methods" = "Login methods";
