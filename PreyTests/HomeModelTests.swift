@@ -166,6 +166,58 @@ final class HomeModelTests: XCTestCase {
         }
     }
 
+    func testOpen_withinFiveMinutesOfThePassword_doesNotAskAgain() {
+        var time: TimeInterval = 1000
+        let model = makeModel { $0.now = { time } }
+        var opened = 0
+        model.openSettings = { opened += 1 }
+        model.open(.settings)
+        model.confirmPassword("secret1")
+
+        time += 299
+        model.open(.rename)
+        XCTAssertEqual(model.screen, .rename)
+        model.open(.settings)
+        XCTAssertEqual(opened, 2)
+        XCTAssertNil(model.passwordFor)
+
+        // Opening something doesn't start the five minutes again.
+        time += 1
+        model.open(.settings)
+        XCTAssertEqual(model.passwordFor, .settings)
+        XCTAssertEqual(opened, 2)
+    }
+
+    func testOpen_withinFiveMinutesOfBiometrics_doesNotAskAgain() {
+        var prompts = 0
+        let model = makeModel { $0.authenticate = { prompts += 1; $0(.success) } }
+
+        model.open(.settings)
+        model.open(.settings)
+
+        XCTAssertEqual(prompts, 1)
+    }
+
+    func testOpen_afterAddingTheDeviceWithThePassword_doesNotAskAgain() {
+        let model = makeModel()
+        model.addDevice(email: "person@example.com", password: "secret1")
+
+        model.open(.rename)
+
+        XCTAssertEqual(model.screen, .rename)
+    }
+
+    func testOpen_afterAWrongPassword_stillAsks() {
+        let model = makeModel { $0.confirmPassword = { $1(false) } }
+        model.open(.settings)
+        model.confirmPassword("secret1")
+        model.passwordFor = nil
+
+        model.open(.settings)
+
+        XCTAssertEqual(model.passwordFor, .settings)
+    }
+
     func testPassword_wrong_keepsAsking() {
         let model = makeModel { $0.confirmPassword = { $1(false) } }
         model.openSettings = { XCTFail("Opened without the password") }
@@ -318,22 +370,19 @@ final class HomeModelTests: XCTestCase {
 
     func testPreyPalette_isReadableInLightAndDark() {
         let onScreen = [PreyPalette.text, PreyPalette.secondaryText, PreyPalette.link, PreyPalette.success, PreyPalette.danger]
-        for color in [PreyPalette.text, PreyPalette.secondaryText, PreyPalette.success] {
-            XCTAssertGreaterThanOrEqual(contrast(color, PreyPalette.hero, .dark), 4.5)
+        for color in [PreyPalette.text, PreyPalette.secondaryText, PreyPalette.link, PreyPalette.success] {
+            XCTAssertGreaterThanOrEqual(contrast(color, PreyPalette.background, .dark), 4.5)
         }
         // Only for the large "Not protected".
-        XCTAssertGreaterThanOrEqual(contrast(PreyPalette.danger, PreyPalette.hero, .dark), 3)
+        XCTAssertGreaterThanOrEqual(contrast(PreyPalette.danger, PreyPalette.background, .dark), 3)
         for style in [UIUserInterfaceStyle.light, .dark] {
-            for surface in [PreyPalette.background, PreyPalette.card] {
-                for color in onScreen {
-                    XCTAssertGreaterThanOrEqual(contrast(color, surface, style), 4.5)
-                }
+            for color in onScreen {
+                XCTAssertGreaterThanOrEqual(contrast(color, PreyPalette.card, style), 4.5)
             }
             XCTAssertGreaterThanOrEqual(contrast(PreyPalette.onPrimary, PreyPalette.primary, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.text, PreyPalette.warningBackground, style), 4.5)
             // Icons and borders need less than text.
-            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.warning, PreyPalette.warningBackground, style), 3)
-            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.success, PreyPalette.successBackground, style), 3)
+            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.warning, PreyPalette.card, style), 3)
+            XCTAssertGreaterThanOrEqual(contrast(PreyPalette.success, PreyPalette.card, style), 3)
         }
     }
 
@@ -364,6 +413,7 @@ final class HomeModelTests: XCTestCase {
             isBackgroundRefreshOn: { true },
             openSystemSettings: { self.calls.append("settings") },
             checkAuthorization: { self.calls.append("check"); $0(true) },
+            now: { 0 },
             showAlert: { message, _ in self.alerts.append(message) }
         )
         change(&services)

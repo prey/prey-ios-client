@@ -12,15 +12,12 @@ struct HomeView: View {
     var openLegalPage: (LegalPage) -> Void = { _ in }
 
     var body: some View {
-        ZStack {
-            PreyBackground()
-            screen
-        }
-        .foregroundColor(Color(PreyPalette.text))
-        .busy(model.busyMessage)
-        .sheet(item: $model.passwordFor) { destination in
-            PasswordView(model: model, destination: destination).preferredColorScheme(Self.chosenScheme)
-        }
+        screen
+            .busy(model.busyMessage)
+            .brandScreen()
+            .sheet(item: $model.passwordFor) { destination in
+                PasswordView(model: model, destination: destination).preferredColorScheme(Self.chosenScheme)
+            }
     }
 
     @ViewBuilder private var screen: some View {
@@ -68,15 +65,13 @@ private struct StatusView: View {
             // A landscape iPad has room for both side by side, unless the text is very large.
             if area.size.width >= 1000 && !sizeCategory.isAccessibilityCategory {
                 HStack(spacing: 0) {
-                    status(pulse: 320).frame(maxHeight: .infinity).heroSurface().ignoresSafeArea()
+                    status(pulse: 320).frame(maxHeight: .infinity)
                     PreyForm { details }
                 }
             } else {
                 PreyForm {
                     Section {
                         status(pulse: area.size.width >= 700 ? 280 : 160)
-                            .heroSurface()
-                            .clipShape(RoundedRectangle(cornerRadius: Radius.md))
                             .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
                     }
                     details
@@ -292,7 +287,7 @@ private struct RenameView: View {
                         }
                     }
                     .frame(minHeight: 44)
-                    .listRowBackground(Color(PreyPalette.card))
+                    .cardRow()
                 } footer: {
                     Text("Use this name to quickly identify your device in Prey.".localized)
                         .font(.prey(.md)).foregroundColor(Color(PreyPalette.secondaryText))
@@ -327,7 +322,7 @@ private struct PasswordView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(Spacing.md)
                 .frame(maxWidth: .infinity)
-                .heroSurface()
+                .brandHeader()
                 VStack(spacing: Spacing.md) {
                     LabeledField(label: "Password".localized) {
                         PasswordField(label: "Password".localized, text: $password, submitLabel: .continue, submit: submit)

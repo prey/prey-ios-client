@@ -25,14 +25,16 @@ class SubscriptionVC: UIViewController {
         case chargedWithoutActivation
     }
 
+    private let hero = UIStackView()
     private let card = UIStackView()
+    private let actions = UIStackView()
     private let footer = UIStackView()
     private let spinner = UIActivityIndicatorView(style: .medium)
+    private let loader = UIStackView()
     private weak var legalLinksStack: UIStackView?
 
     private var product: Product?
     private var buttons: [UIButton] = []
-    private var cardBorder: UIColor?
     private var isBusy = false
 
     // MARK: Init
@@ -59,6 +61,7 @@ class SubscriptionVC: UIViewController {
         grid.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(grid.view)
         grid.didMove(toParent: self)
+        spinner.color = PreyPalette.text.resolved(.dark)
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
         buildLayout()
         render(.loading)
@@ -73,17 +76,21 @@ class SubscriptionVC: UIViewController {
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scrollView)
 
-        card.axis = .vertical
-        card.spacing = 16
+        for (stack, spacing) in [(hero, 8), (card, 16), (actions, 8), (footer, 8)] as [(UIStackView, CGFloat)] {
+            stack.axis = .vertical
+            stack.spacing = spacing
+        }
+        hero.alignment = .center
         card.isLayoutMarginsRelativeArrangement = true
         card.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24)
         card.layer.cornerRadius = 16
-        footer.axis = .vertical
-        footer.spacing = 8
+        card.backgroundColor = PreyPalette.card
 
-        let column = UIStackView(arrangedSubviews: [card, footer])
+        let column = UIStackView(arrangedSubviews: [hero, card, actions, footer])
+        // It sits on the navy background, except for the card.
+        column.overrideUserInterfaceStyle = .dark
         column.axis = .vertical
-        column.spacing = 16
+        column.spacing = 24
         column.translatesAutoresizingMaskIntoConstraints = false
         scrollView.addSubview(column)
 
@@ -101,6 +108,27 @@ class SubscriptionVC: UIViewController {
             column.widthAnchor.constraint(lessThanOrEqualToConstant: 480),
             fullWidth
         ])
+        buildLoader()
+    }
+
+    private func buildLoader() {
+        let indicator = UIActivityIndicatorView(style: .large)
+        indicator.color = PreyPalette.text
+        indicator.startAnimating()
+        let text = label("Loading subscription...".localized)
+        text.textAlignment = .center
+        loader.addArrangedSubview(indicator)
+        loader.addArrangedSubview(text)
+        loader.axis = .vertical
+        loader.spacing = 16
+        loader.overrideUserInterfaceStyle = .dark
+        loader.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(loader)
+        NSLayoutConstraint.activate([
+            loader.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor),
+            loader.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            loader.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24)
+        ])
     }
 
     override func viewWillLayoutSubviews() {
@@ -108,8 +136,7 @@ class SubscriptionVC: UIViewController {
         let isLarge = view.traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         legalLinksStack?.axis = isLarge ? .vertical : .horizontal
         legalLinksStack?.spacing = isLarge ? 0 : 24
-        // CGColor doesn't follow dark mode by itself.
-        card.layer.borderColor = cardBorder?.resolvedColor(with: view.traitCollection).cgColor
+        card.overrideUserInterfaceStyle = view.traitCollection.userInterfaceStyle
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -149,53 +176,45 @@ class SubscriptionVC: UIViewController {
     }
 
     func render(_ state: State) {
-        (card.arrangedSubviews + footer.arrangedSubviews).forEach { $0.removeFromSuperview() }
+        let stacks = [hero, card, actions, footer]
+        stacks.flatMap(\.arrangedSubviews).forEach { $0.removeFromSuperview() }
         buttons = []
-        card.isHidden = false
-        styleCard()
+        loader.isHidden = true
 
         switch state {
         case .loading:
-            // Paid accounts shouldn't see a flash of the offer.
-            card.isHidden = PreyConfig.sharedInstance.isPro
-            add([heading("Prey Starter"), benefits()], to: card)
+            loader.isHidden = false
         case let .offer(price):
-            let priceLabel = label(price, bold: true, size: 28)
-            add([heading("Prey Starter"), benefits(), priceLabel, label("Renews every year. Cancel anytime.".localized),
-                 filledButton("Subscribe", #selector(subscribe))], to: card)
-            card.setCustomSpacing(4, after: priceLabel)
-            add([restoreButton(), label(disclosure, color: PreyPalette.secondaryText)], to: footer)
+            showHero(.protection, "Prey Starter", "Renews every year. Cancel anytime.", price: price)
+            add(benefits(), to: card)
+            add([filledButton("Subscribe", #selector(subscribe)), restoreButton()], to: actions)
+            add([label(disclosure, color: PreyPalette.secondaryText)], to: footer)
         case .unavailable:
-            add([heading("Prey Starter"), benefits(),
-                 label("We couldn't load the price. Check your connection and try again.".localized),
-                 filledButton("Try again", #selector(retry))], to: card)
-            add([restoreButton()], to: footer)
+            showHero(.protection, "Prey Starter", "We couldn't load the price. Check your connection and try again.")
+            add(benefits(), to: card)
+            add([filledButton("Try again", #selector(retry)), restoreButton()], to: actions)
         case .pending:
-            add([status(.clock, PreyPalette.link, "Purchase pending",
-                        "We'll activate Prey Starter as soon as the purchase is approved.")], to: card)
-            add([restoreButton()], to: footer)
+            showHero(.clock, "Purchase pending", "We'll activate Prey Starter as soon as the purchase is approved.")
+            add([restoreButton()], to: actions)
         case .activating:
-            add([status(.clock, PreyPalette.link, "Payment received",
-                        "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.")], to: card)
-            add([supportButton(), restoreButton()], to: footer)
+            showHero(.clock, "Payment received",
+                     "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.")
+            add([supportButton(), restoreButton()], to: actions)
         case .active:
-            styleCard(border: PreyPalette.success, background: PreyPalette.successBackground)
-            add([status(.success, PreyPalette.success, "Prey Starter", "Your Prey Starter subscription is active."),
-                 filledButton("Manage subscription", #selector(manageSubscription))], to: card)
-            add([restoreButton()], to: footer)
+            showHero(.success, color: PreyPalette.success, "Prey Starter", "Your Prey Starter subscription is active.")
+            add([filledButton("Manage subscription", #selector(manageSubscription)), restoreButton()], to: actions)
         case .paidElsewhere:
-            add([status(.success, PreyPalette.success, "You already have a paid plan",
-                        "You don't need to buy Prey Starter for this account.")], to: card)
+            showHero(.success, color: PreyPalette.success, "You already have a paid plan",
+                     "You don't need to buy Prey Starter for this account.")
         case .linkedToAnotherAccount:
-            styleCard(border: PreyPalette.warning, background: PreyPalette.warningBackground)
-            add([refusal(.linkedToAnotherAccount)], to: card)
-            add([supportButton(), manageLink(), restoreButton()], to: footer)
+            showRefusal(.linkedToAnotherAccount)
+            add([supportButton(), manageLink(), restoreButton()], to: actions)
         case .chargedWithoutActivation:
-            styleCard(border: PreyPalette.warning, background: PreyPalette.warningBackground)
-            add([refusal(.accountAlreadyPaid), filledButton("Request a refund", #selector(requestRefund))], to: card)
-            add([manageLink(), supportButton(), restoreButton()], to: footer)
+            showRefusal(.accountAlreadyPaid)
+            add([filledButton("Request a refund", #selector(requestRefund)), manageLink(), supportButton(), restoreButton()], to: actions)
         }
-        add([legalLinks()], to: footer)
+        if loader.isHidden { add([legalLinks()], to: footer) }
+        stacks.forEach { $0.isHidden = $0.arrangedSubviews.isEmpty }
         buttons.forEach { $0.isEnabled = !isBusy }
         view.setNeedsLayout()
     }
@@ -220,7 +239,7 @@ class SubscriptionVC: UIViewController {
 
     private func setBusy(_ busy: Bool) {
         isBusy = busy
-        if busy {
+        if busy, loader.isHidden {
             spinner.startAnimating()
         } else {
             spinner.stopAnimating()
@@ -278,6 +297,7 @@ class SubscriptionVC: UIViewController {
     }
 
     @objc private func retry() {
+        render(.loading)
         Task { await refresh() }
     }
 
@@ -325,12 +345,6 @@ private extension SubscriptionVC {
         views.forEach(stack.addArrangedSubview)
     }
 
-    func styleCard(border: UIColor? = nil, background: UIColor = PreyPalette.card) {
-        cardBorder = border
-        card.layer.borderWidth = border == nil ? 0 : 1
-        card.backgroundColor = background
-    }
-
     func scaledFont(_ name: String, _ size: CGFloat) -> UIFont {
         UIFontMetrics.default.scaledFont(for: UIFont(name: name, size: size) ?? .systemFont(ofSize: size), compatibleWith: traitCollection)
     }
@@ -351,29 +365,30 @@ private extension SubscriptionVC {
         return heading
     }
 
-    func benefits() -> UIView {
+    func benefits() -> [UIView] {
         // List only what works on iOS; other Starter actions aren't supported by this app.
         let rows = ["Protect up to 5 devices", "Locate your devices with enhanced accuracy"]
-            .map { iconRow(.check, PreyPalette.success, label($0.localized)) }
-        let list = UIStackView(arrangedSubviews: rows)
-        list.axis = .vertical
-        list.spacing = 8
-        return list
+            .map { iconRow(.success, PreyPalette.success, label($0.localized)) }
+        let title = label("What's included".localized, bold: true)
+        title.accessibilityTraits.insert(.header)
+        return [title] + rows
     }
 
-    func status(_ symbol: PreyIcon, _ color: UIColor, _ title: String, _ message: String) -> UIView {
-        let texts = UIStackView(arrangedSubviews: [heading(title), label(message.localized)])
-        texts.axis = .vertical
-        texts.spacing = 8
-        return iconRow(symbol, color, texts, size: 22)
+    func showHero(_ icon: PreyIcon, color: UIColor = PreyPalette.text, _ title: String, _ message: String, price: String? = nil) {
+        let badge = UIHostingController(rootView: IconBadge(icon: icon).foregroundColor(Color(color)).environment(\.colorScheme, .dark)).view!
+        badge.backgroundColor = .clear
+        add([badge, heading(title)], to: hero)
+        if let price = price { add([label(price, bold: true, size: 28)], to: hero) }
+        add([label(message.localized)], to: hero)
+        hero.arrangedSubviews.compactMap { $0 as? UILabel }.forEach { $0.textAlignment = .center }
     }
 
-    func refusal(_ outcome: StoreManager.PurchaseOutcome) -> UIView {
+    func showRefusal(_ outcome: StoreManager.PurchaseOutcome) {
         let text = rejectionText(outcome)
-        return status(.warning, PreyPalette.warning, text?.title ?? "", text?.message ?? "")
+        showHero(.warning, color: PreyPalette.warning, text?.title ?? "", text?.message ?? "")
     }
 
-    func iconRow(_ symbol: PreyIcon, _ color: UIColor, _ content: UIView, size: CGFloat = 16) -> UIView {
+    func iconRow(_ symbol: PreyIcon, _ color: UIColor, _ content: UIView, size: CGFloat = 18) -> UIView {
         let icon = UIImageView(image: symbol.image)
         let side = UIFontMetrics.default.scaledValue(for: size, compatibleWith: traitCollection)
         NSLayoutConstraint.activate([icon.widthAnchor.constraint(equalToConstant: side), icon.heightAnchor.constraint(equalToConstant: side)])
@@ -383,7 +398,7 @@ private extension SubscriptionVC {
         holder.isLayoutMarginsRelativeArrangement = true
         holder.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0)
         let row = UIStackView(arrangedSubviews: [holder, content])
-        row.spacing = 8
+        row.spacing = 12
         row.alignment = .top
         return row
     }

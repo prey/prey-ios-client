@@ -58,14 +58,6 @@ struct IconView: View {
 /// The faint grid behind every Prey screen.
 struct PreyBackground: View {
     var body: some View {
-        PreyGrid(lineOpacity: 0.1).background(Color(PreyPalette.background)).ignoresSafeArea()
-    }
-}
-
-private struct PreyGrid: View {
-    let lineOpacity: Double
-
-    var body: some View {
         GeometryReader { area in
             Path { path in
                 for x in stride(from: 0, through: area.size.width, by: 20) {
@@ -77,8 +69,9 @@ private struct PreyGrid: View {
                     path.addLine(to: CGPoint(x: area.size.width, y: y))
                 }
             }
-            .stroke(Color(PreyPalette.primary).opacity(lineOpacity), lineWidth: 1)
+            .stroke(Color(PreyPalette.primary.resolved(.dark)).opacity(0.15), lineWidth: 1)
         }
+        .background(Color(PreyPalette.background))
         .accessibilityHidden(true)
     }
 }
@@ -164,7 +157,6 @@ struct PreyForm<Content: View>: View {
             .compactSections()
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
-            .background(PreyBackground())
     }
 }
 
@@ -174,7 +166,7 @@ struct PreySection<Content: View>: View {
 
     var body: some View {
         Section {
-            content.listRowBackground(Color(PreyPalette.card))
+            content.cardRow()
         } header: {
             if let title = title {
                 Text(title).font(.prey(.md, bold: true)).foregroundColor(Color(PreyPalette.secondaryText)).textCase(nil)
@@ -187,6 +179,7 @@ struct FormRow: View {
     @Environment(\.sizeCategory) private var sizeCategory
     let icon: PreyIcon
     let title: String
+    var detail = ""
     var value = ""
     var isDestructive = false
     var action: (() -> Void)?
@@ -207,25 +200,37 @@ struct FormRow: View {
     }
 
     private var label: some View {
-        HStack(spacing: Spacing.sm) {
+        HStack(alignment: detail.isEmpty ? .center : .top, spacing: Spacing.sm) {
             IconView(icon).foregroundColor(Color(isDestructive ? PreyPalette.danger : PreyPalette.link))
-            if sizeCategory.isAccessibilityCategory {
-                VStack(alignment: .leading, spacing: Spacing.xxs) { texts }
-            } else {
-                texts
+                .padding(.top, detail.isEmpty ? 0 : 3)
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                if sizeCategory.isAccessibilityCategory {
+                    heading
+                    valueText
+                } else {
+                    HStack(alignment: detail.isEmpty ? .center : .top, spacing: Spacing.xs) {
+                        heading
+                        Spacer(minLength: 0)
+                        valueText.multilineTextAlignment(.trailing)
+                    }
+                }
+                if !detail.isEmpty { Text(detail).foregroundColor(Color(PreyPalette.secondaryText)) }
             }
-            if value.isEmpty || sizeCategory.isAccessibilityCategory { Spacer(minLength: 0) }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.vertical, detail.isEmpty ? 0 : Spacing.xs)
         .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder private var texts: some View {
-        Text(title).foregroundColor(Color(isDestructive ? PreyPalette.danger : PreyPalette.text))
-        if !value.isEmpty {
-            if !sizeCategory.isAccessibilityCategory { Spacer(minLength: Spacing.xs) }
-            Text(value).foregroundColor(Color(PreyPalette.secondaryText)).multilineTextAlignment(.trailing)
-        }
+    private var heading: some View {
+        Text(title).font(.prey(.md, bold: !detail.isEmpty))
+            .foregroundColor(Color(isDestructive ? PreyPalette.danger : PreyPalette.text))
+    }
+
+    @ViewBuilder private var valueText: some View {
+        if !value.isEmpty { Text(value).foregroundColor(Color(PreyPalette.secondaryText)) }
     }
 }
 
@@ -495,15 +500,69 @@ extension View {
         if #available(iOS 17, *) { listSectionSpacing(Spacing.md) } else { self }
     }
 
-    /// Navy with the grid, in both themes.
-    func heroSurface() -> some View {
-        foregroundColor(Color(PreyPalette.text))
-            .background(PreyGrid(lineOpacity: 0.15).background(Color(PreyPalette.hero)))
-            .environment(\.colorScheme, .dark)
+    /// A whole screen on the navy grid. Its cards go back to the person's own theme.
+    func brandScreen() -> some View {
+        modifier(BrandScreen())
+    }
+
+    /// The navy grid behind part of a card.
+    func brandHeader() -> some View {
+        foregroundColor(Color(PreyPalette.text)).background(PreyBackground()).environment(\.colorScheme, .dark)
+    }
+
+    func card() -> some View {
+        modifier(CardSurface(isRow: false))
+    }
+
+    func cardRow() -> some View {
+        modifier(CardSurface(isRow: true))
     }
 
     func sheetHeight(_ height: CGFloat) -> some View {
         modifier(SheetHeight(height: height))
+    }
+}
+
+private struct CardSchemeKey: EnvironmentKey {
+    static let defaultValue = ColorScheme.light
+}
+
+extension EnvironmentValues {
+    /// The person's theme, for the cards on a `brandScreen`.
+    var cardScheme: ColorScheme {
+        get { self[CardSchemeKey.self] }
+        set { self[CardSchemeKey.self] = newValue }
+    }
+}
+
+private struct BrandScreen: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        ZStack {
+            PreyBackground().ignoresSafeArea()
+            content
+        }
+        .foregroundColor(Color(PreyPalette.text))
+        .environment(\.cardScheme, scheme)
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+private struct CardSurface: ViewModifier {
+    @Environment(\.cardScheme) private var scheme
+    let isRow: Bool
+
+    func body(content: Content) -> some View {
+        let color = Color(PreyPalette.card.resolved(scheme))
+        if isRow {
+            content.foregroundColor(Color(PreyPalette.text)).environment(\.colorScheme, scheme)
+                .listRowBackground(color)
+                .listRowSeparatorTint(Color(PreyPalette.border.resolved(scheme)).opacity(0.5))
+        } else {
+            content.foregroundColor(Color(PreyPalette.text)).environment(\.colorScheme, scheme)
+                .background(RoundedRectangle(cornerRadius: Radius.md).fill(color))
+        }
     }
 }
 

@@ -20,8 +20,6 @@ enum PreyColor {
     static let neutral700 = 0x122F48
     static let neutral800 = 0x1A222C
     static let neutral900 = 0x12171E
-    static let green100 = 0xEDFAF4
-    static let yellow100 = 0xFFF8ED
     static let yellow400 = 0xFFC107
     static let starter700 = 0xC27A33
     static let blue400 = 0x8FB6CF
@@ -58,10 +56,9 @@ enum FontSize: CGFloat {
 
 /// What each token is for. The light and dark pairs are the ones the web panel uses.
 enum PreyPalette {
-    static let background = dynamic(PreyColor.neutral200, PreyColor.neutral900)
+    /// The same navy in both themes: what sits right on it always uses the dark colors.
+    static let background = dynamic(PreyColor.neutral700, PreyColor.neutral700)
     static let card = dynamic(PreyColor.neutral100, PreyColor.neutral800)
-    /// Brand surface, the same in both themes. Show its content with the dark color scheme.
-    static let hero = dynamic(PreyColor.neutral700, PreyColor.neutral700)
     static let field = dynamic(PreyColor.neutral100, PreyColor.neutral900)
     // The panel's dark border is too faint to show where a field is (3:1 minimum).
     static let border = dynamic(PreyColor.neutral400, PreyColor.neutral500)
@@ -72,16 +69,20 @@ enum PreyPalette {
     static let onPrimary = dynamic(PreyColor.neutral100, PreyColor.neutral900)
     static let success = dynamic(PreyColor.green700, PreyColor.green500)
     static let danger = dynamic(PreyColor.red700, PreyColor.red500)
-    static let successBackground = dynamic(PreyColor.green100, PreyColor.neutral800)
     // The Warning yellow is invisible on white, so light mode uses the orange the panel has for "High".
     static let warning = dynamic(PreyColor.starter700, PreyColor.yellow400)
-    static let warningBackground = dynamic(PreyColor.yellow100, PreyColor.neutral800)
 
     private static func dynamic(_ light: Int, _ dark: Int) -> UIColor {
         UIColor { traits in
             let hex = traits.userInterfaceStyle == .dark ? dark : light
             return UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
         }
+    }
+}
+
+extension UIColor {
+    func resolved(_ scheme: ColorScheme) -> UIColor {
+        resolvedColor(with: UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light))
     }
 }
 

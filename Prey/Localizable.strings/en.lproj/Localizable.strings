@@ -70,7 +70,6 @@
 "PREY SETTINGS" = "PREY SETTINGS";
 
 
-"About" = "About";
 
 "Access Denied" = "Access Denied";
 
@@ -410,3 +409,11 @@
 "Confirm it's you" = "Confirm it's you";
 "Enter your Prey password to open Settings." = "Enter your Prey password to open Settings.";
 "Enter your Prey password to change the name." = "Enter your Prey password to change the name.";
+"Loading subscription..." = "Loading subscription...";
+"Account" = "Account";
+"Support and legal" = "Support and legal";
+"See what Prey Starter includes" = "See what Prey Starter includes";
+"See your plan" = "See your plan";
+"Guides and answers on our website" = "Guides and answers on our website";
+"Prey will stop locating it" = "Prey will stop locating it";
+"What's included" = "What's included";

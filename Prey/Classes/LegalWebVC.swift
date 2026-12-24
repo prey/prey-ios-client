@@ -33,6 +33,7 @@ class LegalWebVC: UIViewController, WKNavigationDelegate {
         super.viewDidLoad()
         webView.navigationDelegate = self
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
+        spinner.color = PreyPalette.text.resolved(.dark)
         spinner.startAnimating()
 
         var request = URLRequest(url: url)

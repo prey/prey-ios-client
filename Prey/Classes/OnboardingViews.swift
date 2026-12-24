@@ -114,7 +114,7 @@ struct LocationPermissionView: View {
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: Radius.md).fill(Color(PreyPalette.card)))
+            .card()
             steps.multilineTextAlignment(.center)
         }
         .pinnedButton {

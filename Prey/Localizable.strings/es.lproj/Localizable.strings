@@ -70,7 +70,6 @@
 "PREY SETTINGS" = "PREY";
 
 
-"About" = "Acerca de";
 
 "Access Denied" = "Acceso denegado";
 
@@ -410,3 +409,11 @@
 "Confirm it's you" = "Confirma que eres tú";
 "Enter your Prey password to open Settings." = "Ingresa tu contraseña de Prey para abrir Ajustes.";
 "Enter your Prey password to change the name." = "Ingresa tu contraseña de Prey para cambiar el nombre.";
+"Loading subscription..." = "Cargando suscripción...";
+"Account" = "Cuenta";
+"Support and legal" = "Soporte e información legal";
+"See what Prey Starter includes" = "Conoce qué incluye Prey Starter";
+"See your plan" = "Revisa tu plan";
+"Guides and answers on our website" = "Guías y respuestas en nuestro sitio web";
+"Prey will stop locating it" = "Prey dejará de ubicarlo";
+"What's included" = "Qué incluye";

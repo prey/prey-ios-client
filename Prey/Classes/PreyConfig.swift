@@ -219,7 +219,7 @@ class PreyConfig: NSObject {
         appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = PreyPalette.background
         appearance.shadowColor = .clear
-        appearance.titleTextAttributes = [.foregroundColor: PreyPalette.text]
+        appearance.titleTextAttributes = [.foregroundColor: PreyPalette.text.resolved(.dark)]
         if let titleFont = UIFont(name: fontTitilliumBold, size: FontSize.lg.rawValue),
            let itemFont = UIFont(name: fontTitilliumRegular, size: FontSize.md.rawValue) {
             appearance.titleTextAttributes[.font] = titleFont
@@ -227,7 +227,7 @@ class PreyConfig: NSObject {
             appearance.backButtonAppearance.normal.titleTextAttributes = [.font: itemFont]
         }
         let navBar = UINavigationBar.appearance()
-        navBar.tintColor = PreyPalette.link
+        navBar.tintColor = PreyPalette.link.resolved(.dark)
         navBar.standardAppearance = appearance
         navBar.scrollEdgeAppearance = appearance
         navBar.compactAppearance = appearance

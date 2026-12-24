@@ -14,6 +14,7 @@ final class SubscriptionVCTests: XCTestCase {
     func testLegalLinks_onWideScreen_stayTogether() throws {
         let screen = SubscriptionVC()
         screen.view.frame = CGRect(x: 0, y: 0, width: 1180, height: 820)
+        screen.render(.unavailable)
         screen.view.layoutIfNeeded()
 
         let terms = try XCTUnwrap(button("Terms of Service".localized, in: screen.view))
@@ -32,6 +33,7 @@ final class SubscriptionVCTests: XCTestCase {
         window.isHidden = false
         window.traitOverrides.preferredContentSizeCategory = .accessibilityLarge
         window.updateTraitsIfNeeded()
+        screen.render(.unavailable)
         screen.view.setNeedsLayout()
         window.layoutIfNeeded()
 
@@ -47,6 +49,10 @@ final class SubscriptionVCTests: XCTestCase {
         XCTAssertTrue(texts.contains("Subscribe".localized))
         XCTAssertTrue(texts.contains("Restore Purchases".localized))
         XCTAssertTrue(texts.contains { $0.contains("Apple ID") }, "Payment terms must be on the purchase screen")
+    }
+
+    func testRender_loading_showsOnlyTheLoader() {
+        XCTAssertEqual(texts(in: .loading), ["Loading subscription...".localized])
     }
 
     func testRender_whoCannotBuy_neverSeesTheOffer() {

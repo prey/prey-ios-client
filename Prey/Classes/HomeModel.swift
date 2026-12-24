@@ -45,6 +45,8 @@ final class HomeModel: ObservableObject {
         var isBackgroundRefreshOn: () -> Bool
         var openSystemSettings: () -> Void
         var checkAuthorization: (@escaping (_ granted: Bool) -> Void) -> Void
+        /// Seconds since an arbitrary moment.
+        var now: () -> TimeInterval
         var showAlert: (_ message: String, _ title: String) -> Void
     }
 
@@ -67,6 +69,12 @@ final class HomeModel: ObservableObject {
     private let activationDelay: TimeInterval
     /// Adding the device already asks for the location, so only a launch with the device added checks it.
     private var mustCheckAuthorization: Bool
+    static let unlockDuration: TimeInterval = 5 * 60
+    private var unlockedAt: TimeInterval?
+    private var isUnlocked: Bool {
+        guard let unlockedAt = unlockedAt else { return false }
+        return services.now() - unlockedAt < Self.unlockDuration
+    }
 
     init(services: Services = .live, activationDelay: TimeInterval = 3) {
         self.services = services
@@ -144,6 +152,7 @@ final class HomeModel: ObservableObject {
                 self?.services.fetchDeviceInfo { _ in
                     Self.onMain {
                         self?.busyMessage = nil
+                        self?.unlockedAt = self?.services.now()
                         self?.showActivation()
                     }
                 }
@@ -177,6 +186,7 @@ final class HomeModel: ObservableObject {
     }
 
     func open(_ destination: Destination) {
+        if isUnlocked { return show(destination) }
         services.authenticate { [weak self] result in
             Self.onMain {
                 switch result {
@@ -225,6 +235,11 @@ final class HomeModel: ObservableObject {
     // MARK: Helpers
 
     private func unlock(_ destination: Destination) {
+        unlockedAt = services.now()
+        show(destination)
+    }
+
+    private func show(_ destination: Destination) {
         switch destination {
         case .settings: openSettings()
         case .rename: screen = .rename
@@ -275,6 +290,8 @@ extension HomeModel.Services {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         },
         checkAuthorization: { DeviceAuth.sharedInstance.checkAllDeviceAuthorization(completionHandler: $0) },
+        // Unlike `Date`, changing the phone's clock doesn't move it, and it keeps counting while the phone sleeps.
+        now: { TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000 },
         showAlert: { displayErrorAlert($0, titleMessage: $1) }
     )
 
