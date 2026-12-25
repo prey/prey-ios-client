@@ -55,8 +55,7 @@ class PreyConfig: NSObject {
         isRegistered = defaultConfig.bool(forKey: PreyConfigDevice.IsRegistered.rawValue)
         isPro = defaultConfig.bool(forKey: PreyConfigDevice.IsPro.rawValue)
         isMissing = defaultConfig.bool(forKey: PreyConfigDevice.IsMissing.rawValue)
-        isDarkMode = defaultConfig.bool(forKey: PreyConfigDevice.IsDarkMode.rawValue)
-        isSystemDarkMode = defaultConfig.bool(forKey: PreyConfigDevice.IsSystemDarkMode.rawValue)
+        theme = PreyTheme(savedIn: defaultConfig)
         updatedSettings = defaultConfig.bool(forKey: PreyConfigDevice.UpdatedSettings.rawValue)
         isTouchIDEnabled = defaultConfig.bool(forKey: PreyConfigDevice.IsTouchIDEnabled.rawValue)
         existBackup = defaultConfig.bool(forKey: PreyConfigDevice.ExistBackup.rawValue)
@@ -76,8 +75,7 @@ class PreyConfig: NSObject {
     var isRegistered: Bool
     var isPro: Bool
     var isMissing: Bool
-    var isDarkMode: Bool
-    var isSystemDarkMode: Bool
+    var theme: PreyTheme
     var updatedSettings: Bool
     var isTouchIDEnabled: Bool
 
@@ -103,8 +101,7 @@ class PreyConfig: NSObject {
         defaultConfig.set(isRegistered, forKey: PreyConfigDevice.IsRegistered.rawValue)
         defaultConfig.set(isPro, forKey: PreyConfigDevice.IsPro.rawValue)
         defaultConfig.set(isMissing, forKey: PreyConfigDevice.IsMissing.rawValue)
-        defaultConfig.set(isDarkMode, forKey: PreyConfigDevice.IsDarkMode.rawValue)
-        defaultConfig.set(isSystemDarkMode, forKey: PreyConfigDevice.IsSystemDarkMode.rawValue)
+        theme.save(in: defaultConfig)
         defaultConfig.set(updatedSettings, forKey: PreyConfigDevice.UpdatedSettings.rawValue)
         defaultConfig.set(isTouchIDEnabled, forKey: PreyConfigDevice.IsTouchIDEnabled.rawValue)
         defaultConfig.set(existBackup, forKey: PreyConfigDevice.ExistBackup.rawValue)
@@ -151,31 +148,6 @@ class PreyConfig: NSObject {
             return key
         }
         return "x"
-    }
-
-    /// Method get darkMode stat
-    func getDarkModeState(_ view: UIViewController) -> String {
-        let darkMode = "/?theme=dark"
-        let lightMode = "/?theme=light"
-
-        // If < iOS 13 set darkMode by deafult
-        guard #available(iOS 13.0, *) else {
-            return darkMode
-        }
-
-        // Check first run on app
-        if !isRegistered, !isDarkMode, !isSystemDarkMode {
-            isSystemDarkMode = true
-            saveValues()
-            return view.traitCollection.userInterfaceStyle == .dark ? darkMode : lightMode
-        }
-
-        // Check systemDarkMode
-        if isSystemDarkMode {
-            return view.traitCollection.userInterfaceStyle == .dark ? darkMode : lightMode
-        }
-
-        return isDarkMode ? darkMode : lightMode
     }
 
     /// Check user settings

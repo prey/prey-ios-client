@@ -86,6 +86,42 @@ enum PreyPalette {
     }
 }
 
+/// Light or dark, chosen in Settings.
+enum PreyTheme: CaseIterable {
+    case system, light, dark
+
+    /// The same two keys as the old Settings, so an update keeps the person's choice. A new install has none.
+    init(savedIn defaults: UserDefaults) {
+        if defaults.object(forKey: PreyConfigDevice.IsSystemDarkMode.rawValue) as? Bool ?? true {
+            self = .system
+        } else {
+            self = defaults.bool(forKey: PreyConfigDevice.IsDarkMode.rawValue) ? .dark : .light
+        }
+    }
+
+    func save(in defaults: UserDefaults) {
+        defaults.set(self == .system, forKey: PreyConfigDevice.IsSystemDarkMode.rawValue)
+        defaults.set(self == .dark, forKey: PreyConfigDevice.IsDarkMode.rawValue)
+    }
+
+    var title: String {
+        switch self {
+        case .system: return "System".localized
+        case .light: return "Light".localized
+        case .dark: return "Dark".localized
+        }
+    }
+
+    /// Set it on the window: sheets and alerts don't inherit it from a screen.
+    var style: UIUserInterfaceStyle {
+        switch self {
+        case .system: return .unspecified
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
 extension UIColor {
     func resolved(_ scheme: ColorScheme) -> UIColor {
         resolvedColor(with: UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light))

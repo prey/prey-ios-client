@@ -20,9 +20,6 @@ final class SubscriptionVC: UIHostingController<SubscriptionView> {
 
     init() {
         super.init(rootView: SubscriptionView())
-        if !PreyConfig.sharedInstance.isSystemDarkMode {
-            overrideUserInterfaceStyle = PreyConfig.sharedInstance.isDarkMode ? .dark : .light
-        }
         rootView.perform = { [weak self] in self?.perform($0) }
     }
 

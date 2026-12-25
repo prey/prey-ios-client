@@ -47,6 +47,52 @@ final class SettingsVCTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(alert.message).contains("panel.preyproject.com"))
     }
 
+    func testTheme_changesTheWholeAppAtOnce() throws {
+        let config = PreyConfig.sharedInstance
+        let old = config.theme
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        let settings = SettingsVC(model: makeModel(), leave: {})
+        window.rootViewController = settings
+        window.makeKeyAndVisible()
+        defer {
+            window.isHidden = true
+            config.theme = old
+            config.saveValues()
+        }
+
+        settings.rootView.changeTheme(.dark)
+        XCTAssertEqual(window.overrideUserInterfaceStyle, .dark)
+        XCTAssertEqual(PreyTheme(savedIn: .standard), .dark)
+
+        settings.rootView.changeTheme(.system)
+        XCTAssertEqual(window.overrideUserInterfaceStyle, .unspecified)
+        XCTAssertEqual(PreyTheme(savedIn: .standard), .system)
+    }
+
+    func testTheme_followsTheSystemUntilSomebodyChooses() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "SettingsVCTests"))
+        defaults.removePersistentDomain(forName: "SettingsVCTests")
+        defer { defaults.removePersistentDomain(forName: "SettingsVCTests") }
+        XCTAssertEqual(PreyTheme(savedIn: defaults), .system)
+
+        for theme in PreyTheme.allCases {
+            theme.save(in: defaults)
+            XCTAssertEqual(PreyTheme(savedIn: defaults), theme)
+        }
+    }
+
+    /// The names are the ones versions up to 2.2.12 wrote.
+    func testTheme_keepsTheChoiceFromOlderVersions() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "SettingsVCTests"))
+        defer { defaults.removePersistentDomain(forName: "SettingsVCTests") }
+        for (isSystem, isDark, theme) in [(true, false, PreyTheme.system), (false, true, .dark), (false, false, .light)] {
+            defaults.set(isSystem, forKey: "IsSystemDarkMode")
+            defaults.set(isDark, forKey: "IsDarkMode")
+            XCTAssertEqual(PreyTheme(savedIn: defaults), theme)
+        }
+    }
+
     func testContactSupport_freeAccount_opensTheHelpCenter() {
         let screen = UIViewController()
         var opened: [String] = []

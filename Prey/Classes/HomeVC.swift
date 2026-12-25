@@ -20,7 +20,6 @@ final class HomeVC: UIHostingController<HomeView> {
         super.init(rootView: HomeView(model: model))
         model.openSettings = { [weak self] in self?.openSettings() }
         rootView.openLegalPage = { [weak self] in self?.openLegalPage($0) }
-        applyTheme()
     }
 
     @available(*, unavailable)
@@ -43,7 +42,6 @@ final class HomeVC: UIHostingController<HomeView> {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
-        applyTheme()
         model.refresh()
     }
 
@@ -56,16 +54,6 @@ final class HomeVC: UIHostingController<HomeView> {
     static var current: HomeVC? {
         let navigation = UIApplication.shared.delegate?.window??.rootViewController as? UINavigationController
         return navigation?.topViewController as? HomeVC
-    }
-
-    private func applyTheme() {
-        let config = PreyConfig.sharedInstance
-        // First run: getDarkModeState turns on "follow the system"; reading before it would lock the light theme.
-        _ = config.getDarkModeState(self)
-        let style: UIUserInterfaceStyle = config.isSystemDarkMode ? .unspecified : (config.isDarkMode ? .dark : .light)
-        overrideUserInterfaceStyle = style
-        // Settings and the navigation bar follow the same choice.
-        navigationController?.overrideUserInterfaceStyle = style
     }
 
     private func openSettings() {

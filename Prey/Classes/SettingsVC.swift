@@ -88,6 +88,11 @@ final class SettingsVC: UIHostingController<SettingsView> {
             guard let url = URL(string: page.address) else { return }
             self?.push(LegalWebVC(url: url, title: page.title))
         }
+        rootView.changeTheme = { [weak self] theme in
+            PreyConfig.sharedInstance.theme = theme
+            PreyConfig.sharedInstance.saveValues()
+            self?.view.window?.overrideUserInterfaceStyle = theme.style
+        }
         rootView.contactSupport = { [weak self] in self?.contactSupport() }
     }
 
@@ -124,7 +129,9 @@ struct SettingsView: View {
     var openSubscription: () -> Void = {}
     var openLegalPage: (LegalPage) -> Void = { _ in }
     var contactSupport: () -> Void = {}
+    var changeTheme: (PreyTheme) -> Void = { _ in }
 
+    @State private var theme = PreyConfig.sharedInstance.theme
     @State private var usesBiometrics = PreyConfig.sharedInstance.isTouchIDEnabled
     private let hasBiometrics = PreyConfig.isBiometricAuthEnabled
         && LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
@@ -147,6 +154,19 @@ struct SettingsView: View {
                         PreyConfig.sharedInstance.saveValues()
                     }
                 }
+            }
+            PreySection(title: "Appearance".localized) {
+                Menu {
+                    Picker("Theme".localized, selection: $theme) {
+                        ForEach(PreyTheme.allCases, id: \.self) { Text($0.title) }
+                    }
+                } label: {
+                    HStack(spacing: Spacing.xs) {
+                        FormRow(icon: .theme, title: "Theme".localized, value: theme.title)
+                        IconView(.choose, size: 12).foregroundColor(Color(PreyPalette.border))
+                    }
+                }
+                .onChange(of: theme) { changeTheme($0) }
             }
             PreySection(title: "Support and legal".localized) {
                 FormRow(icon: .help, title: "Help".localized, detail: "Guides and answers on our website".localized) {

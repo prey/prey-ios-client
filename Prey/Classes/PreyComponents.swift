@@ -21,8 +21,10 @@ enum PreyIcon: String, CaseIterable {
     case qrCode = "qrcode.viewfinder"
     case faceID = "faceid"
     case touchID = "touchid"
+    case theme = "circle.lefthalf.filled"
+    case choose = "chevron.up.chevron.down"
 
-    private var isApple: Bool { [.document, .qrCode, .faceID, .touchID].contains(self) }
+    private var isApple: Bool { [.document, .qrCode, .faceID, .touchID, .theme, .choose].contains(self) }
 
     var image: UIImage? {
         isApple ? UIImage(systemName: rawValue)?.withRenderingMode(.alwaysTemplate) : UIImage(named: "Icons/" + rawValue)
@@ -483,18 +485,11 @@ struct PasswordCard: View {
         .busy(busyMessage)
         .interactiveDismissDisabled(busyMessage != nil)
         .sheetHeight(height)
-        .preferredColorScheme(Self.chosenScheme)
         // The sheet drops a focus that is set before its animation ends.
         .task {
             try? await Task.sleep(nanoseconds: 600_000_000)
             isFocused = true
         }
-    }
-
-    /// Sheets don't inherit the controller's own light or dark style.
-    private static var chosenScheme: ColorScheme? {
-        let config = PreyConfig.sharedInstance
-        return config.isSystemDarkMode ? nil : (config.isDarkMode ? .dark : .light)
     }
 }
 

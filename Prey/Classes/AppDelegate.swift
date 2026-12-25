@@ -56,6 +56,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
             // Relaunch viewController
             self.window = UIWindow(frame: UIScreen.main.bounds)
+            self.window?.overrideUserInterfaceStyle = PreyConfig.sharedInstance.theme.style
             let mainStoryboard = UIStoryboard(name: StoryboardIdVC.PreyStoryBoard.rawValue, bundle: nil)
             let rootVC: UINavigationController = mainStoryboard.instantiateViewController(withIdentifier: StoryboardIdVC.navigation.rawValue) as! UINavigationController
 
