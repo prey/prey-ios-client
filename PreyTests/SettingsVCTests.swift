@@ -47,6 +47,14 @@ final class SettingsVCTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(alert.message).contains("panel.preyproject.com"))
     }
 
+    func testRows_stackWhenTwoTextsDoNotFit() {
+        XCTAssertTrue(ScreenWidth.stacksText(.large, screen: 320))
+        XCTAssertFalse(ScreenWidth.stacksText(.large, screen: 375))
+        XCTAssertTrue(ScreenWidth.stacksText(.extraExtraExtraLarge, screen: 440))
+        XCTAssertFalse(ScreenWidth.stacksText(.extraExtraExtraLarge, screen: 744))
+        XCTAssertTrue(ScreenWidth.stacksText(.accessibilityMedium, screen: 1032))
+    }
+
     func testTheme_changesTheWholeAppAtOnce() throws {
         let config = PreyConfig.sharedInstance
         let old = config.theme

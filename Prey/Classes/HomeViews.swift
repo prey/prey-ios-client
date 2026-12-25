@@ -67,7 +67,7 @@ private struct StatusView: View {
     var body: some View {
         GeometryReader { area in
             // A landscape iPad has room for both side by side, unless the text is very large.
-            if area.size.width >= 1000 && !sizeCategory.isAccessibilityCategory {
+            if area.size.width >= 1000, area.size.width > area.size.height, !sizeCategory.isAccessibilityCategory {
                 HStack(spacing: 0) {
                     status(pulse: 320).frame(maxHeight: .infinity)
                     PreyForm { details }

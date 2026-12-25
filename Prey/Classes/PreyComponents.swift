@@ -178,7 +178,7 @@ struct PreySection<Content: View>: View {
 }
 
 struct FormRow: View {
-    @Environment(\.sizeCategory) private var sizeCategory
+    @Environment(\.stacksText) private var stacksText
     let icon: PreyIcon
     let title: String
     var detail = ""
@@ -207,7 +207,7 @@ struct FormRow: View {
             IconView(icon).foregroundColor(Color(isDestructive ? PreyPalette.danger : PreyPalette.link))
                 .padding(.top, 3)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                if sizeCategory.isAccessibilityCategory {
+                if stacksText {
                     heading
                     valueText
                 } else {
@@ -239,7 +239,7 @@ struct FormRow: View {
 
 /// Something Prey needs from the phone: what it's for, and whether it's on.
 struct CheckRow: View {
-    @Environment(\.sizeCategory) private var sizeCategory
+    @Environment(\.stacksText) private var stacksText
     let icon: PreyIcon
     let title: String
     let reason: String
@@ -252,7 +252,7 @@ struct CheckRow: View {
             HStack(alignment: .top, spacing: Spacing.sm) {
                 IconView(icon).foregroundColor(Color(PreyPalette.link)).padding(.top, 3)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    if sizeCategory.isAccessibilityCategory {
+                    if stacksText {
                         heading
                         status
                     } else {
@@ -295,6 +295,17 @@ enum ScreenWidth {
     static let column: CGFloat = 480
     /// The system puts 20 points on each side of a form's cards.
     static let form = column + 40
+    static var screen = UIScreen.main.bounds.width
+
+    /// Two texts side by side don't fit: words would break in the middle.
+    /// Below 375 are the first iPhone SE and small iPhones with Display Zoom on; below 500, every iPhone.
+    static func stacksText(_ size: ContentSizeCategory, screen: CGFloat = screen) -> Bool {
+        size.isAccessibilityCategory || screen < (size > .extraLarge ? 500 : 375)
+    }
+}
+
+extension EnvironmentValues {
+    var stacksText: Bool { ScreenWidth.stacksText(sizeCategory) }
 }
 
 /// Readable width on iPad, and scrolls when the text or the keyboard needs it.
@@ -358,7 +369,7 @@ struct ActionColumn<Content: View, Actions: View>: View {
 
 /// Cancel and Save on top, like the system's edit screens.
 struct EditBar: View {
-    @Environment(\.sizeCategory) private var sizeCategory
+    @Environment(\.stacksText) private var stacksText
     let title: String
     let cancel: () -> Void
     let save: () -> Void
@@ -373,9 +384,9 @@ struct EditBar: View {
                 }
                 .font(.prey(.md)).foregroundColor(Color(PreyPalette.link))
                 .frame(minHeight: 44)
-                if !sizeCategory.isAccessibilityCategory { heading }
+                if !stacksText { heading }
             }
-            if sizeCategory.isAccessibilityCategory { heading }
+            if stacksText { heading }
         }
         .padding(.horizontal, Spacing.md)
     }
@@ -495,14 +506,14 @@ struct PasswordCard: View {
 
 /// Side by side, or stacked when the text is too large.
 struct ButtonPair: View {
-    @Environment(\.sizeCategory) private var sizeCategory
+    @Environment(\.stacksText) private var stacksText
     let cancel: () -> Void
     let title: String
     var isDestructive = false
     let action: () -> Void
 
     var body: some View {
-        if sizeCategory.isAccessibilityCategory {
+        if stacksText {
             VStack(spacing: Spacing.xs) { primary; secondary }
         } else {
             HStack(spacing: Spacing.xs) { secondary; primary }

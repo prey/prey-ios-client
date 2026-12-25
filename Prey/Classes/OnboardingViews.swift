@@ -31,7 +31,8 @@ struct IntroView: View {
     var body: some View {
         VStack(spacing: Spacing.md) {
             ZStack {
-                PreyLogo()
+                // On the smallest screens, large text makes the button reach a centered logo.
+                PreyLogo().frame(maxWidth: .infinity, alignment: ScreenWidth.screen < 375 && sizeCategory > .extraLarge ? .leading : .center)
                 if !isWide { closeButton.frame(maxWidth: .infinity, alignment: .trailing) }
             }
             .padding(.horizontal, Spacing.lg).padding(.top, Spacing.xs)
@@ -48,7 +49,7 @@ struct IntroView: View {
                 .padding(.horizontal, Spacing.md).padding(.bottom, Spacing.sm)
         }
         // On iPad the slide is one centered block, unless large text needs the whole screen.
-        .frame(maxHeight: isWide && !sizeCategory.isAccessibilityCategory ? 640 : .infinity)
+        .frame(maxHeight: isWide && !sizeCategory.isAccessibilityCategory ? (sizeCategory > .extraLarge ? 760 : 640) : .infinity)
         .frame(maxHeight: .infinity)
         .overlay(alignment: .topTrailing) {
             if isWide { closeButton.padding(.horizontal, Spacing.lg).padding(.top, Spacing.xs) }
