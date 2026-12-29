@@ -88,11 +88,7 @@ final class SettingsVC: UIHostingController<SettingsView> {
             guard let url = URL(string: page.address) else { return }
             self?.push(LegalWebVC(url: url, title: page.title))
         }
-        rootView.changeTheme = { [weak self] theme in
-            PreyConfig.sharedInstance.theme = theme
-            PreyConfig.sharedInstance.saveValues()
-            self?.view.window?.overrideUserInterfaceStyle = theme.style
-        }
+        rootView.changeTheme = { [weak self] in self?.changeTheme(to: $0) }
         rootView.contactSupport = { [weak self] in self?.contactSupport() }
     }
 
@@ -109,6 +105,12 @@ final class SettingsVC: UIHostingController<SettingsView> {
 }
 
 extension UIViewController {
+    func changeTheme(to theme: PreyTheme) {
+        PreyConfig.sharedInstance.theme = theme
+        PreyConfig.sharedInstance.saveValues()
+        view.window?.overrideUserInterfaceStyle = theme.style
+    }
+
     /// Support only answers paid accounts, and only from the web panel. Everyone else gets the help center.
     func contactSupport(isPaid: Bool = PreyConfig.sharedInstance.isPro, openPage: (URL) -> Void = { UIApplication.shared.open($0) }) {
         guard isPaid else {
@@ -131,7 +133,6 @@ struct SettingsView: View {
     var contactSupport: () -> Void = {}
     var changeTheme: (PreyTheme) -> Void = { _ in }
 
-    @State private var theme = PreyConfig.sharedInstance.theme
     @State private var usesBiometrics = PreyConfig.sharedInstance.isTouchIDEnabled
     private let hasBiometrics = PreyConfig.isBiometricAuthEnabled
         && LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
@@ -141,7 +142,6 @@ struct SettingsView: View {
             Section { device.listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden) }
             PreySection(title: "Account".localized) {
                 FormRow(icon: .billing, title: "Subscription".localized,
-                        detail: isPaid ? "See your plan".localized : "See what Prey Starter includes".localized,
                         value: isPaid ? "Paid plan".localized : "Free plan".localized, action: openSubscription)
                 if hasBiometrics {
                     Toggle(isOn: $usesBiometrics) {
@@ -156,31 +156,25 @@ struct SettingsView: View {
                 }
             }
             PreySection(title: "Appearance".localized) {
-                Menu {
-                    Picker("Theme".localized, selection: $theme) {
-                        ForEach(PreyTheme.allCases, id: \.self) { Text($0.title) }
-                    }
-                } label: {
+                ThemeMenu(changeTheme: changeTheme) { theme in
                     HStack(spacing: Spacing.xs) {
                         FormRow(icon: .theme, title: "Theme".localized, value: theme.title)
                         IconView(.choose, size: 12).foregroundColor(Color(PreyPalette.border))
                     }
                 }
-                .onChange(of: theme) { changeTheme($0) }
             }
             PreySection(title: "Support and legal".localized) {
-                FormRow(icon: .help, title: "Help".localized, detail: "Guides and answers on our website".localized) {
+                FormRow(icon: .help, title: "Help".localized) {
                     if let url = URL(string: URLHelpPrey) { UIApplication.shared.open(url) }
                 }
                 if isPaid {
-                    FormRow(icon: .help, title: "Contact Support".localized, detail: "Available in the Prey Panel".localized, action: contactSupport)
+                    FormRow(icon: .help, title: "Contact Support".localized, action: contactSupport)
                 }
                 FormRow(icon: .document, title: LegalPage.terms.title) { openLegalPage(.terms) }
                 FormRow(icon: .lock, title: LegalPage.privacy.title) { openLegalPage(.privacy) }
             }
             PreySection {
-                FormRow(icon: .delete, title: "Detach device".localized, detail: "Prey will stop locating it".localized,
-                        isDestructive: true) { model.isConfirmingDelete = true }
+                FormRow(icon: .delete, title: "Detach device".localized, isDestructive: true) { model.isConfirmingDelete = true }
             }
             Section {
                 Text("Version".localized + " " + appVersion)
@@ -199,7 +193,6 @@ struct SettingsView: View {
 
     private var device: some View {
         VStack(spacing: Spacing.xs) {
-            IconBadge(icon: .phone)
             Text(PreyConfig.sharedInstance.nameDevice ?? UIDevice.current.name)
                 .font(.prey(.xxl, bold: true)).accessibilityAddTraits(.isHeader)
             // Which account this device is in, for people with more than one.

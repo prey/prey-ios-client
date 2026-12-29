@@ -197,7 +197,6 @@ class PreyConfig: NSObject {
             appearance.titleTextAttributes[.font] = titleFont
             appearance.buttonAppearance.normal.titleTextAttributes = [.font: itemFont]
             appearance.backButtonAppearance.normal.titleTextAttributes = [.font: itemFont]
-            UISegmentedControl.appearance().setTitleTextAttributes([.font: itemFont], for: .normal)
         }
         let navBar = UINavigationBar.appearance()
         navBar.tintColor = PreyPalette.link.resolved(.dark)

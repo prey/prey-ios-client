@@ -10,6 +10,7 @@ import SwiftUI
 struct HomeView: View {
     @ObservedObject var model: HomeModel
     var openLegalPage: (LegalPage) -> Void = { _ in }
+    var changeTheme: (PreyTheme) -> Void = { _ in }
 
     var body: some View {
         screen
@@ -30,7 +31,7 @@ struct HomeView: View {
         case .permissions:
             LocationPermissionView(model: model)
         case .signIn:
-            SignInView(model: model, openLegalPage: openLegalPage)
+            SignInView(model: model, openLegalPage: openLegalPage, changeTheme: changeTheme)
         case .activation:
             ActivationView(model: model)
         case .home:
@@ -175,6 +176,7 @@ private struct SignInView: View {
     private enum Method { case email, qrCode }
     @ObservedObject var model: HomeModel
     let openLegalPage: (LegalPage) -> Void
+    let changeTheme: (PreyTheme) -> Void
 
     @State private var method = Method.email
     @State private var email = ""
@@ -187,6 +189,8 @@ private struct SignInView: View {
         if width == .regular {
             // On iPad the form is one centered block with its button inside, unless large text needs the whole screen.
             form.frame(maxWidth: ScreenWidth.form, maxHeight: sizeCategory.isAccessibilityCategory ? .infinity : 680)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .topTrailing) { themeMenu.padding(Spacing.md) }
         } else {
             form.pinnedButton { mainButton }
         }
@@ -194,30 +198,43 @@ private struct SignInView: View {
 
     private var form: some View {
         PreyForm {
-            Section {
-                Picker("Login methods".localized, selection: $method) {
-                    Text("Email".localized).tag(Method.email)
-                    Text("QR code".localized).tag(Method.qrCode)
-                }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
-            } header: {
+            Section {} header: {
+                // In the header, because iOS 26 clips a row's corners and would cut the tabs' baseline.
                 VStack(spacing: Spacing.md) {
                     PreyLogo()
-                    Text("Add this device to your Prey account".localized)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .overlay(alignment: .trailing) { if width != .regular { themeMenu } }
+                    Text("Let's add this device to Prey".localized)
                         .font(.prey(.xxl, bold: true)).foregroundColor(Color(PreyPalette.text))
-                        .multilineTextAlignment(.center).textCase(nil).accessibilityAddTraits(.isHeader)
+                        .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+                    PreyTabs(label: "Login methods".localized, selection: $method,
+                             tabs: [(.email, "Email".localized), (.qrCode, "QR code".localized)])
                 }
-                .frame(maxWidth: .infinity).padding(.bottom, Spacing.md)
+                .textCase(nil)
+                .frame(maxWidth: .infinity)
+                .listRowInsets(EdgeInsets())
             }
             if method == .email { emailFields } else { qrSteps }
             if width == .regular {
                 Section { mainButton.listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
             }
             PreySection {
-                FormRow(icon: .help, title: "What's Prey?".localized, action: model.showWhatsPrey)
+                FormRow(icon: .help, title: "Get to know Prey".localized, action: model.showWhatsPrey)
             }
             Section { legalLinks.listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
+        }
+    }
+
+    /// In the top corner, like other settings people may want before logging in.
+    private var themeMenu: some View {
+        ThemeMenu(changeTheme: changeTheme) { theme in
+            IconView(.theme, size: 22, isFixed: true)
+                .foregroundColor(Color(PreyPalette.link))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+                .accessibilityElement()
+                .accessibilityLabel("Theme".localized)
+                .accessibilityValue(theme.title)
         }
     }
 
@@ -253,8 +270,13 @@ private struct SignInView: View {
 
     private var qrSteps: some View {
         PreySection {
-            FormRow(icon: .desktop, title: "On your computer, go to panel.preyproject.com/add-device/ios".localized)
-            FormRow(icon: .qrCode, title: "Scan the QR code you see there".localized)
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                Text("1. " + "Open panel.preyproject.com/add-device/ios on your computer".localized)
+                Text("2. " + "Use this device to scan the QR code on that page".localized)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, Spacing.xs)
         }
     }
 

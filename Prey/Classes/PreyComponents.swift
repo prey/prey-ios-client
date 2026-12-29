@@ -181,7 +181,6 @@ struct FormRow: View {
     @Environment(\.stacksText) private var stacksText
     let icon: PreyIcon
     let title: String
-    var detail = ""
     var value = ""
     var isDestructive = false
     var opensScreen = true
@@ -217,23 +216,39 @@ struct FormRow: View {
                         valueText.multilineTextAlignment(.trailing)
                     }
                 }
-                if !detail.isEmpty { Text(detail).foregroundColor(Color(PreyPalette.text)) }
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, detail.isEmpty ? 0 : Spacing.xs)
         .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
     }
 
     private var heading: some View {
-        Text(title).font(.prey(.md, bold: !detail.isEmpty))
+        Text(title).font(.prey(.md))
             .foregroundColor(Color(isDestructive ? PreyPalette.danger : PreyPalette.text))
     }
 
     @ViewBuilder private var valueText: some View {
         if !value.isEmpty { Text(value).foregroundColor(Color(PreyPalette.text)) }
+    }
+}
+
+/// System, Light or Dark: a row in Settings, an icon on the login screen.
+struct ThemeMenu<Label: View>: View {
+    let changeTheme: (PreyTheme) -> Void
+    @ViewBuilder let label: (PreyTheme) -> Label
+    @State private var theme = PreyConfig.sharedInstance.theme
+
+    var body: some View {
+        Menu {
+            Picker("Theme".localized, selection: $theme) {
+                ForEach(PreyTheme.allCases, id: \.self) { Text($0.title) }
+            }
+        } label: {
+            label(theme)
+        }
+        .onChange(of: theme) { changeTheme($0) }
     }
 }
 
@@ -545,9 +560,59 @@ struct PreyButtonStyle: ButtonStyle {
             .background(RoundedRectangle(cornerRadius: Radius.sm).fill(isSecondary ? .clear : color))
             .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(color))
             .opacity(configuration.isPressed ? 0.7 : 1)
+            .modifier(ButtonTheme(isFilled: !isSecondary))
     }
 
     private var color: Color { Color(isDestructive ? PreyPalette.danger : PreyPalette.primary) }
+}
+
+/// On the navy, a filled button follows the person's theme like the cards. An outlined one can't: its text sits on the navy.
+private struct ButtonTheme: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.cardScheme) private var cardScheme
+    let isFilled: Bool
+
+    func body(content: Content) -> some View {
+        content.environment(\.colorScheme, isFilled ? cardScheme ?? scheme : scheme)
+    }
+}
+
+/// The design system's underline tabs (PageTabs), sharing the width equally.
+struct PreyTabs<Value: Hashable>: View {
+    let label: String
+    @Binding var selection: Value
+    let tabs: [(value: Value, title: String)]
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: Spacing.lg) {
+            ForEach(tabs, id: \.value) { tab in
+                Button(tab.title) { selection = tab.value }
+                    .buttonStyle(PreyTabStyle(isSelected: tab.value == selection))
+                    .accessibilityAddTraits(tab.value == selection ? .isSelected : [])
+            }
+        }
+        .background(alignment: .bottom) { Color(PreyPalette.border).frame(height: 1) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct PreyTabStyle: ButtonStyle {
+    let isSelected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.prey(.md, bold: isSelected))
+            .foregroundColor(Color(isSelected ? PreyPalette.primary : PreyPalette.text))
+            .multilineTextAlignment(.center)
+            .padding(.vertical, Spacing.xs)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .overlay(alignment: .bottom) {
+                if isSelected { Color(PreyPalette.primary).frame(height: 3) }
+            }
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
 }
 
 struct PreyLinkStyle: ButtonStyle {
@@ -620,12 +685,12 @@ extension View {
 }
 
 private struct CardSchemeKey: EnvironmentKey {
-    static let defaultValue = ColorScheme.light
+    static let defaultValue: ColorScheme? = nil
 }
 
 extension EnvironmentValues {
-    /// The person's theme, for the cards on a `brandScreen`.
-    var cardScheme: ColorScheme {
+    /// The person's theme, for the cards and filled buttons on a `brandScreen`. Nil anywhere else.
+    var cardScheme: ColorScheme? {
         get { self[CardSchemeKey.self] }
         set { self[CardSchemeKey.self] = newValue }
     }
@@ -646,10 +711,11 @@ private struct BrandScreen: ViewModifier {
 }
 
 private struct CardSurface: ViewModifier {
-    @Environment(\.cardScheme) private var scheme
+    @Environment(\.cardScheme) private var cardScheme
     let isRow: Bool
 
     func body(content: Content) -> some View {
+        let scheme = cardScheme ?? .light
         let color = Color(PreyPalette.card.resolved(scheme))
         if isRow {
             content.foregroundColor(Color(PreyPalette.text)).environment(\.colorScheme, scheme)

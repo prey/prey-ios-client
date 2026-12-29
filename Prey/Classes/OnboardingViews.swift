@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The five slides shown on the first launch and from "What's Prey?".
+/// The five slides shown on the first launch and from "Get to know Prey".
 struct IntroView: View {
     private static let slides = [
         ("Lost devices put your data at risk".localized,

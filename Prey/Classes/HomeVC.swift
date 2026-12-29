@@ -20,6 +20,7 @@ final class HomeVC: UIHostingController<HomeView> {
         super.init(rootView: HomeView(model: model))
         model.openSettings = { [weak self] in self?.openSettings() }
         rootView.openLegalPage = { [weak self] in self?.openLegalPage($0) }
+        rootView.changeTheme = { [weak self] in self?.changeTheme(to: $0) }
     }
 
     @available(*, unavailable)
@@ -87,10 +88,14 @@ enum LegalPage: CaseIterable {
         }
     }
 
-    var address: String {
+    var address: String { address(language: Bundle.main.preferredLocalizations.first) }
+
+    func address(language: String?) -> String {
+        let isSpanish = language?.hasPrefix("es") ?? false
         switch self {
-        case .terms: return URLTermsPrey
-        case .privacy: return URLPrivacyPrey
+        case .terms: return isSpanish ? "https://preyproject.com/es/terminos" : URLTermsPrey
+        case .privacy: return isSpanish ? "https://preyproject.com/es/privacidad" : URLPrivacyPrey
+        case .cookies where isSpanish: return "https://preyproject.com/es/cookies"
         case .cookies: return "https://www.preyproject.com/privacy#cookies"
         }
     }

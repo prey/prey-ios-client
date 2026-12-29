@@ -47,6 +47,15 @@ final class SettingsVCTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(alert.message).contains("panel.preyproject.com"))
     }
 
+    func testLegalPages_openInTheAppLanguage() {
+        XCTAssertEqual(LegalPage.allCases.map { $0.address(language: "es") }, [
+            "https://preyproject.com/es/terminos", "https://preyproject.com/es/privacidad", "https://preyproject.com/es/cookies"
+        ])
+        XCTAssertEqual(LegalPage.allCases.map { $0.address(language: "en") }, [
+            URLTermsPrey, URLPrivacyPrey, "https://www.preyproject.com/privacy#cookies"
+        ])
+    }
+
     func testRows_stackWhenTwoTextsDoNotFit() {
         XCTAssertTrue(ScreenWidth.stacksText(.large, screen: 320))
         XCTAssertFalse(ScreenWidth.stacksText(.large, screen: 375))
@@ -76,6 +85,25 @@ final class SettingsVCTests: XCTestCase {
         settings.rootView.changeTheme(.system)
         XCTAssertEqual(window.overrideUserInterfaceStyle, .unspecified)
         XCTAssertEqual(PreyTheme(savedIn: .standard), .system)
+    }
+
+    func testTheme_changesFromTheLoginScreen() throws {
+        let config = PreyConfig.sharedInstance
+        let old = config.theme
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        let home = HomeVC()
+        window.rootViewController = home
+        window.makeKeyAndVisible()
+        defer {
+            window.isHidden = true
+            config.theme = old
+            config.saveValues()
+        }
+
+        home.rootView.changeTheme(.light)
+        XCTAssertEqual(window.overrideUserInterfaceStyle, .light)
+        XCTAssertEqual(PreyTheme(savedIn: .standard), .light)
     }
 
     func testTheme_followsTheSystemUntilSomebodyChooses() throws {
