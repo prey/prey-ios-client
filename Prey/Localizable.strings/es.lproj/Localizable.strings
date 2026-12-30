@@ -70,7 +70,6 @@
 "PREY SETTINGS" = "PREY";
 
 
-"About" = "Acerca de";
 
 "Access Denied" = "Acceso denegado";
 
@@ -94,9 +93,7 @@
 
 "Congratulations! You have successfully associated this iOS device with your Prey account." = "¡Felicitaciones! ¡Tu dispositivo ha sido registrado bajo tu cuenta Prey. Desde ahora puedes monitorearlo remotamente desde preyproject.com.\nDescansa tranquilo!";
 
-"Couldn't add your device" = "No pudimos agregar tu dispositivo.";
-
-"Couldn't check your password" = "La contraseña es incorrecta.";
+"Couldn't add your device" = "No pudimos agregar este dispositivo";
 
 "Invalid Credentials" = "Intenta nuevamente.";
 
@@ -109,17 +106,16 @@
 
 "Detach device" = "Eliminar dispositivo";
 
-"Device not ready!" = "Dispositivo no protegido";
-
 "Device ready" = "Dispositivo protegido";
 
-"Enter a valid email address" = "Ingresa un email válido";
+"Complete this field to continue" = "Rellena este campo para continuar";
+"Enter a valid email address" = "Ingresa un correo válido";
 
 "Help" = "Ayuda";
 
-"It seems you've reached your limit for devices on the Control Panel. Try removing this device from your account if you had already added." = "No tienes capacidad para agregar más dispositivos en tu cuenta Prey.\n\Para aumentar la capacidad disponible, puedes contratar una cuenta Prey Pro.";
+"It seems you've reached your limit for devices on the Control Panel. Try removing this device from your account if you had already added." = "Tu plan no tiene más espacios para dispositivos. Elimina un dispositivo o cambia a un plan con más espacios.";
 
-"To fully protect your device Prey must have access to its location at all times. In Settings, go to Location and select Always." = "Para proteger completamente el dispositivo, Prey debe acceder a tu ubicación en todo momento. En Configuración, selecciona Ubicación y marca Siempre.";
+"To fully protect your device Prey must have access to its location at all times. In Settings, go to Location and select Always." = "Para proteger este dispositivo, Prey debe acceder a su ubicación en todo momento. En Ajustes, toca Ubicación y elige Siempre.";
 
 "Log in to Prey" = "Ingresa a Prey";
 
@@ -128,9 +124,9 @@
 
 "OK" = "OK";
 
-"Password must be at least 6 characters" = "Contraseña debe tener al menos 6 caracteres";
+"Password must be at least 6 characters" = "Ingresa al menos 6 caracteres";
 
-"Device name cannot be empty" = "El nombre del dispositivo no puede estar vacío";
+"Device name cannot be empty" = "No puede quedar en blanco";
 
 "Passwords do not match" = "Contraseñas no coinciden";
 
@@ -138,15 +134,15 @@
 
 "Please make sure the password you entered is valid." = "Por favor asegúrate que la contraseña ingresada sea válida.";
 
-"Preferences" = "Preferencias";
+"Preferences" = "Ajustes";
 
 "Privacy Policy" = "Política de privacidad";
 
 "Repeat your password" = "Repite tu contraseña";
 
-"Settings" = "Preferencias";
+"Settings" = "Ajustes";
 
-"Terms of Service" = "Términos del servicio";
+"Terms of Service" = "Términos de servicio";
 
 "There was a problem getting your account information. Please make sure the email address you entered is valid, as well as your password." = "Hubo un problema obteniendo la información de tu cuenta. Por favor asegúrate que tanto el email como la contraseña ingresada son válidas.";
 
@@ -163,19 +159,19 @@
 
 "We have a situation!" = "Error";
 
-"Wrong password. Try again." = "Contraseña incorrecta. Recuerda que tienes que verificar tu email para poder ingresar.";
+"Wrong password. Try again." = "Contraseña incorrecta. Revísala e inténtalo de nuevo.";
 
 
 "You have successfully associated this device with your Prey Control Panel account." = "Has asociado exitosamente el dispositivo con tu cuenta del Panel de Control de Prey";
 
-"Remove this device?" = "¿Eliminar este dispositivo?";
-"Prey will stop protecting it, so you won't be able to locate it or sound an alarm on it. You can link it again anytime." = "Prey dejará de protegerlo, así que no podrás ubicarlo ni hacerlo sonar. Puedes vincularlo de nuevo cuando quieras.";
+"Remove this device?" = "Eliminar este dispositivo";
+"Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime." = "Prey dejará de protegerlo, así que ya no podrás ubicarlo. Puedes agregarlo de nuevo cuando quieras.";
 "Remove device" = "Eliminar dispositivo";
 "Cancel" = "Cancelar";
 
 "Your device is protected and waiting for the activation signal." = "Tu dispositivo está protegido y a la espera de la señal de activación.";
 
-"Your email" = "Tu email";
+"Your email" = "Tu correo";
 
 "Your name" = "Tu nombre";
 
@@ -208,7 +204,7 @@
 
 "Share on Twitter" = "Compartir en Twitter";
 
-"Detaching device ..." = "Desvinculando el dispositivo...";
+"Detaching device ..." = "Eliminando dispositivo...";
 
 "Is not available" = "No está disponible";
 
@@ -226,7 +222,7 @@
 
 "Protect your devices from theft" = "Protege tus equipos del robo";
 
-"Enable Camera" = "Habilita la cámara";
+"Enable Camera" = "Permite el acceso a la cámara";
 
 "Enable Location" = "Permite acceso a Ubicación";
 
@@ -250,19 +246,19 @@
 
 "Use Face ID" = "Usar Face ID";
 
-"Would you like to use Touch ID to access the Prey settings?" = "¿Te gustaría usar Touch ID para acceder a la configuración de Prey?";
+"Would you like to use Touch ID to access the Prey settings?" = "¿Te gustaría usar Touch ID para acceder a los ajustes de Prey?";
 
-"Would you like to use Face ID to access the Prey settings?" = "¿Te gustaría usar Face ID para acceder a la configuración de Prey?";
+"Would you like to use Face ID to access the Prey settings?" = "¿Te gustaría usar Face ID para acceder a los ajustes de Prey?";
 
-"protected" = "protegido";
+"protected" = "Protegido";
 
-"unprotected" = "desprotegido";
+"unprotected" = "No protegido";
 
-"Use device settings" = "Configuración del dispositivo";
+"Use device settings" = "Usar los ajustes del dispositivo";
 
-"Dark mode" = "Modo obscuro";
+"Dark mode" = "Modo oscuro";
 
-"Go to Settings" = "Ir a Configuración";
+"Go to Settings" = "Abrir Ajustes";
 
 "Later" = "Más tarde";
 
@@ -270,7 +266,7 @@
 
 "We couldn't reach our servers due to a connection error. please ensure you have a stable connection" = "No pudimos comunicarnos con nuestros servidores debido a un error de conexión. por favor asegúrate de tener una conexión estable";
 
-"Please set Location to 'Always' for Prey in Settings > Privacy > Location Services." = "Establezca la ubicación en 'Siempre' para Prey en Configuración > Privacidad y Seguridad > Localización";
+"Please set Location to 'Always' for Prey in Settings > Privacy > Location Services." = "En Ajustes, ve a Privacidad y seguridad > Localización > Prey y elige Siempre.";
 
 "Prey needs 'Always' location to locate your device even when the app isn't open." = "Prey necesita la ubicación 'Siempre' para localizar tu dispositivo incluso cuando la aplicación no está abierta.";
 
@@ -283,3 +279,145 @@
 "Not now" = "Ahora no";
 
 "Enable" = "Permitir";
+
+/* Subscription (In-App Purchase) */
+"Subscription" = "Suscripción";
+"Free plan" = "Plan gratuito";
+"Paid plan" = "Plan pagado";
+"Protect up to 5 devices" = "Protege hasta 5 dispositivos";
+"Locate your devices with enhanced accuracy" = "Ubica tus dispositivos con mayor precisión";
+"%@ per year" = "%@ al año";
+"Subscribe" = "Suscribirse";
+"Manage subscription" = "Administrar suscripción";
+"Restore Purchases" = "Restaurar compras";
+"Payment is charged to your Apple ID when you confirm. The subscription renews automatically every year at the same price unless you turn it off at least 24 hours before the current period ends. You can manage or cancel it anytime in your App Store account settings." = "El pago se cobra a tu Apple ID al confirmar. La suscripción se renueva automáticamente cada año al mismo precio, a menos que la desactives al menos 24 horas antes de que termine el período actual. Puedes administrarla o cancelarla cuando quieras en los ajustes de tu cuenta del App Store.";
+"Your Prey Starter subscription is active." = "Tu suscripción a Prey Starter está activa.";
+"You're all set" = "¡Listo!";
+"Prey Starter is now active on your account." = "Prey Starter ya está activo en tu cuenta.";
+"Payment received" = "Pago recibido";
+"We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again." = "Estamos activando Prey Starter en tu cuenta. Puede tardar unos minutos y no necesitas comprarlo de nuevo.";
+"Purchase pending" = "Compra pendiente";
+"We'll activate Prey Starter as soon as the purchase is approved." = "Activaremos Prey Starter apenas se apruebe la compra.";
+"Purchases restored" = "Compras restauradas";
+"Prey Starter is active on your account." = "Prey Starter está activo en tu cuenta.";
+"No purchases found" = "No encontramos compras";
+"We couldn't find a Prey Starter subscription for this Apple ID." = "No encontramos una suscripción a Prey Starter para este Apple ID.";
+"We couldn't verify this purchase with the App Store." = "No pudimos verificar esta compra con el App Store.";
+"Renews every year. Cancel anytime." = "Se renueva cada año. Cancela cuando quieras.";
+"We couldn't load the price. Check your connection and try again." = "No pudimos cargar el precio. Revisa tu conexión e inténtalo de nuevo.";
+"Try again" = "Reintentar";
+"You don't need to buy Prey Starter for this account." = "No necesitas comprar Prey Starter para esta cuenta.";
+"This subscription is on another account" = "Esta suscripción es de otra cuenta";
+"This Apple ID's subscription belongs to another Prey account. To use it here, delete this device in Settings and add it again with that account." = "La suscripción de este Apple ID es de otra cuenta de Prey. Para usarla aquí, elimina este dispositivo en Ajustes y agrégalo de nuevo con esa cuenta.";
+"We didn't activate Prey Starter" = "No activamos Prey Starter";
+"Apple charged you, but your account already has a paid plan. Request a refund and cancel the renewal so you aren't charged again." = "Apple te cobró, pero tu cuenta ya tiene un plan pagado. Solicita el reembolso y cancela la renovación para que no te cobren de nuevo.";
+"Request a refund" = "Solicitar reembolso";
+"Refund requested" = "Reembolso solicitado";
+"Apple will review your request. Cancel the renewal too, so you aren't charged again." = "Apple revisará tu solicitud. Cancela también la renovación para que no te cobren de nuevo.";
+"Contact Support" = "Contactar a Soporte";
+"You already have a paid plan" = "Ya tienes un plan pagado";
+
+// QR scanner
+"On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code" = "En tu computador, ve a panel.preyproject.com/add-device/ios y escanea el código QR";
+
+// Errors, permissions and settings
+"We couldn't log you in" = "No pudimos iniciar tu sesión";
+"We couldn't confirm your password" = "No pudimos confirmar tu contraseña";
+"Check your connection and try again." = "Revisa tu conexión e inténtalo de nuevo.";
+"Our servers aren't responding. Try again in a few minutes." = "Nuestros servidores no responden. Inténtalo de nuevo en unos minutos.";
+"Incorrect email or password. Check them and try again." = "Correo o contraseña incorrectos. Revísalos e inténtalo de nuevo.";
+"Incorrect password. Check it and try again." = "Contraseña incorrecta. Revísala e inténtalo de nuevo.";
+"We couldn't delete this device" = "No pudimos eliminar este dispositivo";
+"It's still in your account. Check your connection and try again." = "Sigue en tu cuenta. Revisa tu conexión e inténtalo de nuevo.";
+"Error user ID" = "No pudimos verificar tu cuenta. Inicia sesión de nuevo.";
+"Error loading web, please try again." = "No pudimos cargar la página. Inténtalo de nuevo.";
+"Error camera isn't available" = "La cámara no está disponible";
+"Prey uses the device's camera only to scan the QR code and add the device." = "Prey usa la cámara solo para escanear el código QR y agregar el dispositivo.";
+"The scanned QR code is invalid" = "Este código QR no es válido. Escanea el que aparece en tu Panel de Prey.";
+"Dark Mode" = "Modo oscuro";
+"Authenticate to access Prey settings" = "Confirma que eres tú para continuar";
+"Couldn't rename your device. Please try again." = "No pudimos cambiar el nombre del dispositivo. Inténtalo de nuevo.";
+"Location permission is denied. Please enable 'Always' in Settings for full protection." = "Prey no puede proteger este dispositivo sin su ubicación. Abre Ajustes, toca Ubicación y elige Siempre.";
+"The camera isn't available." = "La cámara no está disponible.";
+"It's still in your account. Try again in a few minutes." = "Sigue en tu cuenta. Inténtalo de nuevo en unos minutos.";
+
+// Home and onboarding
+"Skip" = "Saltar";
+"Continue" = "Continuar";
+"Email" = "Correo";
+"Password" = "Contraseña";
+"Cookies" = "Cookies";
+"Device added" = "Dispositivo agregado";
+"All set! Device added" = "¡Listo! Dispositivo agregado";
+"Let's add this device to Prey" = "Agreguemos este dispositivo a Prey";
+"Login methods" = "Métodos de inicio de sesión";
+"QR code" = "Código QR";
+"Get to know Prey" = "Conoce Prey";
+"Add device" = "Agregar dispositivo";
+"Scan QR code" = "Escanear código QR";
+"Hide password" = "Ocultar contraseña";
+"Show password" = "Mostrar contraseña";
+"Use this name to quickly identify your device in Prey." = "Usa este nombre para identificar rápidamente tu dispositivo en Prey.";
+"Lost devices put your data at risk" = "Un dispositivo perdido expone tus datos";
+"Phones and computers go missing, along with what's on them. Prey helps you keep track of them from one place." = "Los teléfonos y computadores se pierden, junto con lo que guardan. Prey te ayuda a seguirles la pista desde un solo lugar.";
+"See where your devices are" = "Mira dónde están tus dispositivos";
+"If you don't know where you left one, check its last known location on a map from any browser." = "Si no sabes dónde dejaste uno, revisa su última ubicación conocida en un mapa desde cualquier navegador.";
+"Act fast if a device goes missing" = "Actúa rápido si pierdes un dispositivo";
+"From another phone or computer, log in to Prey, mark the device as missing, and start looking for it." = "Desde otro teléfono o computador, entra a Prey, marca el dispositivo como perdido y empieza a buscarlo.";
+"Know who has each device" = "Ten claro quién tiene cada dispositivo";
+"It's easy to lose track of what you lend. With some Prey plans, you can record who has each device and until when." = "Es fácil perder la pista de lo que prestas. Con algunos planes de Prey puedes registrar quién tiene cada dispositivo y hasta cuándo.";
+"Know what happened and when" = "Entérate de qué pasó y cuándo";
+"When someone asks what happened with a device, skip the guesswork and check its recent activity in Prey." = "Cuando te pregunten qué pasó con un dispositivo, no tendrás que adivinar: revisa su actividad reciente en Prey.";
+"See how Prey helps" = "Ver cómo ayuda Prey";
+"Allow access to your location" = "Permite el acceso a tu ubicación";
+"Prey needs your location, even in the background, to protect this device. This allows:" = "Prey necesita tu ubicación, incluso en segundo plano, para proteger este dispositivo. Esto permite:";
+"Real-time tracking" = "Rastreo en tiempo real";
+"Location in missing reports" = "Ubicación en los reportes de pérdida";
+"First choose *Allow While Using App*. We'll ask for *Always* access later." = "Primero elige *Permitir al usar la app*. Después te pediremos el acceso *Siempre*.";
+"Prey can't protect this device without its location" = "Prey no puede proteger este dispositivo sin su ubicación";
+"If it's lost, you won't be able to find it. To turn on location, open Settings, tap Location, and choose Always." = "Si se pierde, no podrás encontrarlo. Para activar la ubicación, abre Ajustes, toca Ubicación y elige Siempre.";
+"Open Settings" = "Abrir Ajustes";
+"Continue without location" = "Continuar sin ubicación";
+"If you lose this device, you'll be able to find it." = "Si pierdes este dispositivo, podrás encontrarlo.";
+"If you lose this device, Prey can't find it. It needs your location at all times." = "Si pierdes este dispositivo, Prey no podrá encontrarlo. Necesita tu ubicación en todo momento.";
+"Set up location" = "Configurar ubicación";
+"Location" = "Ubicación";
+"Always" = "Siempre";
+"While using the app" = "Al usar la app";
+"Off" = "Desactivada";
+"Not set up" = "Sin configurar";
+"Open panel.preyproject.com/add-device/ios on your computer" = "Abre panel.preyproject.com/add-device/ios en tu computador";
+"Use this device to scan the QR code on that page" = "Usa este dispositivo para escanear el código QR de esa página";
+"Terms" = "Términos";
+"Privacy" = "Privacidad";
+"Name" = "Nombre";
+"Save" = "Guardar";
+"Clear text" = "Borrar texto";
+"Device name" = "Nombre del dispositivo";
+"What Prey needs" = "Lo que Prey necesita";
+"Finds it even when the app is closed" = "Lo encuentra aunque la app esté cerrada";
+"Use Always to find it with the app closed" = "Usa Siempre para ubicarlo con la app cerrada";
+"Precise location" = "Ubicación exacta";
+"Shows the exact spot, not just the area" = "Muestra el punto exacto, no solo la zona";
+"Background refresh" = "Actualización en segundo plano";
+"Lets Prey check in when you're not using it" = "Permite que Prey se conecte cuando no usas la app";
+"On" = "Activada";
+"This device" = "Este dispositivo";
+"If you lose it" = "Si lo pierdes";
+"From another phone or computer, go to panel.preyproject.com to see where it is." = "Desde otro teléfono o computador, entra a panel.preyproject.com para ver dónde está.";
+"Correct" = "Correcto";
+"Needs attention" = "Requiere atención";
+"Confirm it's you" = "Confirma que eres tú";
+"Enter your Prey password to open Settings." = "Ingresa tu contraseña de Prey para abrir Ajustes.";
+"Enter your Prey password to change the name." = "Ingresa tu contraseña de Prey para cambiar el nombre.";
+"Loading subscription..." = "Cargando suscripción...";
+"Account" = "Cuenta";
+"Support and legal" = "Soporte e información legal";
+"What's included" = "Qué incluye";
+"Contact Support from the Prey Panel" = "Contacta a Soporte desde el Panel de Prey";
+"On your computer, log in to panel.preyproject.com, open Help in the menu, and choose Contact Support." = "En tu computador, inicia sesión en panel.preyproject.com, abre Ayuda en el menú y elige Contactar a Soporte.";
+"Appearance" = "Apariencia";
+"Theme" = "Tema";
+"System" = "Sistema";
+"Light" = "Claro";
+"Dark" = "Oscuro";

@@ -1,0 +1,59 @@
+{
+  "identifier" : "8D3C2F1A",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_applicationInternalID" : "456755037",
+    "_developerTeamID" : "M2J57RQ35B",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21540001",
+      "localizations" : [
+
+      ],
+      "name" : "Panel",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "39.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6540000001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Protect more devices with Prey",
+              "displayName" : "Prey Starter",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "1year_starter_plan",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Starter 1 year",
+          "subscriptionGroupID" : "21540001",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

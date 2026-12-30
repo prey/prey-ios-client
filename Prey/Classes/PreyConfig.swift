@@ -55,8 +55,7 @@ class PreyConfig: NSObject {
         isRegistered = defaultConfig.bool(forKey: PreyConfigDevice.IsRegistered.rawValue)
         isPro = defaultConfig.bool(forKey: PreyConfigDevice.IsPro.rawValue)
         isMissing = defaultConfig.bool(forKey: PreyConfigDevice.IsMissing.rawValue)
-        isDarkMode = defaultConfig.bool(forKey: PreyConfigDevice.IsDarkMode.rawValue)
-        isSystemDarkMode = defaultConfig.bool(forKey: PreyConfigDevice.IsSystemDarkMode.rawValue)
+        theme = PreyTheme(savedIn: defaultConfig)
         updatedSettings = defaultConfig.bool(forKey: PreyConfigDevice.UpdatedSettings.rawValue)
         isTouchIDEnabled = defaultConfig.bool(forKey: PreyConfigDevice.IsTouchIDEnabled.rawValue)
         existBackup = defaultConfig.bool(forKey: PreyConfigDevice.ExistBackup.rawValue)
@@ -76,8 +75,7 @@ class PreyConfig: NSObject {
     var isRegistered: Bool
     var isPro: Bool
     var isMissing: Bool
-    var isDarkMode: Bool
-    var isSystemDarkMode: Bool
+    var theme: PreyTheme
     var updatedSettings: Bool
     var isTouchIDEnabled: Bool
 
@@ -103,8 +101,7 @@ class PreyConfig: NSObject {
         defaultConfig.set(isRegistered, forKey: PreyConfigDevice.IsRegistered.rawValue)
         defaultConfig.set(isPro, forKey: PreyConfigDevice.IsPro.rawValue)
         defaultConfig.set(isMissing, forKey: PreyConfigDevice.IsMissing.rawValue)
-        defaultConfig.set(isDarkMode, forKey: PreyConfigDevice.IsDarkMode.rawValue)
-        defaultConfig.set(isSystemDarkMode, forKey: PreyConfigDevice.IsSystemDarkMode.rawValue)
+        theme.save(in: defaultConfig)
         defaultConfig.set(updatedSettings, forKey: PreyConfigDevice.UpdatedSettings.rawValue)
         defaultConfig.set(isTouchIDEnabled, forKey: PreyConfigDevice.IsTouchIDEnabled.rawValue)
         defaultConfig.set(existBackup, forKey: PreyConfigDevice.ExistBackup.rawValue)
@@ -153,31 +150,6 @@ class PreyConfig: NSObject {
         return "x"
     }
 
-    /// Method get darkMode stat
-    func getDarkModeState(_ view: UIViewController) -> String {
-        let darkMode = "/?theme=dark"
-        let lightMode = "/?theme=light"
-
-        // If < iOS 13 set darkMode by deafult
-        guard #available(iOS 13.0, *) else {
-            return darkMode
-        }
-
-        // Check first run on app
-        if !isRegistered, !isDarkMode, !isSystemDarkMode {
-            isSystemDarkMode = true
-            saveValues()
-            return view.traitCollection.userInterfaceStyle == .dark ? darkMode : lightMode
-        }
-
-        // Check systemDarkMode
-        if isSystemDarkMode {
-            return view.traitCollection.userInterfaceStyle == .dark ? darkMode : lightMode
-        }
-
-        return isDarkMode ? darkMode : lightMode
-    }
-
     /// Check user settings
     func updateUserSettings() {
         // Check if settings is updated
@@ -215,70 +187,24 @@ class PreyConfig: NSObject {
 
     /// Config UINavigationBar
     func configNavigationBar() {
-        let colorTitle = getNavBarTitleColor()
-        let colorItem = getNavBarItemColor()
-
-        let itemFontSize: CGFloat = IS_IPAD ? 18 : 12
-        let titleFontSize: CGFloat = IS_IPAD ? 20 : 13
-
-        let fontItem = UIFont(name: fontTitilliumBold, size: itemFontSize)
-        let fontTitle = UIFont(name: fontTitilliumRegular, size: titleFontSize)
-
-        UINavigationBar.appearance().titleTextAttributes = [NSAttributedString.Key.font: fontTitle!, NSAttributedString.Key.foregroundColor: colorTitle]
-        UIBarButtonItem.appearance().setTitleTextAttributes([NSAttributedString.Key.font: fontItem!, NSAttributedString.Key.foregroundColor: colorItem], for: .normal)
-
-        UINavigationBar.appearance().barTintColor = getNavBarTintColor()
-        UINavigationBar.appearance().tintColor = colorItem
-        applyOpaqueAppearance(to: UINavigationBar.appearance())
-    }
-
-    /// iOS 15+ leaves the bar transparent at the scroll edge and ignores barTintColor there,
-    /// so a white web page shows through behind the light title.
-    func applyOpaqueAppearance(to navBar: UINavigationBar) {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = getNavBarTintColor()
-        appearance.titleTextAttributes = navBar.titleTextAttributes ?? [:]
-        if let fontItem = UIFont(name: fontTitilliumBold, size: IS_IPAD ? 18 : 12) {
-            let buttonAttributes: [NSAttributedString.Key: Any] = [.font: fontItem, .foregroundColor: getNavBarItemColor()]
-            appearance.buttonAppearance.normal.titleTextAttributes = buttonAttributes
-            appearance.backButtonAppearance.normal.titleTextAttributes = buttonAttributes
+        appearance.backgroundColor = PreyPalette.background
+        appearance.shadowColor = .clear
+        appearance.titleTextAttributes = [.foregroundColor: PreyPalette.text.resolved(.dark)]
+        if let titleFont = UIFont(name: fontTitilliumBold, size: FontSize.lg.rawValue),
+           let itemFont = UIFont(name: fontTitilliumRegular, size: FontSize.md.rawValue) {
+            appearance.titleTextAttributes[.font] = titleFont
+            appearance.buttonAppearance.normal.titleTextAttributes = [.font: itemFont]
+            appearance.backButtonAppearance.normal.titleTextAttributes = [.font: itemFont]
         }
+        let navBar = UINavigationBar.appearance()
+        navBar.tintColor = PreyPalette.link.resolved(.dark)
         navBar.standardAppearance = appearance
         navBar.scrollEdgeAppearance = appearance
         navBar.compactAppearance = appearance
-    }
-
-    // MARK: Dark Mode colors
-
-    func getNavBarTitleColor() -> UIColor {
-        guard #available(iOS 13.0, *) else {
-            return UIColor(red: 0.3019, green: 0.3411, blue: 0.4, alpha: 1.0)
-        }
-        if PreyConfig.sharedInstance.isSystemDarkMode {
-            return UIColor(named: "NavBarTitle")!
-        }
-        return PreyConfig.sharedInstance.isDarkMode ? UIColor(red: 214 / 255, green: 231 / 255, blue: 255 / 255, alpha: 1.0) : UIColor(red: 0.3019, green: 0.3411, blue: 0.4, alpha: 1.0)
-    }
-
-    func getNavBarItemColor() -> UIColor {
-        guard #available(iOS 13.0, *) else {
-            return UIColor(red: 0, green: 0.5058, blue: 0.7607, alpha: 1.0)
-        }
-        if PreyConfig.sharedInstance.isSystemDarkMode {
-            return UIColor(named: "NavBarItem")!
-        }
-        return PreyConfig.sharedInstance.isDarkMode ? UIColor(red: 214 / 255, green: 231 / 255, blue: 255 / 255, alpha: 1.0) : UIColor(red: 0, green: 0.5058, blue: 0.7607, alpha: 1.0)
-    }
-
-    func getNavBarTintColor() -> UIColor {
-        guard #available(iOS 13.0, *) else {
-            return UIColor.white
-        }
-        if PreyConfig.sharedInstance.isSystemDarkMode {
-            return UIColor(named: "NavBarTint")!
-        }
-        return PreyConfig.sharedInstance.isDarkMode ? UIColor(red: 40 / 255, green: 54 / 255, blue: 74 / 255, alpha: 1.0) : UIColor.white
+        // iOS 15 can't clear a form's background from SwiftUI, and the app has no other tables.
+        if #unavailable(iOS 16) { UITableView.appearance().backgroundColor = .clear }
     }
 
     /// Report Error

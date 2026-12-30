@@ -17,6 +17,7 @@ class SyncCoordinatorTests: XCTestCase {
     private var originalDeviceKey: String?
     private var originalIsRegistered: Bool = false
     private var originalStartLocationPushMonitoring: (() -> Void)!
+    private var originalAskForAlwaysLocation: (() -> Void)!
 
     override func setUp() {
         super.setUp()
@@ -24,6 +25,8 @@ class SyncCoordinatorTests: XCTestCase {
         originalDeviceKey = PreyConfig.sharedInstance.deviceKey
         originalIsRegistered = PreyConfig.sharedInstance.isRegistered
         originalStartLocationPushMonitoring = SyncCoordinator.startLocationPushMonitoring
+        originalAskForAlwaysLocation = SyncCoordinator.askForAlwaysLocation
+        SyncCoordinator.askForAlwaysLocation = {}
     }
 
     override func tearDown() {
@@ -32,6 +35,7 @@ class SyncCoordinatorTests: XCTestCase {
         PreyConfig.sharedInstance.isRegistered = originalIsRegistered
         PreyConfig.sharedInstance.saveValues()
         SyncCoordinator.startLocationPushMonitoring = originalStartLocationPushMonitoring
+        SyncCoordinator.askForAlwaysLocation = originalAskForAlwaysLocation
         super.tearDown()
     }
 
@@ -68,6 +72,23 @@ class SyncCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(invocations, 1,
                        "App upgrade path must also ensure LocationPush monitoring is running — e.g. if an older build never requested it")
+    }
+
+    /// The periodic sync runs every 3 minutes; asking there nagged people nonstop.
+    func testSync_asksForAlwaysLocation_onlyAfterAddingTheDevice() {
+        PreyConfig.sharedInstance.userApiKey = "test-api-key"
+        PreyConfig.sharedInstance.deviceKey = "test-device-key"
+        PreyConfig.sharedInstance.isRegistered = true
+        SyncCoordinator.startLocationPushMonitoring = {}
+        var prompts = 0
+        SyncCoordinator.askForAlwaysLocation = { prompts += 1 }
+
+        SyncCoordinator.performPostAuthOrUpgradeSync(reason: .periodic)
+        SyncCoordinator.performPostAuthOrUpgradeSync(reason: .appUpgrade)
+        XCTAssertEqual(prompts, 0)
+
+        SyncCoordinator.performPostAuthOrUpgradeSync(reason: .postLogin)
+        XCTAssertEqual(prompts, 1)
     }
 
     /// Guard invariant: if the user isn't registered yet (the first of two

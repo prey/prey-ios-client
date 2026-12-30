@@ -1,0 +1,42 @@
+{
+  "images": [
+    {
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "onboarding4@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "onboarding4@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    },
+    {
+      "idiom": "universal",
+      "locale": "es",
+      "scale": "1x"
+    },
+    {
+      "filename": "onboarding4-es@2x.png",
+      "idiom": "universal",
+      "locale": "es",
+      "scale": "2x"
+    },
+    {
+      "filename": "onboarding4-es@3x.png",
+      "idiom": "universal",
+      "locale": "es",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "localizable": true
+  }
+}

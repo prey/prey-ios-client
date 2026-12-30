@@ -128,6 +128,9 @@ public var infoEndpoint: String {
     return String(format: "/devices/%@/info.json", PreyConfig.sharedInstance.getDeviceKey())
 }
 
+/// Endpoint for App Store purchases (StoreKit 2 signed transactions)
+public let appleSubscriptionEndpoint: String = "/subscriptions/apple.json"
+
 /// Http method definitions
 public enum Method: String {
     case GET, POST, PUT, DELETE

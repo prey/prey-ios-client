@@ -55,13 +55,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             PreyModule.sharedInstance.checkActionArrayStatus()
 
             // Relaunch viewController
-            let homeIdentifier = StoryboardIdVC.homeWeb.rawValue
             self.window = UIWindow(frame: UIScreen.main.bounds)
+            self.window?.overrideUserInterfaceStyle = PreyConfig.sharedInstance.theme.style
             let mainStoryboard = UIStoryboard(name: StoryboardIdVC.PreyStoryBoard.rawValue, bundle: nil)
             let rootVC: UINavigationController = mainStoryboard.instantiateViewController(withIdentifier: StoryboardIdVC.navigation.rawValue) as! UINavigationController
-            let controller: UIViewController = mainStoryboard.instantiateViewController(withIdentifier: homeIdentifier)
 
-            rootVC.setViewControllers([controller], animated: false)
+            rootVC.setViewControllers([HomeVC()], animated: false)
 
             self.window?.rootViewController = rootVC
             self.window?.makeKeyAndVisible()
@@ -86,6 +85,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     func application(_: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Install crash/exception handlers as early as possible
         CrashHandler.install()
+
+        // Must run from launch: App Store renewals and refunds are only delivered to a live listener.
+        Task { @MainActor in StoreManager.shared.start() }
 
         PreyLogger("didFinishLaunchingWithOptions - App launch started at \(Date())")
 
@@ -333,13 +335,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
         if let controller = window?.rootViewController?.presentedViewController {
             if controller is QRCodeScannerVC {
-                return
-            }
-        }
-
-        if let navigationController: UINavigationController = window?.rootViewController as? UINavigationController, let homeWebVC: HomeWebVC = navigationController.topViewController as? HomeWebVC {
-            if homeWebVC.showPanel {
-                homeWebVC.showPanel = false
                 return
             }
         }
@@ -605,7 +600,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             }
             if let registration = registration {
                 let tokenHex = registration.map { String(format: "%02x", $0) }.joined()
-                PreyLogger("LOCATION-PUSH monitoring started (registration token: \(tokenHex))")
+                PreyLogger("LOCATION-PUSH monitoring started")
                 // Persist token; we will send it after API key is available (post-auth)
                 LocationPushRegistrar.store(tokenHex: tokenHex)
                 // If API key already available (upgrade path), send immediately
@@ -623,9 +618,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         let status = manager.authorizationStatus
         permissionLocationChanged(status)
         PreyLogger("LocationPush auth changed: \(status.rawValue)")
-        // Notify React about the permission result
-        let granted = status == .authorizedAlways || status == .authorizedWhenInUse
-        DeviceAuth.sharedInstance.notifyPermissionResult("location", granted: granted)
+        if let granted = DeviceAuth.permissionAnswer(for: status) {
+            HomeVC.current?.model.locationAnswered(granted: granted)
+        }
         switch status {
         case .authorizedAlways:
             startMonitoringLocationPushes()
@@ -717,6 +712,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         lastSyncTimestamp = Date() // Update timestamp at the start of sync attempt
 
         PreyLogger("Starting server sync")
+        Task { @MainActor in await StoreManager.shared.retryUnfinished() }
 
         guard let username = PreyConfig.sharedInstance.userApiKey else {
             PreyLogger("No API key available for server sync")
@@ -750,7 +746,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
         // Then get user profile
         apiSyncGroup.enter()
-        PreyUser.logInToPrey(username, userPassword: "x") { isLoginSuccess in
+        PreyUser.logInToPrey(username, userPassword: "x", isBackground: true) { isLoginSuccess in
             PreyLogger("Foreground sync - profile: \(isLoginSuccess)")
             if !didLeaveLoginSync { didLeaveLoginSync = true; apiSyncGroup.leave() }
         }
@@ -758,7 +754,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         // Check if token needs refreshing (more than 1 hour old)
         if (PreyConfig.sharedInstance.tokenWebTimestamp + 60 * 60) < CFAbsoluteTimeGetCurrent() {
             apiSyncGroup.enter()
-            PreyUser.getTokenFromPanel(username, userPassword: "x") { isTokenSuccess in
+            PreyUser.getTokenFromPanel(username, userPassword: "x", isBackground: true) { isTokenSuccess in
                 PreyLogger("Foreground sync - token refresh: \(isTokenSuccess)")
                 if !didLeaveTokenSync { didLeaveTokenSync = true; apiSyncGroup.leave() }
             }
@@ -802,7 +798,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
                                 didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let userInfo = response.notification.request.content.userInfo
-        PreyLogger("Received notification response: \(response.actionIdentifier) with userInfo: \(userInfo)")
+        PreyLogger("Received notification response: \(response.actionIdentifier) with keys: \(userInfo.keys)")
 
         // Process MDM payloads that arrive in foreground
         if let cmdPreyMDM = userInfo["preymdm"] as? NSDictionary {

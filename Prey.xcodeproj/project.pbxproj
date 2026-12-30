@@ -12,9 +12,19 @@
 		0592B8B82EAADBFC00DB9294 /* PreyActionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8B72EAADBFC00DB9294 /* PreyActionsTests.swift */; };
 		0592B8BE2EAADECA00DB9294 /* DeviceHardwareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8BD2EAADECA00DB9294 /* DeviceHardwareTests.swift */; };
 		0592B8C02EAB000000DB9294 /* PreyConfigBiometricTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8BF2EAB000000DB9294 /* PreyConfigBiometricTests.swift */; };
+		5A7F00000000000000000002 /* StoreManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000001 /* StoreManagerTests.swift */; };
+		5A7F00000000000000000007 /* DeviceAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000006 /* DeviceAuthTests.swift */; };
+		5A7F00000000000000000009 /* PreyHTTPErrorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000008 /* PreyHTTPErrorsTests.swift */; };
+		5A7F00000000000000000011 /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000010 /* LocalizationTests.swift */; };
+		5A7F00000000000000000013 /* PreyHTTPClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000012 /* PreyHTTPClientTests.swift */; };
+		5A7F00000000000000000027 /* HomeModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000026 /* HomeModelTests.swift */; };
+		5A7F00000000000000000005 /* SubscriptionVCTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000004 /* SubscriptionVCTests.swift */; };
+		5A7F0000000000000000C005 /* SettingsVCTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F0000000000000000C004 /* SettingsVCTests.swift */; };
+		5A7F00000000000000000003 /* Prey.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000007 /* Prey.storekit */; };
 		0592B8C22EAB110000DB9294 /* PreyTokenRegistrarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8C12EAB110000DB9294 /* PreyTokenRegistrarTests.swift */; };
 		0592B8C42EAB120000DB9294 /* QRCodeScannerVCTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8C32EAB120000DB9294 /* QRCodeScannerVCTests.swift */; };
 		0592B8C62EAB130000DB9294 /* PreyNotificationMDMTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8C52EAB130000DB9294 /* PreyNotificationMDMTests.swift */; };
+		5A7F00000000000000000015 /* SensitiveLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000014 /* SensitiveLogTests.swift */; };
 		0592B8C82EAB140000DB9294 /* SyncCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592B8C72EAB140000DB9294 /* SyncCoordinatorTests.swift */; };
 		0592E4452E609B65000EE115 /* Registrar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592E4442E609B5E000EE115 /* Registrar.swift */; };
 		0592E4462E60A0A5000EE115 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0592E4452E60A0A5000EE115 /* LocationService.swift */; };
@@ -23,11 +33,17 @@
 		3B0E79C11CDA2E02000065A0 /* PreyHTTPResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0E79C01CDA2E02000065A0 /* PreyHTTPResponse.swift */; };
 		3B2445FB1D24717B005DF09C /* AlertVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2445FA1D24717B005DF09C /* AlertVC.swift */; };
 		3B33A76420F69D0B00F3B64E /* Battery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B33A76320F69D0B00F3B64E /* Battery.swift */; };
-		3B38BA8F1D22C03D00B6799B /* WebVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B38BA8E1D22C03D00B6799B /* WebVC.swift */; };
 		3B38BA931D231B1C00B6799B /* Detach.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B38BA921D231B1C00B6799B /* Detach.swift */; };
-		3B3AA5C322835F560035C63C /* ReactViews in Resources */ = {isa = PBXBuildFile; fileRef = 3B3AA5C222835F560035C63C /* ReactViews */; };
+		5A7E00000000000000000002 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000001 /* StoreManager.swift */; };
+		5A7E00000000000000000004 /* SubscriptionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000003 /* SubscriptionVC.swift */; };
+		5A7E00000000000000000006 /* LegalWebVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000005 /* LegalWebVC.swift */; };
+		5A7F00000000000000000019 /* HomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000018 /* HomeModel.swift */; };
+		5A7F00000000000000000029 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000028 /* DesignTokens.swift */; };
+		5A7F00000000000000000031 /* PreyComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000030 /* PreyComponents.swift */; };
+		5A7F00000000000000000021 /* HomeVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000020 /* HomeVC.swift */; };
+		5A7F00000000000000000023 /* HomeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000022 /* HomeViews.swift */; };
+		5A7F00000000000000000025 /* OnboardingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7F00000000000000000024 /* OnboardingViews.swift */; };
 		3B40A9051CD8FC8400BF98F6 /* PreyNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B40A9041CD8FC8400BF98F6 /* PreyNotification.swift */; };
-		3B40AB691DB901F1003045C1 /* WebKitVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B40AB681DB901F1003045C1 /* WebKitVC.swift */; };
 		3B40AB6B1DB90B57003045C1 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B40AB6A1DB90B57003045C1 /* WebKit.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		3B41BDA71D05FEFA003DF0CE /* DeviceAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B41BDA61D05FEFA003DF0CE /* DeviceAuth.swift */; };
 		3B41BDB11D05FFF0003DF0CE /* PreyCoreData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B41BDB01D05FFF0003DF0CE /* PreyCoreData.swift */; };
@@ -39,7 +55,6 @@
 		3B6D70A01CD7D62A00DEB461 /* UIDeviceExt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B6D709F1CD7D62A00DEB461 /* UIDeviceExt.swift */; };
 		3B6D70A31CD7E3D400DEB461 /* SwiftExt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B6D70A21CD7E3D400DEB461 /* SwiftExt.swift */; };
 		3B77804E1A600CCE0050C747 /* PreyUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B77804D1A600CCE0050C747 /* PreyUser.swift */; };
-		3B7D73B5238450A20013AC9F /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3B7D73B4238450A20013AC9F /* Colors.xcassets */; };
 		3B8283F8199198E6000E4545 /* PreyStoryBoard.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3B8283F6199198E6000E4545 /* PreyStoryBoard.storyboard */; };
 		3B8283FA199198E6000E4545 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3B8283F9199198E6000E4545 /* Images.xcassets */; };
 		3B828406199198E6000E4545 /* PreyRestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B828405199198E6000E4545 /* PreyRestTests.swift */; };
@@ -85,7 +100,6 @@
 		3BCD4C8F1C98942900CDEE1C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 3BCD4C8C1C98942900CDEE1C /* Localizable.strings */; };
 		3BCE972B23021B1600AF1AD4 /* regular-book.otf in Resources */ = {isa = PBXBuildFile; fileRef = 3BCE972923021B1600AF1AD4 /* regular-book.otf */; };
 		3BCE972C23021B1600AF1AD4 /* regular-bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 3BCE972A23021B1600AF1AD4 /* regular-bold.otf */; };
-		3BDF988120338AC70023D4AA /* HomeWebVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BDF988020338AC70023D4AA /* HomeWebVC.swift */; };
 		3BE3DC511D0B044D00581327 /* magdacleanmono-bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3BE3DC4D1D0B044D00581327 /* magdacleanmono-bold.ttf */; };
 		3BE3DC521D0B044D00581327 /* magdacleanmono-regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 3BE3DC4E1D0B044D00581327 /* magdacleanmono-regular.otf */; };
 		3BE3DC531D0B044D00581327 /* TitilliumWeb-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3BE3DC4F1D0B044D00581327 /* TitilliumWeb-Bold.ttf */; };
@@ -150,9 +164,18 @@
 		0592B8B72EAADBFC00DB9294 /* PreyActionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreyActionsTests.swift; sourceTree = "<group>"; };
 		0592B8BD2EAADECA00DB9294 /* DeviceHardwareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceHardwareTests.swift; sourceTree = "<group>"; };
 		0592B8BF2EAB000000DB9294 /* PreyConfigBiometricTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreyConfigBiometricTests.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000001 /* StoreManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManagerTests.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000006 /* DeviceAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceAuthTests.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000008 /* PreyHTTPErrorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreyHTTPErrorsTests.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000010 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000012 /* PreyHTTPClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreyHTTPClientTests.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000026 /* HomeModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeModelTests.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000004 /* SubscriptionVCTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionVCTests.swift; sourceTree = "<group>"; };
+		5A7F0000000000000000C004 /* SettingsVCTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsVCTests.swift; sourceTree = "<group>"; };
 		0592B8C12EAB110000DB9294 /* PreyTokenRegistrarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreyTokenRegistrarTests.swift; sourceTree = "<group>"; };
 		0592B8C32EAB120000DB9294 /* QRCodeScannerVCTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeScannerVCTests.swift; sourceTree = "<group>"; };
 		0592B8C52EAB130000DB9294 /* PreyNotificationMDMTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreyNotificationMDMTests.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000014 /* SensitiveLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveLogTests.swift; sourceTree = "<group>"; };
 		0592B8C72EAB140000DB9294 /* SyncCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoordinatorTests.swift; sourceTree = "<group>"; };
 		0592E4442E609B5E000EE115 /* Registrar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Registrar.swift; path = Classes/Registrar.swift; sourceTree = "<group>"; };
 		0592E4452E60A0A5000EE115 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocationService.swift; path = Classes/LocationService.swift; sourceTree = "<group>"; };
@@ -163,11 +186,18 @@
 		3B2A76BA205AB5EA008912BC /* iAd.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = iAd.framework; path = System/Library/Frameworks/iAd.framework; sourceTree = SDKROOT; };
 		3B2A76BB205AB5EA008912BC /* AdSupport.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdSupport.framework; path = System/Library/Frameworks/AdSupport.framework; sourceTree = SDKROOT; };
 		3B33A76320F69D0B00F3B64E /* Battery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Battery.swift; path = Classes/Battery.swift; sourceTree = "<group>"; };
-		3B38BA8E1D22C03D00B6799B /* WebVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = WebVC.swift; path = Classes/WebVC.swift; sourceTree = "<group>"; };
 		3B38BA921D231B1C00B6799B /* Detach.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = Detach.swift; path = Classes/Detach.swift; sourceTree = "<group>"; };
-		3B3AA5C222835F560035C63C /* ReactViews */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ReactViews; sourceTree = "<group>"; };
+		5A7E00000000000000000001 /* StoreManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = StoreManager.swift; path = Classes/StoreManager.swift; sourceTree = "<group>"; };
+		5A7E00000000000000000003 /* SubscriptionVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SubscriptionVC.swift; path = Classes/SubscriptionVC.swift; sourceTree = "<group>"; };
+		5A7E00000000000000000005 /* LegalWebVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = LegalWebVC.swift; path = Classes/LegalWebVC.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000018 /* HomeModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = HomeModel.swift; path = Classes/HomeModel.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000028 /* DesignTokens.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = DesignTokens.swift; path = Classes/DesignTokens.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000030 /* PreyComponents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PreyComponents.swift; path = Classes/PreyComponents.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000020 /* HomeVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = HomeVC.swift; path = Classes/HomeVC.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000022 /* HomeViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = HomeViews.swift; path = Classes/HomeViews.swift; sourceTree = "<group>"; };
+		5A7F00000000000000000024 /* OnboardingViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = OnboardingViews.swift; path = Classes/OnboardingViews.swift; sourceTree = "<group>"; };
+		5A7E00000000000000000007 /* Prey.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Prey.storekit; sourceTree = "<group>"; };
 		3B40A9041CD8FC8400BF98F6 /* PreyNotification.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PreyNotification.swift; path = Classes/PreyNotification.swift; sourceTree = "<group>"; };
-		3B40AB681DB901F1003045C1 /* WebKitVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = WebKitVC.swift; path = Classes/WebKitVC.swift; sourceTree = "<group>"; };
 		3B40AB6A1DB90B57003045C1 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		3B41BDA61D05FEFA003DF0CE /* DeviceAuth.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = DeviceAuth.swift; path = Classes/DeviceAuth.swift; sourceTree = "<group>"; };
 		3B41BDB01D05FFF0003DF0CE /* PreyCoreData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PreyCoreData.swift; path = Classes/PreyCoreData.swift; sourceTree = "<group>"; };
@@ -179,7 +209,6 @@
 		3B6D709F1CD7D62A00DEB461 /* UIDeviceExt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = UIDeviceExt.swift; path = Classes/UIDeviceExt.swift; sourceTree = "<group>"; };
 		3B6D70A21CD7E3D400DEB461 /* SwiftExt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SwiftExt.swift; path = Classes/SwiftExt.swift; sourceTree = "<group>"; };
 		3B77804D1A600CCE0050C747 /* PreyUser.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PreyUser.swift; path = Classes/PreyUser.swift; sourceTree = "<group>"; };
-		3B7D73B4238450A20013AC9F /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Colors.xcassets; path = Resources/Colors.xcassets; sourceTree = "<group>"; };
 		3B8283ED199198E6000E4545 /* Prey.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Prey.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B8283F7199198E6000E4545 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/PreyStoryBoard.storyboard; sourceTree = "<group>"; };
 		3B8283F9199198E6000E4545 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
@@ -233,7 +262,6 @@
 		3BCE96F12302191B00AF1AD4 /* UserNotificationsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotificationsUI.framework; path = System/Library/Frameworks/UserNotificationsUI.framework; sourceTree = SDKROOT; };
 		3BCE972923021B1600AF1AD4 /* regular-book.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "regular-book.otf"; sourceTree = "<group>"; };
 		3BCE972A23021B1600AF1AD4 /* regular-bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "regular-bold.otf"; sourceTree = "<group>"; };
-		3BDF988020338AC70023D4AA /* HomeWebVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeWebVC.swift; path = Classes/HomeWebVC.swift; sourceTree = "<group>"; };
 		3BE3DC4D1D0B044D00581327 /* magdacleanmono-bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "magdacleanmono-bold.ttf"; sourceTree = "<group>"; };
 		3BE3DC4E1D0B044D00581327 /* magdacleanmono-regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "magdacleanmono-regular.otf"; sourceTree = "<group>"; };
 		3BE3DC4F1D0B044D00581327 /* TitilliumWeb-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "TitilliumWeb-Bold.ttf"; sourceTree = "<group>"; };
@@ -395,9 +423,7 @@
 				3B41BDAF1D05FFA7003DF0CE /* Core Data */,
 				3B8E57D21A2E7B530027179E /* AppDelegate.swift */,
 				3B8283F6199198E6000E4545 /* PreyStoryBoard.storyboard */,
-				3B7D73B4238450A20013AC9F /* Colors.xcassets */,
 				3B8283F9199198E6000E4545 /* Images.xcassets */,
-				3B3AA5C222835F560035C63C /* ReactViews */,
 				3B4F67A01CEA085200F58FAD /* Sounds */,
 				3BB7EABE1A1E78DB003FC312 /* Fonts */,
 				3B8283F0199198E6000E4545 /* Supporting Files */,
@@ -423,9 +449,18 @@
 				0592B8B52EAAD97200DB9294 /* ListPermissionsTests.swift */,
 				0592B8BD2EAADECA00DB9294 /* DeviceHardwareTests.swift */,
 				0592B8BF2EAB000000DB9294 /* PreyConfigBiometricTests.swift */,
+				5A7F00000000000000000001 /* StoreManagerTests.swift */,
+				5A7F00000000000000000006 /* DeviceAuthTests.swift */,
+				5A7F00000000000000000008 /* PreyHTTPErrorsTests.swift */,
+				5A7F00000000000000000010 /* LocalizationTests.swift */,
+				5A7F00000000000000000012 /* PreyHTTPClientTests.swift */,
+				5A7F00000000000000000026 /* HomeModelTests.swift */,
+				5A7F00000000000000000004 /* SubscriptionVCTests.swift */,
+				5A7F0000000000000000C004 /* SettingsVCTests.swift */,
 				0592B8C12EAB110000DB9294 /* PreyTokenRegistrarTests.swift */,
 				0592B8C32EAB120000DB9294 /* QRCodeScannerVCTests.swift */,
 				0592B8C52EAB130000DB9294 /* PreyNotificationMDMTests.swift */,
+				5A7F00000000000000000014 /* SensitiveLogTests.swift */,
 				0592B8C72EAB140000DB9294 /* SyncCoordinatorTests.swift */,
 				3B828405199198E6000E4545 /* PreyRestTests.swift */,
 				3B828403199198E6000E4545 /* Supporting Files */,
@@ -472,9 +507,6 @@
 			isa = PBXGroup;
 			children = (
 				3B51FFB11D3EB77C00CFE4E8 /* QRCodeScannerVC.swift */,
-				3B40AB681DB901F1003045C1 /* WebKitVC.swift */,
-				3B38BA8E1D22C03D00B6799B /* WebVC.swift */,
-				3BDF988020338AC70023D4AA /* HomeWebVC.swift */,
 				3B8E57D81A2E7B530027179E /* SettingsVC.swift */,
 				3B2445FA1D24717B005DF09C /* AlertVC.swift */,
 			);
@@ -491,6 +523,16 @@
 				9A1B2C3D4E5F000100020012 /* LogRetrieval.swift */,
 				3B9DDC971CDB9CD70052A21D /* Location.swift */,
 				3B38BA921D231B1C00B6799B /* Detach.swift */,
+				5A7E00000000000000000001 /* StoreManager.swift */,
+				5A7E00000000000000000003 /* SubscriptionVC.swift */,
+				5A7E00000000000000000005 /* LegalWebVC.swift */,
+				5A7F00000000000000000018 /* HomeModel.swift */,
+				5A7F00000000000000000028 /* DesignTokens.swift */,
+				5A7F00000000000000000030 /* PreyComponents.swift */,
+				5A7F00000000000000000020 /* HomeVC.swift */,
+				5A7F00000000000000000022 /* HomeViews.swift */,
+				5A7F00000000000000000024 /* OnboardingViews.swift */,
+				5A7E00000000000000000007 /* Prey.storekit */,
 				3B33A76320F69D0B00F3B64E /* Battery.swift */,
 				747FA51D2BAB1683003242C7 /* ListPermissions.swift */,
 			);
@@ -695,7 +737,6 @@
 				3B4F67A41CEA085200F58FAD /* siren.mp3 in Resources */,
 				3B8283F8199198E6000E4545 /* PreyStoryBoard.storyboard in Resources */,
 				3BE3DC531D0B044D00581327 /* TitilliumWeb-Bold.ttf in Resources */,
-				3B7D73B5238450A20013AC9F /* Colors.xcassets in Resources */,
 				3BAE5815214ACDA000DB4BAB /* InfoPlist.strings in Resources */,
 				3B42A2671D2581EF002848C0 /* large9.ttf in Resources */,
 				3B8283FA199198E6000E4545 /* Images.xcassets in Resources */,
@@ -707,7 +748,6 @@
 				3BCE972C23021B1600AF1AD4 /* regular-bold.otf in Resources */,
 				3BE3DC521D0B044D00581327 /* magdacleanmono-regular.otf in Resources */,
 				3BCE972B23021B1600AF1AD4 /* regular-book.otf in Resources */,
-				3B3AA5C322835F560035C63C /* ReactViews in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -715,6 +755,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A7F00000000000000000003 /* Prey.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -776,6 +817,15 @@
 				3BCD4C8A1C9867E200CDEE1C /* PreyDevice.swift in Sources */,
 				3BAB25CF23A923C300BDA263 /* Triggers+Class.swift in Sources */,
 				3B38BA931D231B1C00B6799B /* Detach.swift in Sources */,
+				5A7E00000000000000000002 /* StoreManager.swift in Sources */,
+				5A7E00000000000000000004 /* SubscriptionVC.swift in Sources */,
+				5A7E00000000000000000006 /* LegalWebVC.swift in Sources */,
+				5A7F00000000000000000019 /* HomeModel.swift in Sources */,
+				5A7F00000000000000000029 /* DesignTokens.swift in Sources */,
+				5A7F00000000000000000031 /* PreyComponents.swift in Sources */,
+				5A7F00000000000000000021 /* HomeVC.swift in Sources */,
+				5A7F00000000000000000023 /* HomeViews.swift in Sources */,
+				5A7F00000000000000000025 /* OnboardingViews.swift in Sources */,
 				0592E4452E609B65000EE115 /* Registrar.swift in Sources */,
 				3B8629991EF03CB400BE92D4 /* Process.swift in Sources */,
 				3B86299D1EF03CB400BE92D4 /* Socket.swift in Sources */,
@@ -786,7 +836,6 @@
 				3B41BDA71D05FEFA003DF0CE /* DeviceAuth.swift in Sources */,
 				3B8E57DA1A2E7B530027179E /* AppDelegate.swift in Sources */,
 				3BAB25D423A923C300BDA263 /* Triggers+Properties.swift in Sources */,
-				3B38BA8F1D22C03D00B6799B /* WebVC.swift in Sources */,
 				3B86297B1EF039E800BE92D4 /* PreyMobileConfig.swift in Sources */,
 				3B8629A11EF03CB400BE92D4 /* String+SHA1.swift in Sources */,
 				3B77804E1A600CCE0050C747 /* PreyUser.swift in Sources */,
@@ -809,7 +858,6 @@
 				3B849AE81D0710E9002DB6CC /* PreyData.xcdatamodeld in Sources */,
 				3B86299A1EF03CB400BE92D4 /* Scopes.swift in Sources */,
 				3B42A2691D25A9EA002848C0 /* PreyProtocol.swift in Sources */,
-				3BDF988120338AC70023D4AA /* HomeWebVC.swift in Sources */,
 				3B8629911EF03CB400BE92D4 /* Errno.swift in Sources */,
 				3BFF00801D3E7EAC00BEF7E0 /* PreyDeployment.swift in Sources */,
 				3B86299B1EF03CB400BE92D4 /* Socket+File.swift in Sources */,
@@ -821,7 +869,6 @@
 				3B8629A01EF03CB400BE92D4 /* String+Misc.swift in Sources */,
 				3BAB25D223A923C300BDA263 /* TriggersActions+Properties.swift in Sources */,
 				3B8629931EF03CB400BE92D4 /* HttpParser.swift in Sources */,
-				3B40AB691DB901F1003045C1 /* WebKitVC.swift in Sources */,
 				3B86299C1EF03CB400BE92D4 /* Socket+Server.swift in Sources */,
 				3B8629971EF03CB400BE92D4 /* HttpServer.swift in Sources */,
 				3B2445FB1D24717B005DF09C /* AlertVC.swift in Sources */,
@@ -840,9 +887,18 @@
 				0592B8B82EAADBFC00DB9294 /* PreyActionsTests.swift in Sources */,
 				0592B8BE2EAADECA00DB9294 /* DeviceHardwareTests.swift in Sources */,
 				0592B8C02EAB000000DB9294 /* PreyConfigBiometricTests.swift in Sources */,
+				5A7F00000000000000000002 /* StoreManagerTests.swift in Sources */,
+				5A7F00000000000000000007 /* DeviceAuthTests.swift in Sources */,
+				5A7F00000000000000000009 /* PreyHTTPErrorsTests.swift in Sources */,
+				5A7F00000000000000000011 /* LocalizationTests.swift in Sources */,
+				5A7F00000000000000000013 /* PreyHTTPClientTests.swift in Sources */,
+				5A7F00000000000000000027 /* HomeModelTests.swift in Sources */,
+				5A7F00000000000000000005 /* SubscriptionVCTests.swift in Sources */,
+				5A7F0000000000000000C005 /* SettingsVCTests.swift in Sources */,
 				0592B8C22EAB110000DB9294 /* PreyTokenRegistrarTests.swift in Sources */,
 				0592B8C42EAB120000DB9294 /* QRCodeScannerVCTests.swift in Sources */,
 				0592B8C62EAB130000DB9294 /* PreyNotificationMDMTests.swift in Sources */,
+				5A7F00000000000000000015 /* SensitiveLogTests.swift in Sources */,
 				0592B8C82EAB140000DB9294 /* SyncCoordinatorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -915,7 +971,7 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=*]" = LocationPushService/LocationPushService.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = M2J57RQ35B;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -930,7 +986,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 2.2.13;
+				MARKETING_VERSION = 2.3.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.prey.LocationPushService;
@@ -963,7 +1019,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = M2J57RQ35B;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -978,7 +1034,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 2.2.13;
+				MARKETING_VERSION = 2.3.0;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.prey.LocationPushService;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1118,7 +1174,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = M2J57RQ35B;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
@@ -1131,7 +1187,7 @@
 					"@executable_path/Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
-				MARKETING_VERSION = 2.2.13;
+				MARKETING_VERSION = 2.3.0;
 				OTHER_SWIFT_FLAGS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.prey;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1156,7 +1212,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = M2J57RQ35B;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "x86_64 i386";
@@ -1170,7 +1226,7 @@
 					"@executable_path/Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
-				MARKETING_VERSION = 2.2.13;
+				MARKETING_VERSION = 2.3.0;
 				OTHER_SWIFT_FLAGS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.prey;
 				PRODUCT_NAME = "$(TARGET_NAME)";

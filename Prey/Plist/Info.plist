@@ -52,7 +52,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Prey uses the device&apos;s camera only to scan the QR code and add the device.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Prey utilizes the biometric authentication to access device settings.</string>
+	<string>Prey uses Face ID to confirm it's you.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Prey needs your location to help you track and find this device using our platform.</string>
 	<key>NSLocationAlwaysUsageDescription</key>

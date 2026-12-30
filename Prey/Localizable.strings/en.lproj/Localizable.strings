@@ -70,7 +70,6 @@
 "PREY SETTINGS" = "PREY SETTINGS";
 
 
-"About" = "About";
 
 "Access Denied" = "Access Denied";
 
@@ -84,9 +83,9 @@
 
 "An unknown error has occurred" = "An unknown error has occurred";
 
-"Attaching device..." = "Attaching device...";
+"Attaching device..." = "Adding device...";
 
-"Checking your password..." = "Checking your password...";
+"Checking your password..." = "Checking password...";
 
 "Choose a password of at least 6 characters" = "Choose a password of at least 6 characters";
 
@@ -94,9 +93,7 @@
 
 "Congratulations! You have successfully associated this iOS device with your Prey account." = "Congratulations! You have successfully associated this iOS device with your Prey account.";
 
-"Couldn't add your device" = "Couldn't add your device";
-
-"Couldn't check your password" = "The password you entered is incorrect.";
+"Couldn't add your device" = "We couldn't add this device";
 
 "Invalid Credentials" = "Please try again.";
 
@@ -107,17 +104,16 @@
 "Creating account..." = "Creating account...";
 
 
-"Detach device" = "Detach device";
-
-"Device not ready!" = "Device not ready!";
+"Detach device" = "Delete device";
 
 "Device ready" = "Device ready";
 
+"Complete this field to continue" = "Complete this field to continue";
 "Enter a valid email address" = "Enter a valid email address";
 
 "Help" = "Help";
 
-"It seems you've reached your limit for devices on the Control Panel. Try removing this device from your account if you had already added." = "It seems you've reached your limit for devices on the Control Panel. Try removing this device from your account if you had already added.";
+"It seems you've reached your limit for devices on the Control Panel. Try removing this device from your account if you had already added." = "Your plan has no device slots left. Delete a device or switch to a plan with more slots.";
 
 "To fully protect your device Prey must have access to its location at all times. In Settings, go to Location and select Always." = "To fully protect your device Prey must have access to its location at all times. In Settings, go to Location and select Always.";
 
@@ -128,9 +124,9 @@
 
 "OK" = "OK";
 
-"Password must be at least 6 characters" = "Password must be at least 6 characters";
+"Password must be at least 6 characters" = "Enter at least 6 characters";
 
-"Device name cannot be empty" = "Device name cannot be empty";
+"Device name cannot be empty" = "Can't be left blank";
 
 "Passwords do not match" = "Passwords do not match";
 
@@ -163,14 +159,14 @@
 
 "We have a situation!" = "Error";
 
-"Wrong password. Try again." = "Wrong password. Try again.";
+"Wrong password. Try again." = "Incorrect password. Check it and try again.";
 
 
 "You have successfully associated this device with your Prey Control Panel account." = "You have successfully associated this device with your Prey Control Panel account.";
 
-"Remove this device?" = "Remove this device?";
-"Prey will stop protecting it, so you won't be able to locate it or sound an alarm on it. You can link it again anytime." = "Prey will stop protecting it, so you won't be able to locate it or sound an alarm on it. You can link it again anytime.";
-"Remove device" = "Remove device";
+"Remove this device?" = "Delete this device";
+"Prey will stop protecting it, so you won't be able to locate it. You can link it again anytime." = "Prey will stop protecting it, so you won't be able to locate it. You can add it again anytime.";
+"Remove device" = "Delete device";
 "Cancel" = "Cancel";
 
 "Your device is protected and waiting for the activation signal." = "Your device is protected and waiting for the activation signal.";
@@ -208,7 +204,7 @@
 
 "Share on Twitter" = "Share on Twitter";
 
-"Detaching device ..." = "Detaching device ...";
+"Detaching device ..." = "Deleting device...";
 
 "Is not available" = "Is not available";
 
@@ -226,7 +222,7 @@
 
 "Protect your devices from theft" = "Protect your devices from theft";
 
-"Enable Camera" = "Enable Camera";
+"Enable Camera" = "Allow camera access";
 
 "Enable Location" = "Enable Location Access";
 
@@ -254,15 +250,15 @@
 
 "Would you like to use Face ID to access the Prey settings?" = "Would you like to use Face ID to access the Prey settings?";
 
-"protected" = "protected";
+"protected" = "Protected";
 
-"unprotected" = "unprotected";
+"unprotected" = "Not protected";
 
 "Use device settings" = "Use device settings";
 
 "Dark mode" = "Dark mode";
 
-"Go to Settings" = "Go to Settings";
+"Go to Settings" = "Open Settings";
 
 "Later" = "Later";
 
@@ -270,16 +266,158 @@
 
 "We couldn't reach our servers due to a connection error. please ensure you have a stable connection" = "We couldn't reach our servers due to a connection error. please ensure you have a stable connection";
 
-"Please set Location to 'Always' for Prey in Settings > Privacy > Location Services." = "Please set Location to 'Always' for Prey in Settings > Privacy > Location Services.";
+"Please set Location to 'Always' for Prey in Settings > Privacy > Location Services." = "In Settings, go to Privacy & Security > Location Services > Prey and choose Always.";
 
 "Prey needs 'Always' location to locate your device even when the app isn't open." = "Prey needs 'Always' location to locate your device even when the app isn't open.";
 
-"Background Location Required" = "Background Location Required";
+"Background Location Required" = "Background location required";
 
-"Enable Background Location" = "Enable Background Location";
+"Enable Background Location" = "Enable background location";
 
-"Location Permission Needed" = "Location Permission Needed";
+"Location Permission Needed" = "Location permission needed";
 
 "Not now" = "Not now";
 
 "Enable" = "Enable";
+
+/* Subscription (In-App Purchase) */
+"Subscription" = "Subscription";
+"Free plan" = "Free plan";
+"Paid plan" = "Paid plan";
+"Protect up to 5 devices" = "Protect up to 5 devices";
+"Locate your devices with enhanced accuracy" = "Locate your devices with enhanced accuracy";
+"%@ per year" = "%@ per year";
+"Subscribe" = "Subscribe";
+"Manage subscription" = "Manage subscription";
+"Restore Purchases" = "Restore Purchases";
+"Payment is charged to your Apple ID when you confirm. The subscription renews automatically every year at the same price unless you turn it off at least 24 hours before the current period ends. You can manage or cancel it anytime in your App Store account settings." = "Payment is charged to your Apple ID when you confirm. The subscription renews automatically every year at the same price unless you turn it off at least 24 hours before the current period ends. You can manage or cancel it anytime in your App Store account settings.";
+"Your Prey Starter subscription is active." = "Your Prey Starter subscription is active.";
+"You're all set" = "You're all set";
+"Prey Starter is now active on your account." = "Prey Starter is now active on your account.";
+"Payment received" = "Payment received";
+"We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again." = "We're activating Prey Starter on your account. This can take a few minutes, and you don't need to buy it again.";
+"Purchase pending" = "Purchase pending";
+"We'll activate Prey Starter as soon as the purchase is approved." = "We'll activate Prey Starter as soon as the purchase is approved.";
+"Purchases restored" = "Purchases restored";
+"Prey Starter is active on your account." = "Prey Starter is active on your account.";
+"No purchases found" = "No purchases found";
+"We couldn't find a Prey Starter subscription for this Apple ID." = "We couldn't find a Prey Starter subscription for this Apple ID.";
+"We couldn't verify this purchase with the App Store." = "We couldn't verify this purchase with the App Store.";
+"Renews every year. Cancel anytime." = "Renews every year. Cancel anytime.";
+"We couldn't load the price. Check your connection and try again." = "We couldn't load the price. Check your connection and try again.";
+"Try again" = "Retry";
+"You don't need to buy Prey Starter for this account." = "You don't need to buy Prey Starter for this account.";
+"This subscription is on another account" = "This subscription is on another account";
+"This Apple ID's subscription belongs to another Prey account. To use it here, delete this device in Settings and add it again with that account." = "This Apple ID's subscription belongs to another Prey account. To use it here, delete this device in Settings and add it again with that account.";
+"We didn't activate Prey Starter" = "We didn't activate Prey Starter";
+"Apple charged you, but your account already has a paid plan. Request a refund and cancel the renewal so you aren't charged again." = "Apple charged you, but your account already has a paid plan. Request a refund and cancel the renewal so you aren't charged again.";
+"Request a refund" = "Request a refund";
+"Refund requested" = "Refund requested";
+"Apple will review your request. Cancel the renewal too, so you aren't charged again." = "Apple will review your request. Cancel the renewal too, so you aren't charged again.";
+"Contact Support" = "Contact Support";
+"You already have a paid plan" = "You already have a paid plan";
+
+// QR scanner
+"On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code" = "On your computer, go to panel.preyproject.com/add-device/ios and scan the QR code";
+
+// Errors, permissions and settings
+"We couldn't log you in" = "We couldn't log you in";
+"We couldn't confirm your password" = "We couldn't confirm your password";
+"Check your connection and try again." = "Check your connection and try again.";
+"Our servers aren't responding. Try again in a few minutes." = "Our servers aren't responding. Try again in a few minutes.";
+"Incorrect email or password. Check them and try again." = "Incorrect email or password. Check them and try again.";
+"Incorrect password. Check it and try again." = "Incorrect password. Check it and try again.";
+"We couldn't delete this device" = "We couldn't delete this device";
+"It's still in your account. Check your connection and try again." = "It's still in your account. Check your connection and try again.";
+"Error user ID" = "We couldn't verify your account. Log in again.";
+"Error loading web, please try again." = "We couldn't load the page. Try again.";
+"Error camera isn't available" = "The camera isn't available";
+"Prey uses the device's camera only to scan the QR code and add the device." = "Prey uses the device's camera only to scan the QR code and add the device.";
+"The scanned QR code is invalid" = "This QR code isn't valid. Scan the one in your Prey Panel.";
+"Dark Mode" = "Dark mode";
+"Authenticate to access Prey settings" = "Confirm it's you to continue";
+"Couldn't rename your device. Please try again." = "We couldn't change the device name. Try again.";
+"Location permission is denied. Please enable 'Always' in Settings for full protection." = "Prey can't protect this device without its location. Open Settings, tap Location, and choose Always.";
+"The camera isn't available." = "The camera isn't available.";
+"It's still in your account. Try again in a few minutes." = "It's still in your account. Try again in a few minutes.";
+
+// Home and onboarding
+"Skip" = "Skip";
+"Continue" = "Continue";
+"Email" = "Email";
+"Password" = "Password";
+"Cookies" = "Cookies";
+"Device added" = "Device added";
+"All set! Device added" = "All set! Device added";
+"Let's add this device to Prey" = "Let's add this device to Prey";
+"Login methods" = "Login methods";
+"QR code" = "QR code";
+"Get to know Prey" = "Get to know Prey";
+"Add device" = "Add device";
+"Scan QR code" = "Scan QR code";
+"Hide password" = "Hide password";
+"Show password" = "Show password";
+"Use this name to quickly identify your device in Prey." = "Use this name to quickly identify your device in Prey.";
+"Lost devices put your data at risk" = "Lost devices put your data at risk";
+"Phones and computers go missing, along with what's on them. Prey helps you keep track of them from one place." = "Phones and computers go missing, along with what's on them. Prey helps you keep track of them from one place.";
+"See where your devices are" = "See where your devices are";
+"If you don't know where you left one, check its last known location on a map from any browser." = "If you don't know where you left one, check its last known location on a map from any browser.";
+"Act fast if a device goes missing" = "Act fast if a device goes missing";
+"From another phone or computer, log in to Prey, mark the device as missing, and start looking for it." = "From another phone or computer, log in to Prey, mark the device as missing, and start looking for it.";
+"Know who has each device" = "Know who has each device";
+"It's easy to lose track of what you lend. With some Prey plans, you can record who has each device and until when." = "It's easy to lose track of what you lend. With some Prey plans, you can record who has each device and until when.";
+"Know what happened and when" = "Know what happened and when";
+"When someone asks what happened with a device, skip the guesswork and check its recent activity in Prey." = "When someone asks what happened with a device, skip the guesswork and check its recent activity in Prey.";
+"See how Prey helps" = "See how Prey helps";
+"Allow access to your location" = "Allow access to your location";
+"Prey needs your location, even in the background, to protect this device. This allows:" = "Prey needs your location, even in the background, to protect this device. This allows:";
+"Real-time tracking" = "Real-time tracking";
+"Location in missing reports" = "Location in missing reports";
+"First choose *Allow While Using App*. We'll ask for *Always* access later." = "First choose *Allow While Using App*. We'll ask for *Always* access later.";
+"Prey can't protect this device without its location" = "Prey can't protect this device without its location";
+"If it's lost, you won't be able to find it. To turn on location, open Settings, tap Location, and choose Always." = "If it's lost, you won't be able to find it. To turn on location, open Settings, tap Location, and choose Always.";
+"Open Settings" = "Open Settings";
+"Continue without location" = "Continue without location";
+"If you lose this device, you'll be able to find it." = "If you lose this device, you'll be able to find it.";
+"If you lose this device, Prey can't find it. It needs your location at all times." = "If you lose this device, Prey can't find it. It needs your location at all times.";
+"Set up location" = "Set up location";
+"Location" = "Location";
+"Always" = "Always";
+"While using the app" = "While using the app";
+"Off" = "Off";
+"Not set up" = "Not set up";
+"Open panel.preyproject.com/add-device/ios on your computer" = "Open panel.preyproject.com/add-device/ios on your computer";
+"Use this device to scan the QR code on that page" = "Use this device to scan the QR code on that page";
+"Terms" = "Terms";
+"Privacy" = "Privacy";
+"Name" = "Name";
+"Save" = "Save";
+"Clear text" = "Clear text";
+"Device name" = "Device name";
+"What Prey needs" = "What Prey needs";
+"Finds it even when the app is closed" = "Finds it even when the app is closed";
+"Use Always to find it with the app closed" = "Use Always to find it with the app closed";
+"Precise location" = "Precise location";
+"Shows the exact spot, not just the area" = "Shows the exact spot, not just the area";
+"Background refresh" = "Background refresh";
+"Lets Prey check in when you're not using it" = "Lets Prey check in when you're not using it";
+"On" = "On";
+"This device" = "This device";
+"If you lose it" = "If you lose it";
+"From another phone or computer, go to panel.preyproject.com to see where it is." = "From another phone or computer, go to panel.preyproject.com to see where it is.";
+"Correct" = "OK";
+"Needs attention" = "Needs attention";
+"Confirm it's you" = "Confirm it's you";
+"Enter your Prey password to open Settings." = "Enter your Prey password to open Settings.";
+"Enter your Prey password to change the name." = "Enter your Prey password to change the name.";
+"Loading subscription..." = "Loading subscription...";
+"Account" = "Account";
+"Support and legal" = "Support and legal";
+"What's included" = "What's included";
+"Contact Support from the Prey Panel" = "Contact Support from the Prey Panel";
+"On your computer, log in to panel.preyproject.com, open Help in the menu, and choose Contact Support." = "On your computer, log in to panel.preyproject.com, open Help in the menu, and choose Contact Support.";
+"Appearance" = "Appearance";
+"Theme" = "Theme";
+"System" = "System";
+"Light" = "Light";
+"Dark" = "Dark";

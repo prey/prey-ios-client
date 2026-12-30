@@ -111,10 +111,11 @@ xcodebuild -exportArchive -archivePath "$out/Prey.xcarchive" \
   -exportPath "$out/export" -allowProvisioningUpdates
 git switch -    # back to the previous branch
 ```
+- "Failed to Use Accounts" or "session has expired" → the user signs in again in Xcode, then re-run only `-exportArchive`; the archive is still good.
 - Signing uses the Apple ID logged in under Xcode → Settings → Accounts (team `M2J57RQ35B`). If signing fails, ask the user to sign in there — don't try to fix certificates.
 - "bundle version must be higher" / duplicate build → bump `CURRENT_PROJECT_VERSION` to the next number in a follow-up PR; never re-upload the same number.
 
-Then give the user the remaining manual steps: wait for the build to finish processing in App Store Connect → TestFlight smoke test (for fixes, re-run the original repro on the TestFlight build) → paste the release notes → submit for review.
+Then wait for the build to finish processing. The user smoke-tests it on TestFlight (for fixes, re-run the original repro there). For the version page, images, release notes and review notes, use the **update-app-store-page** skill. The user submits for review.
 
 ## Common mistakes
 

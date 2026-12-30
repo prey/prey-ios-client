@@ -61,7 +61,7 @@ class NotificationTokenRegistrar {
         if let suite = UserDefaults(suiteName: suiteName) {
             suite.set(tokenHex, forKey: tokenKey)
             suite.synchronize()
-            PreyLoggerInfo("TOKEN REGISTER: stored APNs token \(String(tokenHex))")
+            PreyLoggerInfo("TOKEN REGISTER: stored APNs token")
             if PreyConfig.sharedInstance.userApiKey != nil { sendIfPossible(source: "store") }
         }
     }
@@ -156,7 +156,7 @@ class LocationPushRegistrar {
         if let suite = UserDefaults(suiteName: suiteName) {
             suite.set(tokenHex, forKey: tokenKey)
             suite.synchronize()
-            PreyLogger("LOCATION-PUSH: stored token \(String(tokenHex))")
+            PreyLogger("LOCATION-PUSH: stored token")
             if PreyConfig.sharedInstance.userApiKey != nil { sendIfPossible(source: "store") }
         }
     }

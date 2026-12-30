@@ -59,12 +59,10 @@ class AlertVC: UIViewController {
 
         // Perform UI updates on the main thread with optimized performance
         DispatchQueue.main.async {
-            // Set up homeWeb screen
+            // Set up Home
             let mainStoryboard = UIStoryboard(name: StoryboardIdVC.PreyStoryBoard.rawValue, bundle: nil)
-
-            let resultController = mainStoryboard.instantiateViewController(withIdentifier: StoryboardIdVC.homeWeb.rawValue)
             let rootVC = mainStoryboard.instantiateViewController(withIdentifier: StoryboardIdVC.navigation.rawValue) as! UINavigationController
-            rootVC.setViewControllers([resultController], animated: false)
+            rootVC.setViewControllers([HomeVC()], animated: false)
 
             // Set the new root view controller - use optional chaining with unwrapped value
             appWindow?.rootViewController = rootVC
