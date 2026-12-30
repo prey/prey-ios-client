@@ -1,0 +1,8 @@
+{
+  "home": {"en": ["Look for your lost device", "Prey can locate it even when the app is closed."], "es": ["Busca tu dispositivo perdido", "Prey puede ubicarlo aunque la app esté cerrada."]},
+  "qr": {"en": ["Add your device with a QR code", "Scan it from your Prey Panel, or use your email."], "es": ["Agrega tu dispositivo con un QR", "Escanea el código desde tu Panel de Prey o usa tu correo."]},
+  "unprotected": {"en": ["See what's missing at a glance", "Prey tells you what to turn on to protect this device."], "es": ["Mira de un vistazo qué falta", "Prey te dice qué activar para proteger este dispositivo."]},
+  "password": {"en": ["Your password protects Settings", "Prey checks it's you before opening them."], "es": ["Tu contraseña protege Ajustes", "Prey confirma que eres tú antes de abrirlos."]},
+  "active": {"en": ["Protect up to 5 devices", "With a Prey Starter subscription."], "es": ["Protege hasta 5 dispositivos", "Con una suscripción a Prey Starter."]},
+  "themedark": {"en": ["Light or dark, you choose", "Or let Prey follow your system."], "es": ["Claro u oscuro, tú eliges", "O deja que Prey use el tema de tu sistema."]}
+}
